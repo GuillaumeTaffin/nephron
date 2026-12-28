@@ -1,0 +1,9 @@
+{
+  "name": "nephron-commits",
+  "description": "Checks commit messages. The changelog and the version come from them.",
+  "private": true,
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0"
+  }
+}

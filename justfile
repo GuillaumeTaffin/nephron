@@ -13,6 +13,12 @@ setup:
     mise trust --quiet
     mise install --quiet
     @test -x {{ toolchain }}/blood || {{ just_executable() }} _blood
+    @npm ci --prefix tools/commits --ignore-scripts --no-audit --no-fund --loglevel=error
+    @git config core.hooksPath tools/hooks
+
+# The hook of git: does the message follow Conventional Commits?
+_commit-msg file:
+    @tools/commits/lint --edit {{ quote(file) }}
 
 # Blood's own installer, at the tag of the pin. It checks the SHA-256 of what it downloads.
 _blood:

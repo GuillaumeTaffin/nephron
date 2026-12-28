@@ -3,6 +3,8 @@
 just = "1.59.0"
 # Blood compiles through it.
 "conda:clang" = { version = "23.1.7", os = ["linux"] }
+# commitlint runs on it. nephron itself does not need it.
+node = "24.24.0"
 
 [env]
 # Where Blood's installer puts it. Its version is in package.blood.

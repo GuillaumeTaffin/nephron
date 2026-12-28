@@ -19,6 +19,18 @@ tests/cases/git` shows what nephron makes of each case.
 **Before you write a big one**, open an issue. A filter for a command that few agents run costs everybody some start-up time and
 all of us some upkeep.
 
+**Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org): `just setup` puts a hook that checks them,
+and so does CI. Write them for the people who read the changelog, which is made from them.
+
+| Message | Version, before 1.0 |
+|---|---|
+| `fix: ...` | 0.1.0 → 0.1.1 |
+| `feat: ...` | 0.1.0 → 0.2.0 |
+| `feat!: ...`, `fix!: ...` or a `BREAKING CHANGE:` footer | 0.1.0 → 0.2.0 |
+
+**Releases** are made by [release-please](https://github.com/googleapis/release-please). It keeps a pull request open with the
+next version and its changelog. Merging it builds the program, runs all the checks, and publishes the release.
+
 nephron is written in [Blood](https://github.com/anomalyco/blood), which is young: `just skill` copies its skill for coding agents
 out of the toolchain, and that is the quickest way to learn it.
 

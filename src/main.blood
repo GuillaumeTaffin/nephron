@@ -1,7 +1,7 @@
 /// nephron shortens the output of a command before an agent reads it.
 namespace nephron
 
-pub const VERSION: str = "0.1.0"
+pub const VERSION: str = "0.1.0" // x-release-please-version
 
 const HELP: str = """
     nephron shortens the output of commands before an agent reads it. It sends nothing over the network.

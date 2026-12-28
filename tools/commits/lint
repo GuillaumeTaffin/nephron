@@ -1,0 +1,5 @@
+#!/bin/sh
+# commitlint with the rules of this folder: a message on stdin, or --edit <file>, or --from <commit> --to <commit>
+here=$(dirname "$0")
+[ -x "$here/node_modules/.bin/commitlint" ] || { echo "commitlint is not here yet. Run: mise exec -- just setup" >&2; exit 1; }
+exec "$here/node_modules/.bin/commitlint" --config "$here/commitlint.config.mjs" "$@"

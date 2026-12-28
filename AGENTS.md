@@ -25,4 +25,6 @@ Shortens the output of commands before an agent reads it. Written in Blood.
 - A filter comes with tests on real captured output, from a project whose licence allows it: `tests/sources.json` names it. No
   secret, no personal text in a fixture. `just private` looks for them, and reads the file that `NEPHRON_PRIVATE_WORDS` names for
   words of your own.
-- English everywhere. Conventional Commits.
+- English everywhere.
+- Conventional Commits: a hook and CI check them, because the changelog and the version come from them. `feat` and breaking
+  changes (`feat!`) bump the minor version, `fix` the patch. Never edit a version or CHANGELOG.md: release-please does.

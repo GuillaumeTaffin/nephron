@@ -1,0 +1,3 @@
+#!/bin/sh
+# Git runs this on each commit message, once `just setup` has said where the hooks are.
+exec mise exec -- just _commit-msg "$1"
