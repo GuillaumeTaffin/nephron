@@ -345,9 +345,12 @@ def what_is_cut_can_be_shown():
 @test
 def the_part_of_a_file_has_the_lines_around_its_matches():
     a, b = ("--\n".join(f"{name}-calm {n}\n{name}:WARN {n} {'x' * 60}\n{name}-16:48:{n % 60:02} calm\n" for n in range(300)) for name in ("q/a.log", "q/a.log-1-old"))
-    out = run([NEPHRON, "pipe", "rg-text+blocks"], f"{a}--\n{b}".encode())[1].decode()
+    # `head` may cut off the last block, and then it is less sure of which file it is.
+    b += "--\n"
+    end = "q/c.log:WARN\n"
+    out = run([NEPHRON, "pipe", "rg+blocks"], f"{a}--\n{b}{end}".encode())[1].decode()
     said = re.search(r"show (\w+)", out.splitlines()[-1])[1]
-    for name, want in (("q/a.log", a), ("a.log-1-old", b), (".", f"{a}--\n{b}")):
+    for name, want in (("q/a.log", a), ("a.log-1-old", b[:-3]), (".", f"{a}--\n{b}{end}")):
         assert run([NEPHRON, "show", said, name])[1].decode() == want, name
 
 
@@ -375,6 +378,29 @@ def the_part_of_a_file_is_of_that_file():
     # Cut off in the middle, as an output can be.
     torn = many.format("a.log")[:-7]
     assert kept("rg+n", torn, ".")[0] == (0, torn.encode(), b"")
+    # And in the middle of a number.
+    torn = many.format("a.log")[:-67]
+    assert re.search(r":\d+$", torn) and kept("rg+n", torn, "a.log")[0] == (0, torn.encode(), b"")
+    # Behind `head` and `tail` the match may be gone, and the lines around it are there.
+    block = "--\n".join(f"a.log-{n}-calm\na.log:{n + 1}:HIT {'x' * 60}\na.log-{n + 2}-calm\n" for n in range(1, 9000, 9))
+    ends = block[block.index("a.log-3"):] + "--\na.log-9100-gap\n"
+    assert kept("rg+n+blocks", ends, "a.log")[0] == (0, ends.encode(), b"")
+    assert kept("rg+n+blocks", block + "--\nb.log-1-calm\n", "a.log", "b.log") == [(0, x.encode(), b"") for x in (block, "b.log-1-calm\n")]
+    # A folder has all that is in it, whatever the names, and git writes some of them in quotes.
+    odd = ['"d/m\\303\\251thode.c"', "d/a b:backup", "d/notes\t1", f"d/{'long name ' * 25}.md"]
+    lines = "".join(f"{name}:{n}:HIT\n" for n, name in enumerate(odd, 1))
+    for key in ("git-grep", "rg+n"):
+        assert kept(key, lines + many.format("b.log"), "d", "d/m\u00e9thode.c") == [(0, x.encode(), b"") for x in (lines, lines.splitlines(True)[0])], key
+    # What is said of it, too.
+    said = "a.log:1:HIT\ngrep: a.log: binary file matches\n"
+    assert kept("grep+n", said + many.format("b.log"), "a.log")[0] == (0, said.encode(), b"")
+    # Of one file, what looks like a name is text.
+    code, out, err = kept("rg-text", "b.log:HIT here and there\n" * 3000, "b.log")[0]
+    assert code == 0 and b"3000 of these lines could also be" in err, (code, err)
+    # It takes no longer when there is much of it.
+    long = "a.log:1:HIT\n" + "".join(f"a.log-{n}-key:2:val\n" for n in range(2, 60000))
+    began = time.time()
+    assert kept("grep+n+lines", long, "a.log")[0][1] == long.encode() and time.time() - began < 3
     # Only a line that can be of two files is said to be.
     ugrep = "a.log:2:HIT\na.log-3-old:1:HIT\n"
     code, out, err = kept("grep+n+lines", ugrep + many.format("b.log"), "a.log")[0]

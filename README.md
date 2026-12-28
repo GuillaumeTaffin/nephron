@@ -178,9 +178,11 @@ Good to know:
 - Limits are counted in characters, and `nephron gain` counts bytes. In text that is mostly not English it says a little too much.
 - A shell function that sets variables loses them when nephron filters it, as it would in any pipe.
 - The name of a file ends at its first `:12:`, and in a search without line numbers at its first `:`. Where the name itself holds
-  one, nothing is lost, only split in the wrong place. `nephron show <id> <file>` says when some of its lines could be of
-  another file.
-- If the file that `RIPGREP_CONFIG_PATH` names changes how `rg` prints what it finds, nephron prints it as it is.
+  one, nothing is lost, only split in the wrong place. A name with a line feed in it is taken for two, in lists too.
+- `a.log-3-old:1:x` can be line 3 of `a.log` or line 1 of `a.log-3-old`. When the lines around it do not tell, nephron prints it
+  as it is, and `nephron show <id> <file>` gives it with both files and says how many of its lines could be of another one.
+- If the file that `RIPGREP_CONFIG_PATH` names changes how `rg` prints what it finds, or nephron cannot read that file, it prints
+  what `rg` found as it is.
 - `nephron gain` counts a failed search as if it had succeeded: in the pipe nephron does not see the exit code.
 
 ## Against rtk

@@ -26,6 +26,14 @@ pub fn Lines.get(l: Lines, d: [u8], i: u64) -> [u8] from { d } {
     if i < l.from.len() { d[l.from[i]..l.to[i]] } else { d[0..0] }
 }
 
+/// How many bytes `a` and `b` start with alike, up to `max`.
+pub fn common(a: [u8], b: [u8], max: u64) -> u64 {
+    let end = std.num.min(max, std.num.min(a.len(), b.len()))
+    let n: u64 = 0
+    while n < end && a[n] == b[n] { n += 1 }
+    n
+}
+
 pub fn has(line: [u8], what: str) -> bool {
     what.len() <= line.len() && std.bytes.find(line, 0, line.len(), what) < line.len()
 }
@@ -92,6 +100,31 @@ pub fn is_hex(line: [u8]) -> bool {
     line.len() > 0
 }
 
+/// `line` with what git put in quotes as it is: `"d/m\\303\\251thode.c"` is `d/méthode.c`. Nothing when there are none.
+pub fn unquoted(line: [u8]) -> Option<std.bytes.Bytes> {
+    if std.bytes.find_byte(line, 0, line.len(), '"') == line.len() { return .None }
+    let out = std.bytes.Bytes.with_capacity(line.len())
+    let at: u64 = 0
+    while at < line.len() {
+        let c = line[at]
+        at += 1
+        if c == '"' { continue }
+        if c != '\\' || at == line.len() {
+            out.push_byte(c)
+            continue
+        }
+        let next = line[at]
+        if at + 3 <= line.len() && next >= '0' && next <= '3' && is_digit(line[at + 1]) && is_digit(line[at + 2]) {
+            out.push_byte((next - '0') * 64 + ((line[at + 1] - '0') & 7) * 8 + ((line[at + 2] - '0') & 7))
+            at += 3
+            continue
+        }
+        out.push_byte(match next { 'a' => 7, 'b' => 8, 't' => 9, 'n' => 10, 'v' => 11, 'f' => 12, 'r' => 13, x => x })
+        at += 1
+    }
+    .Some(out)
+}
+
 /// `line` without its colours and other terminal codes, into `out`.
 pub fn plain(line: [u8], mut out: std.bytes.Bytes) {
     let at: u64 = 0
@@ -151,4 +184,10 @@ test "a long line is cut between characters" {
     let out = std.bytes.Bytes.new()
     assert push_cut(mut out, "ééé", 3)
     assert out.to_str()? == "é…"
+}
+
+test "what git quotes" {
+    let .Some(name) = unquoted("\"d/m\\303\\251 \\\"x\\\"\\t.c\"") else { assert false; return }
+    assert is(name.view_of(), "d/mé \"x\"\t.c") && unquoted("d/a.c") is .None
+    for odd in ["\"", "\"\\", "\"\\3", "\"\\389\""] { assert unquoted(odd) is .Some(_) }
 }
