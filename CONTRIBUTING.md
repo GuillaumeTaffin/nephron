@@ -2,7 +2,7 @@
 
 ```console
 $ mise trust && mise exec -- just setup    # just, Clang and Blood, in your home folder: about 2 GB
-$ mise exec -- just check                  # what CI runs, about two minutes
+$ mise exec -- just check                  # all the checks, about two minutes
 ```
 
 `just` alone lists the recipes. [AGENTS.md](AGENTS.md) holds the rules for people and agents alike.
@@ -20,13 +20,17 @@ tests/cases/git` shows what nephron makes of each case.
 all of us some upkeep.
 
 **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org): `just setup` puts a hook that checks them,
-and so does CI. Write them for the people who read the changelog, which is made from them.
+and `just verify` checks them again. A pull request becomes one commit, with its title as the message. Write them for the people who read the changelog, which is made from them.
 
 | Message | Version, before 1.0 |
 |---|---|
 | `fix: ...` | 0.1.0 → 0.1.1 |
 | `feat: ...` | 0.1.0 → 0.2.0 |
 | `feat!: ...`, `fix!: ...` or a `BREAKING CHANGE:` footer | 0.1.0 → 0.2.0 |
+
+**The checks are in the justfile**, not on a server. `main` takes a pull request when its last commit carries the mark `verified`,
+which `just verify` writes after `just check` passed on that very commit, on top of the newest `main`. Only maintainers can write
+it: from a fork, open the pull request, GitHub runs `just check` on it, and a maintainer does the rest.
 
 **Releases** are made by [release-please](https://github.com/googleapis/release-please). It keeps a pull request open with the
 next version and its changelog. Merging it builds the program, runs all the checks, and publishes the release.
