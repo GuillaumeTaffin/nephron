@@ -22,17 +22,11 @@ pub fn rules(cwd: str) -> Rules needs { std.sys.Env, std.sys.Fs } {
     let out = Rules { list: [], clear: true }
     // An administrator's file may hold rules in a form of its own.
     for path in ["/etc/codex/requirements.toml", "/etc/codex/managed_config.toml"] {
-        let text = std.sys.Fs.read_text(path) catch {
-            std.sys.IoError { kind, .. } => {
-                if !(kind is .NotFound) { out.clear = false }
-                continue
-            },
-            std.Malformed { .. } => {
-                out.clear = false
-                continue
-            },
+        match nephron.hook.settings(path) {
+            .Nothing => {},
+            .Text { text } => if nephron.text.has(text.view_of(), "rule") { out.clear = false },
+            .Unread => out.clear = false,
         }
-        if text.contains("rule") { out.clear = false }
     }
     let folders: Vec<str> = ["/etc/codex/rules"]
     if std.sys.Env.var_non_empty("CODEX_HOME") is .Some(home) { folders.push("$home/rules") }
@@ -51,13 +45,13 @@ pub fn rules(cwd: str) -> Rules needs { std.sys.Env, std.sys.Fs } {
         }
         for e in entries {
             if !e.name.ends_with(".rules") { continue }
-            let text = std.sys.Fs.read_text("$folder/${e.name}") catch {
-                std.sys.IoError { .. } | std.Malformed { .. } => {
-                    out.clear = false
-                    continue
+            match nephron.hook.settings("$folder/${e.name}") {
+                .Text { text } => {
+                    let plain = text.to_str() catch { std.Malformed { .. } => "?" }
+                    if !read(plain, mut out.list) { out.clear = false }
                 },
+                _ => out.clear = false,
             }
-            if !read(text, mut out.list) { out.clear = false }
         }
     }
     out

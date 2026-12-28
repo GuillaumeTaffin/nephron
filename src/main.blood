@@ -163,7 +163,7 @@ priv fn settled(key: str) -> bool needs { std.sys.Env, std.sys.Fs } {
     if !(nephron.route.base(key) is "rg" | "rg-text") { return true }
     match nephron.hook.settings(std.sys.Env.var("RIPGREP_CONFIG_PATH") ?? "") {
         .Text { text } => nephron.route.configured(std.text.from_utf8_lossy(text.view_of())),
-        .Long => false,
+        .Unread => false,
         .Nothing => true,
     }
 }

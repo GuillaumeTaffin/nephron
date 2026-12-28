@@ -386,14 +386,16 @@ def the_file_with_options_for_ripgrep_counts():
     plain = "a.log:1:HIT\na.log:2:HIT\na.log-3-old:1:HIT other\na.log-3-old:2:HIT more\n" + "".join(f"logs/of/the/server.log:{n}:HIT\n" for n in range(1, 40))
     stub("rg", f"printf '%s' '{plain}'")
     config = os.path.join(ROOT, "ripgreprc")
-    for options, shorter in (("# mine\n--smart-case\n--glob=!dist\n", True), ("--no-context-separator\n", False), ("--context-separator=##\n", False), ("-A2\n", False)):
+    for options, shorter in (("# mine\n--smart-case\n--glob=!dist\n", True), ("--no-context-separator\n", False), ("--context-separator=##\n", False), ("-A2\n", False), ("-N\n", False)):
         open(config, "w").write(options)
         out = run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config)[1].decode()
         assert (out != plain) == shorter, (options, out)
         piped = run([NEPHRON, "pipe", "rg+n"], plain.encode(), RIPGREP_CONFIG_PATH=config)[1].decode()
         assert piped == out, (options, piped)
+    # What cannot be read again without waiting may say anything.
     os.mkfifo(config + ".fifo")
-    assert run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config + ".fifo")[0] == 0
+    assert run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config + ".fifo")[1].decode() == plain
+    assert run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config + ".none")[1].decode() != plain
 
 
 @test
@@ -551,13 +553,18 @@ def the_file_bash_env_names_counts_and_no_file_is_waited_for():
     changed = lambda **more: run([NEPHRON, "hook", "claude"], given, HOME=home, **more)[1] != b""
     open(f"{home}/rc", "w").write("shopt -s failglob\n")
     open(f"{home}/calm", "w").write("HISTSIZE=9\n")
-    for name in (f"{home}/rc", "$HOME/rc", "${HOME}/rc", "$(echo rc)", "`echo rc`"):
+    os.mkdir(f"{home}/\u00b5")
+    open(f"{home}/\u00b5/rc", "w").write("shopt -s fail\"glob\"\n")
+    for name in (f"{home}/rc", "$HOME/rc", "${HOME}/rc", "$(echo rc)", "`echo rc`", "~/rc", "~root/rc", "$0.rc", "${1}", "$HOME/\u00b5/rc", f"{home}/\u00b5/rc"):
         assert not changed(BASH_ENV=name), name
-    assert changed(BASH_ENV="$HOME/calm") and changed(BASH_ENV="")
+    assert changed(BASH_ENV="$HOME/calm") and changed(BASH_ENV="") and changed(BASH_ENV="~/calm") and changed(BASH_ENV="$HOME/\u00b5/none")
     os.mkfifo(f"{home}/.bashrc")
     os.symlink(".bashrc", f"{home}/.profile")
     began = time.time()
-    assert changed() and time.time() - began < 2
+    assert not changed() and time.time() - began < 2
+    os.remove(f"{home}/.profile")
+    os.remove(f"{home}/.bashrc")
+    assert changed()
     open(f"{home}/.bash_aliases", "w").write("#" * 1000001)
     assert not changed()
 
@@ -613,6 +620,12 @@ def codex_rules_are_not_bypassed():
         assert asked(rules, "git diff && ls -la") == f"{NEPHRON} git diff && {NEPHRON} ls -la"
     assert asked('G = "g" + "it"\nprefix_rule(pattern=[G, "log"], decision="forbidden")', "ls -la") is None
     assert asked('prefix_rule(pattern=["timeout"], decision="forbidden")', "timeout 3 git diff") is None
+    # What cannot be read may be a rule about anything, and nobody waits for it.
+    os.mkfifo(home + "/rules/more.rules")
+    began = time.time()
+    assert asked("", "ls -la") is None and time.time() - began < 2
+    os.remove(home + "/rules/more.rules")
+    assert asked("", "ls -la") is not None and asked("#" * 1000001, "ls -la") is None
 
 
 if __name__ == "__main__":

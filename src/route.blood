@@ -91,7 +91,7 @@ pub fn configured(text: str) -> bool {
     args.push("-e")
     args.push("x")
     let s = asked("rg", args)
-    !(s.other || s.numbers || s.around || s.names || s.none || s.places.len() > 0)
+    !(s.other || s.numbers || s.unnumbered || s.around || s.names || s.none || s.places.len() > 0)
 }
 
 /// A command that runs, tests, checks or builds. Not a server, which never ends, nor one that answers a person.
@@ -164,6 +164,8 @@ struct Search {
     unsure: u64 = 0
     /// The lines come with their number: `-n`.
     numbers: bool = false
+    /// They do not: `rg -N`.
+    unnumbered: bool = false
     /// Lines around the matches too, which start with the name in another way: `-C 3`.
     around: bool = false
     /// Perhaps none of them after all: `-A2 -A0`, or a number the shell has yet to work out. Then no `--` comes either.
@@ -265,7 +267,6 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
     let given = false
     let listing = false
     let column = false
-    let unnumbered = false
     let words: Vec<str> = []
     let dashes: Option<u64> = .None
     let i: u64 = 0
@@ -288,11 +289,11 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
                     'e' | 'f' => given = true,
                     'n' => {
                         s.numbers = true
-                        unnumbered = false
+                        s.unnumbered = false
                     },
                     'N' if rg => {
                         s.numbers = false
-                        unnumbered = true
+                        s.unnumbered = true
                     },
                     'A' | 'B' | 'C' => s.lines(if at + 1 < a.len() { a[at + 1..].clone() } else if i < args.len() { args[i].clone() } else { "" }),
                     // The function a match is in, or its first line.
@@ -322,11 +323,11 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
         match option {
             "--line-number" => {
                 s.numbers = true
-                unnumbered = false
+                s.unnumbered = false
             },
             "--no-line-number" => {
                 s.numbers = false
-                unnumbered = true
+                s.unnumbered = true
             },
             "--column" => column = true,
             "--with-filename" => s.always = true,
@@ -350,7 +351,7 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
         if option == "--directories" { s.recursive = a == "--directories=recurse" || (cut == a.len() && i < args.len() && args[i] == "recurse") }
         if takes && cut == a.len() { i += 1 }
     }
-    if rg && column && !unnumbered { s.numbers = true }
+    if rg && column && !s.unnumbered { s.numbers = true }
     let first: u64 = if given || listing { 0 } else { 1 }
     for at in first..words.len() { s.places.push(words[at].clone()) }
     if dashes is .Some(at) { if at > first { s.ahead = at - first } }
