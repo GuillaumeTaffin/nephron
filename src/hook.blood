@@ -60,7 +60,7 @@ pub fn answer(agent: Agent, input: [u8], now: i64, me: str) -> Option<str> needs
     let tool = std.json.Cursor.new(given)
     let line = tool.field("command")?.as_str()?
     // In the background nobody waits for the output, and the agent reads it as it comes.
-    if tool.bool_or("run_in_background", false)? || line.contains("NEPHRON=off") { return .None }
+    if tool.bool_or("run_in_background", false)? || line.contains("NEPHRON=off") || line.contains("RIPGREP_CONFIG_PATH") { return .None }
     let new = match agent {
         .Claude => {
             let style: nephron.shell.Style = if top.str_or("permission_mode", "")? == "bypassPermissions" { .Wrapped } else { .Open }

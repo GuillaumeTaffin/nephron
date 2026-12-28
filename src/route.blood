@@ -62,21 +62,36 @@ pub enum Around {
 }
 
 pub fn around(key: str) -> Around {
-    let said = key[base(key).len()..]
+    let from = base(key).len()
+    let said = if key[from..].starts_with("+n") { key[from + 2..] } else { key[from..] }
     if said.starts_with("+functions") { .Functions } else if said.starts_with("+lines") { .Lines } else if said.starts_with("+blocks") { .Blocks } else { .Nothing }
 }
 
 /// A key without its place: what `nephron show` has to know of the command to find a part of its output.
 pub fn kind(key: str) -> str {
     let mark = match around(key) { .Nothing => "", .Functions => "+functions", .Lines => "+lines", .Blocks => "+blocks" }
-    "${base(key)}$mark"
+    "${base(key)}${if numbered(key) && base(key) != "git-grep" { "+n" } else { "" }}$mark"
 }
 
 /// What a key says of `s`. `grep` may be another program with that name, and not all of them write the `--`.
 priv fn mark(name: str, s: Search) -> str {
     if s.names { return "" }
-    if s.around { return if name == "grep" || s.none { "+lines" } else { "+blocks" } }
-    if s.functions { "+functions" } else { "" }
+    let numbers = if s.numbers && name != "git-grep" { "+n" } else { "" }
+    let around = if s.around { if name == "grep" || s.none { "+lines" } else { "+blocks" } } else if s.functions { "+functions" } else { "" }
+    "$numbers$around"
+}
+
+/// Whether each line of a search comes with its number. `git grep` is only for nephron when it does.
+pub fn numbered(key: str) -> bool { base(key) == "git-grep" || key[base(key).len()..].starts_with("+n") }
+
+/// Whether the options that `rg` finds in its own file, `text`, change nothing of what its lines look like: `--smart-case`, `--hidden`.
+pub fn configured(text: str) -> bool {
+    let args: Vec<str> = []
+    for line in text.lines() { if !line.trim().is_empty() && !line.trim().starts_with("#") { args.push(line.trim().clone()) } }
+    args.push("-e")
+    args.push("x")
+    let s = asked("rg", args)
+    !(s.other || s.numbers || s.around || s.names || s.none || s.places.len() > 0)
 }
 
 /// A command that runs, tests, checks or builds. Not a server, which never ends, nor one that answers a person.
@@ -466,12 +481,12 @@ test "a format somebody asked for is left alone" {
 
 test "one file has no name in front of its lines" {
     for line in ["grep x a.log", "grep -n x a.log", "grep -e x a.log", "grep -in -m5 x a.log", "grep x", "grep x (unknown)", "grep x src", "grep -r x a.log", "grep a.log -e x", "grep -R a.log -f p", "grep -r --binary x a.log", "grep (unknown) x a.log", "grep -r -d skip x", "grep -r --directories=read x", "grep --directories=skip recurse"] {
-        assert alone(line.split(" ")) is .Some("grep-text")
+        assert alone(line.split(" ")) is .Some("grep-text" | "grep-text+n")
     }
     for line in ["grep x a.log b.log", "grep -r x", "grep -rn x src/", "grep -H x a.log", "grep x %", "grep -e x a.log b.log", "grep --recursive x .", "grep -rl x a", "grep -d recurse x .", "grep (unknown) a.log b.log c.log"] {
-        assert alone(line.split(" ")) is .Some("grep")
+        assert alone(line.split(" ")) is .Some("grep" | "grep+n")
     }
-    assert alone(["rg", "-n", "x", "src/a.ts"]) is .Some("rg-text") && alone(["rg", "-g", "*.ts", "x", "a.md"]) is .Some("rg-text")
+    assert alone(["rg", "-n", "x", "src/a.ts"]) is .Some("rg-text+n") && alone(["rg", "-g", "*.ts", "x", "a.md"]) is .Some("rg-text")
     assert alone(["rg", "--type-add", "web:*.html", "x", "a.md"]) is .Some("rg-text") && alone(["rg", "x", "(unknown)"]) is .Some("rg-text")
     assert alone(["rg", "x"]) is .Some("rg") && alone(["rg", "x", "."]) is .Some("rg") && alone(["rg", "x", "../"]) is .Some("rg")
     assert alone(["rg", "x", "a.ts", "b.ts"]) is .Some("rg") && alone(["rg", "-tts", "x.y"]) is .Some("rg") && alone(["git", "grep", "-n", "x", "a.ts"]) is .Some("git-grep")
@@ -479,7 +494,7 @@ test "one file has no name in front of its lines" {
 
 test "a name that may be a file or a folder is told to the filter" {
     assert alone(["rg", "x", "src"]) is .Some("rg@src") && alone(["rg", "x", ".github"]) is .Some("rg@.github") && alone(["rg", "x", "Makefile"]) is .Some("rg@Makefile")
-    assert alone(["grep", "-rn", "x", "/tmp/out"]) is .Some("grep@/tmp/out") && alone(["grep", "x", "logs/%.log"]) is .Some("grep@logs/%.log")
+    assert alone(["grep", "-rn", "x", "/tmp/out"]) is .Some("grep+n@/tmp/out") && alone(["grep", "x", "logs/%.log"]) is .Some("grep@logs/%.log")
     assert alone(["rg", "x", "%/src"]) is .Some("rg@%/src") && alone(["rg", "x", "a b"]) is .Some("rg-text") && alone(["rg", "x", "src/[id]"]) is .Some("rg-text")
     assert alone(["rg", "x", "src/%/"]) is .Some("rg@src/%") && alone(["rg", "Makefile", "-ieerror"]) is .Some("rg@Makefile") && alone(["rg", "(unknown)", "src"]) is .Some("rg@src")
     assert within("src/a.ts", "src") && within("out", "out") && !within("srcs/a.ts", "src") && !within("lib/a.ts", "src")
@@ -488,24 +503,30 @@ test "a name that may be a file or a folder is told to the filter" {
 }
 
 test "a search that is given something to read has no names either" {
-    assert nephron.route.key(["rg", "x"], true) is .Some("rg-text") && nephron.route.key(["rg", "-n", "x", "-"], true) is .Some("rg@-")
+    assert nephron.route.key(["rg", "x"], true) is .Some("rg-text") && nephron.route.key(["rg", "-n", "x", "-"], true) is .Some("rg+n@-")
     assert nephron.route.key(["rg", "x", "src"], true) is .Some("rg@src") && nephron.route.key(["rg", "--files"], true) is .Some("rg") && nephron.route.key(["grep", "-r", "x"], true) is .Some("grep")
 }
 
 test "lines around a match need numbers to be told from it" {
-    assert alone(["rg", "-C", "2", "x", "src"]) is .Some("rg-text+blocks") && alone(["rg", "-nC", "2", "x", "src"]) is .Some("rg+blocks@src") && alone(["rg", "-C2", "-l", "x"]) is .Some("rg")
-    assert alone(["grep", "-rA5", "x", "."]) is .Some("grep-text+lines") && alone(["grep", "-r5n", "x", "."]) is .Some("grep+lines") && alone(["rg", "-A3", "-e", "-n", "."]) is .Some("rg-text+blocks")
+    assert alone(["rg", "-C", "2", "x", "src"]) is .Some("rg-text+blocks") && alone(["rg", "-nC", "2", "x", "src"]) is .Some("rg+n+blocks@src") && alone(["rg", "-C2", "-l", "x"]) is .Some("rg")
+    assert alone(["grep", "-rA5", "x", "."]) is .Some("grep-text+lines") && alone(["grep", "-r5n", "x", "."]) is .Some("grep+n+lines") && alone(["rg", "-A3", "-e", "-n", "."]) is .Some("rg-text+blocks")
     assert alone(["git", "grep", "-p", "x"]) is .None && alone(["git", "grep", "-np", "x"]) is .Some("git-grep+functions") && alone(["git", "grep", "--cont=3", "x"]) is .None
-    assert alone(["rg", "--column", "-C2", "x"]) is .Some("rg+blocks") && alone(["rg", "-N", "--column", "-C2", "x"]) is .Some("rg-text+blocks")
+    assert alone(["rg", "--column", "-C2", "x"]) is .Some("rg+n+blocks") && alone(["rg", "-N", "--column", "-C2", "x"]) is .Some("rg-text+blocks")
 }
 
 test "the key says whether there are lines around a match, and whether they stand apart" {
-    for line in ["rg -n -C2 x", "rg -nA 3 x", "rg -n --context=10 x", "rg -n --before-context 1 x a.log b.log"] { assert alone(line.split(" ")) is .Some("rg+blocks") }
-    for line in ["rg -nC (unknown) x", "rg -n --context=0 -A2 x", "rg -n -A2 -A0 x"] { assert alone(line.split(" ")) is .Some("rg+lines") }
-    for line in ["rg -n -C0 x", "rg -n -A 0 x", "rg -C0 x"] { assert alone(line.split(" ")) is .Some("rg") }
+    for line in ["rg -n -C2 x", "rg -nA 3 x", "rg -n --context=10 x", "rg -n --before-context 1 x a.log b.log"] { assert alone(line.split(" ")) is .Some("rg+n+blocks") }
+    for line in ["rg -nC (unknown) x", "rg -n --context=0 -A2 x", "rg -n -A2 -A0 x"] { assert alone(line.split(" ")) is .Some("rg+n+lines") }
+    for line in ["rg -n -C0 x", "rg -n -A 0 x"] { assert alone(line.split(" ")) is .Some("rg+n") }
     for line in ["git grep -n -3 x", "git grep -nW x", "git grep -n -10 x", "git grep -np -C1 x"] { assert alone(line.split(" ")) is .Some("git-grep+blocks") }
-    assert alone(["git", "grep", "-n0", "x"]) is .Some("git-grep") && alone(["rg", "-n", "x"]) is .Some("rg") && alone(["rg", "-lC2", "x"]) is .Some("rg")
+    assert alone(["git", "grep", "-n0", "x"]) is .Some("git-grep") && alone(["rg", "-n", "x"]) is .Some("rg+n") && alone(["rg", "-C0", "x"]) is .Some("rg") && alone(["rg", "-nN", "x"]) is .Some("rg") && alone(["rg", "-lC2", "x"]) is .Some("rg")
+    assert kind("rg+n+blocks@a") == "rg+n+blocks" && kind("rg+n@a") == "rg+n" && numbered("rg+n@a") && !numbered("rg@a+n") && !numbered("rg+blocks") && numbered("git-grep+blocks") && around("grep+n+lines") is .Lines
     assert base("rg+blocks@a+b") == "rg" && base("rg@a+b") == "rg" && place_of("rg+blocks@a+b") == "a+b" && kind("rg+blocks@a+b") == "rg+blocks" && kind("git-diff@lock") == "git-diff" && around("rg@a+lines") is .Nothing && around("git-grep+lines") is .Lines
+}
+
+test "the options that rg finds in a file of its own" {
+    for text in ["", "# mine\n--smart-case\n\n--hidden\n", "--glob\n!.git/*\n--max-columns=150\n-S"] { assert configured(text) }
+    for text in ["--no-context-separator", "--context-separator=##", "--heading", "-n", "--line-number\n--hidden", "-A2", "--context=1", "--field-match-separator=;", "--null", "-l", "src"] { assert !configured(text) }
 }
 
 test "a commit in front of the names, and an option nobody knows" {

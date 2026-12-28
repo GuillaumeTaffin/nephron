@@ -47,9 +47,8 @@ pub fn shape(key: str, d: [u8], code: i32) -> Option<Shaped> {
     // Not text: nothing nephron could say about it.
     for i in 0..d.len() { if d[i] == 0 { return .None } }
     match nephron.route.base(key) {
-        "rg" | "grep" => nephron.search.shape(d, true, nephron.route.place_of(key), nephron.route.around(key)),
-        "git-grep" => nephron.search.shape_git(d, nephron.route.around(key)),
-        "rg-text" | "grep-text" => nephron.search.shape(d, false, ""),
+        "rg" | "grep" => nephron.search.shape(d, nephron.search.lines_of(key), nephron.route.place_of(key)),
+        "git-grep" | "rg-text" | "grep-text" => nephron.search.shape(d, nephron.search.lines_of(key), ""),
         "ls" => nephron.ls.shape(d),
         "git-status" => nephron.git.status(d),
         "git-ls-files" => nephron.paths.listed(d),

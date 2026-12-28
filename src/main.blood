@@ -115,7 +115,8 @@ priv fn finish(mut ran: nephron.run.Ran, key: str, code: i32, started: u64, sig_
     if !ran.live {
         let until = std.perf.now_ns() + nephron.guard.PATIENCE_NS
         let shaped: Vec<Option<nephron.shape.Shaped>> = []
-        for s in ran.streams { shaped.push(nephron.guard.shape(key, s.data.view_of(), code, sig_fd, until)) }
+        let known = settled(key)
+        for s in ran.streams { shaped.push(if known { nephron.guard.shape(key, s.data.view_of(), code, sig_fd, until) } else { .None }) }
         // The name is not known yet, but its length is, and with it whether the shorter text is worth it.
         let me = callable()
         let texts = shorter(ran, shaped, "$me show ${"x".repeat(nephron.store.ID_LEN)}")
@@ -155,6 +156,16 @@ priv fn finish(mut ran: nephron.run.Ran, key: str, code: i32, started: u64, sig_
         code, id, piped,
     })
     !ran.failed
+}
+
+/// Whether the output is what the key says of it. `rg` has a file for options of its own.
+priv fn settled(key: str) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !(nephron.route.base(key) is "rg" | "rg-text") { return true }
+    match nephron.hook.settings(std.sys.Env.var("RIPGREP_CONFIG_PATH") ?? "") {
+        .Text { text } => nephron.route.configured(std.text.from_utf8_lossy(text.view_of())),
+        .Long => false,
+        .Nothing => true,
+    }
 }
 
 /// What to print instead of each output, where something is.
@@ -248,7 +259,8 @@ priv fn replay(args: Vec<std.bytes.Bytes>) -> u8 needs { World } {
     let .Some(data) = nephron.sys.read_all(0) else { return complain("cannot read the input") }
     let code = if args.len() > 1 { std.num.parse_i64(std.text.from_utf8_lossy(args[1].view_of())) ?? 0 } else { 0 }
     let crashed = false
-    if nephron.route.key(words, false) is .Some(key) {
+    let key = nephron.route.key(words, false) ?? ""
+    if key != "" && settled(key) {
         let until = std.perf.now_ns() + nephron.guard.PATIENCE_NS
         if nephron.guard.attempt(key, data.view_of(), code.to_i32(), -1, until, mut crashed) is .Some(s) {
             if nephron.shape.finish(s, data.len(), "nephron show 0123456789") is .Some(text) { return say(text.view_of()) }
@@ -269,8 +281,13 @@ priv fn show(args: Vec<std.bytes.Bytes>) -> u8 needs { World } {
         let wanted: Vec<str> = []
         for i in 2..args.len() { wanted.push(std.text.from_utf8_lossy(args[i].view_of())) }
         let said = false
-        if nephron.part.of(record.out.view_of(), wanted, record.kind) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) }
-        if nephron.part.of(record.err.view_of(), wanted, record.kind) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) || said }
+        let unsure: u64 = 0
+        for data in [record.out.view_of(), record.err.view_of()] {
+            let .Some(part) = nephron.part.of(data, wanted, record.kind) else { continue }
+            said = nephron.sys.write_all(1, part.text.view_of()) || said
+            unsure += part.unsure
+        }
+        if unsure > 0 { complain("${nephron.text.count(unsure, "of these lines", "of these lines")} could also be of another file. All: nephron show $id") }
         return if said { 0 } else { complain("nothing in that output is named so. It has ${nephron.text.Lines.of(record.out.view_of()).len()} lines: nephron show $id <path>, <hash> or <from>-<to>") }
     }
     let out = nephron.sys.write_all(1, record.out.view_of())

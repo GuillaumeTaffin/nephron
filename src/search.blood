@@ -7,28 +7,36 @@ const LONG: u64 = 2000
 const LONG_SHOWN: u64 = 400
 const LONG_ROOM: u64 = 8000
 
-/// `named`: the lines start with the file they were found in. Of a single file, or a pipe, they do not.
+/// No path is longer.
+pub const PATH: u64 = 4096
+
+/// What a command says of the lines of a search.
+@derive(Copy)
+pub struct Lines {
+    /// They start with the file they were found in. Of a single file, or a pipe, they do not.
+    named: bool
+    /// Behind the file stands the number of the line.
+    numbered: bool = false
+    /// What else than matches was asked for.
+    around: nephron.route.Around = .Nothing
+    /// Of `git grep`: always with numbers, and what else starts like a path may be a commit.
+    git: bool = false
+}
+
+pub fn lines_of(key: str) -> Lines {
+    let base = nephron.route.base(key)
+    Lines { named: !base.ends_with("-text"), numbered: nephron.route.numbered(key), around: nephron.route.around(key), git: base == "git-grep" }
+}
+
 /// `place`: where all of those files have to be, or nothing when that is not known.
-/// `around`: what else than matches was asked for.
-pub fn shape(d: [u8], named: bool, place: str, around: nephron.route.Around = .Nothing) -> Option<nephron.shape.Shaped> { made(d, named, place, around, true) }
-
-/// Of `git grep`, which always gives the numbers, or nothing but names: what else starts like a path may be a commit.
-pub fn shape_git(d: [u8], around: nephron.route.Around = .Nothing) -> Option<nephron.shape.Shaped> { made(d, true, "", around, false) }
-
-/// `loose`: lines without a number may start with a name too.
-priv fn made(d: [u8], named: bool, place: str, around: nephron.route.Around, loose: bool) -> Option<nephron.shape.Shaped> {
+pub fn shape(d: [u8], how: Lines, place: str) -> Option<nephron.shape.Shaped> {
     let l = nephron.text.Lines.of(d)
-    if named && only_names(d, l) && nephron.paths.listing(d, l) {
+    if how.named && only_names(d, l) && nephron.paths.listing(d, l) {
         for i in 0..l.len() { if !inside(l.get(d, i), place) { return .None } }
         return nephron.paths.shape(d, l)
     }
-    let paths = if named { numbered(d, l, around) } else { nothing(l) }
-    if !loose && !paths.known { return .None }
-    // Without numbers, some text may still look like one. Lines around a match come with numbers only.
-    if named && loose && !paths.all && around is .Nothing {
-        let other = bare(d, l)
-        if other.known { paths = other }
-    }
+    let paths = if how.named { read(d, l, how) } else { nothing(l) }
+    if how.git && !paths.known { return .None }
     for i in 0..l.len() {
         // Then these are the lines of one file, and what looks like a name in them is text.
         if paths.len[i] > 0 && !inside(l.get(d, i)[0..paths.len[i]], place) {
@@ -43,6 +51,223 @@ priv fn made(d: [u8], named: bool, place: str, around: nephron.route.Around, loo
         if some.text.len() <= nephron.shape.CUT_ROOM { return .Some(some) }
     }
     .Some(counts(d, l, paths))
+}
+
+/// The file of each line, as far as the lines tell it.
+priv fn read(d: [u8], l: nephron.text.Lines, how: Lines) -> Paths {
+    if how.numbered {
+        return match how.around {
+            .Blocks => blocks(d, l, how),
+            _ => numbered(d, l, how),
+        }
+    }
+    // Without numbers, what stands around a match cannot be told from it line by line.
+    if !(how.around is .Nothing) { return nothing(l) }
+    // Some text may look like a number.
+    let paths = numbered(d, l, how)
+    if !paths.all {
+        let other = bare(d, l)
+        if other.known { return other }
+    }
+    paths
+}
+
+/// The same for `nephron show <id> <file>`, which looks for one file, and so for names wherever they may be: the length of the path
+/// at the start of each line, 0 for none. A line that could be of more than one file has 0 too.
+pub fn files_of(d: [u8], l: nephron.text.Lines, key: str) -> Vec<u64> {
+    let how = lines_of(key)
+    if how.around is .Lines && parted(d, l, how.numbered) { how.around = .Blocks }
+    let paths = if how.around is .Blocks { blocks(d, l, how) } else if how.numbered { numbered(d, l, how) } else { colons(d, l, how) }
+    paths.len.clone()
+}
+
+/// GNU grep writes a `--` between two files too, as `rg` does; ugrep, which may go by the same name, only inside of one. So it was
+/// not ugrep when what follows a `--` cannot be of the file in front of it: that file would have a match there.
+priv fn parted(d: [u8], l: nephron.text.Lines, numbered: bool) -> bool {
+    for i in 1..l.len() {
+        if !separator(l.get(d, i)) || i + 1 >= l.len() { continue }
+        let a = l.get(d, i - 1)
+        let b = l.get(d, i + 1)
+        if notice(a) || notice(b) || separator(b) { continue }
+        let same = false
+        let at: u64 = 1
+        while !same && at < a.len() && at < b.len() && at <= PATH && a[at - 1] == b[at - 1] {
+            same = goes_on(d, l, i, a[0..at], numbered)
+            at += 1
+        }
+        if !same { return true }
+    }
+    false
+}
+
+/// Whether the lines around the `--` at `i` can all be of `path`, up to a match behind it.
+priv fn goes_on(d: [u8], l: nephron.text.Lines, i: u64, path: [u8], numbered: bool) -> bool {
+    if !marked(l.get(d, i - 1), path, numbered) { return false }
+    for k in i + 1..l.len() {
+        let line = l.get(d, k)
+        if notice(line) || k + 1 == l.len() { return true }
+        if !marked(line, path, numbered) { return false }
+        if line[path.len()] == ':' { return true }
+    }
+    true
+}
+
+/// Whether line `i` could be of the file whose name is its first `at` bytes. From a line around a match, the lines of the same
+/// file go on to that match.
+pub fn could_be_of(d: [u8], l: nephron.text.Lines, i: u64, at: u64, key: str) -> bool {
+    let line = l.get(d, i)
+    let numbers = nephron.route.numbered(key)
+    let path = line[0..at]
+    if !marked(line, path, numbers) { return false }
+    if line[at] != '-' { return true }
+    for down in [true, false] {
+        let before = i
+        for step in 1..l.len() {
+            if if down { i + step >= l.len() } else { step > i } { break }
+            let k = if down { i + step } else { i - step }
+            let next = l.get(d, k)
+            if notice(next) { continue }
+            if !marked(next, path, numbers) { break }
+            if numbers {
+                let a = number_of(l.get(d, before), at)
+                let b = number_of(next, at)
+                if !(if down { b == a + 1 } else { a == b + 1 }) { break }
+            }
+            if next[at] == ':' { return true }
+            before = k
+        }
+    }
+    false
+}
+
+/// Without numbers: up to the first `:`. The lines around the matches go on with the same path and a `-`.
+priv fn colons(d: [u8], l: nephron.text.Lines, how: Lines) -> Paths {
+    let len: Vec<u64> = []
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        let at = std.bytes.find_byte(line, 0, line.len(), ':')
+        len.push(if at < line.len() && !notice(line) { at } else { 0 })
+    }
+    if how.around is .Lines {
+        let down = hanging(d, l, len, true)
+        let up = hanging(d, l, len, false)
+        for i in 0..l.len() {
+            let path = if down[i] > 0 { down[i] } else { up[i] }
+            // `src/a.yml-key: value` is a line around a match in `src/a.yml`, or a match in `src/a.yml-key`.
+            if path > 0 { len[i] = if (up[i] == 0 || down[i] == 0 || up[i] == down[i]) && (len[i] == 0 || !no_text(l.get(d, i)[0..len[i]])) { path } else { 0 } }
+        }
+    }
+    let known = len.any { n => n > 0 }
+    Paths { len, known, all: known }
+}
+
+priv fn no_text(p: [u8]) -> bool {
+    for b in p { if b <= ' ' || nephron.text.among(b, "\"'`<>(){}=") { return false } }
+    true
+}
+
+/// The lines behind a match, or in front of it, that start with its path and a `-`.
+priv fn hanging(d: [u8], l: nephron.text.Lines, found: Vec<u64>, down: bool) -> Vec<u64> {
+    let len: Vec<u64> = Vec.filled(l.len(), 0)
+    let last: u64 = 0
+    let path: u64 = 0
+    for step in 0..l.len() {
+        let i = if down { step } else { l.len() - 1 - step }
+        let line = l.get(d, i)
+        if notice(line) { continue }
+        if path > 0 && line.len() > path && line[path] == '-' && std.bytes.eq(line[0..path], l.get(d, last)[0..path]) { len[i] = path } else { path = found[i] }
+        last = i
+    }
+    len
+}
+
+/// Between two `--` all lines are of one file, and what they start with has to fit all of them: `a.log`, then a `:` for a match
+/// or a `-` for a line around one, and the numbers one after the other. Where nothing does, no `--` stood where it should, and
+/// each line has to speak for itself.
+priv fn blocks(d: [u8], l: nephron.text.Lines, how: Lines) -> Paths {
+    let len: Vec<u64> = Vec.filled(l.len(), 0)
+    let alone: Option<Paths> = .None
+    // The last line may have lost its end.
+    let whole = if d.len() > 0 && d[d.len() - 1] != '\n' { l.len() - 1 } else { l.len() }
+    let from: u64 = 0
+    while from < l.len() {
+        let to = from
+        while to < l.len() && !separator(l.get(d, to)) { to += 1 }
+        let lines: Vec<u64> = []
+        for i in from..to { if !notice(l.get(d, i)) { lines.push(i) } }
+        let cut = lines.len() > 1 && lines[lines.len() - 1] >= whole
+        let last = if cut { lines[lines.len() - 1] } else { 0 }
+        if cut { let _ = (try lines.pop()).ok() }
+        let path = owner(d, l, lines, how) ?? u64.MAX
+        if path == u64.MAX {
+            let loose = Lines { named: how.named, numbered: how.numbered, around: .Lines, git: how.git }
+            if alone is .None { alone = .Some(if how.numbered { numbered(d, l, loose) } else { colons(d, l, loose) }) }
+            if alone is .Some(paths) { for i in lines { len[i] = paths.len[i] } }
+        } else if path > 0 {
+            for i in lines { len[i] = path }
+            if cut && marked(l.get(d, last), l.get(d, lines[0])[0..path], how.numbered) { len[last] = path }
+        }
+        from = to + 1
+    }
+    let known = len.any { n => n > 0 }
+    let odd = false
+    for i in 0..l.len() { if len[i] == 0 && !separator(l.get(d, i)) && !notice(l.get(d, i)) { odd = true } }
+    Paths { len, known, all: known && !odd }
+}
+
+/// How long the path is that all of `lines` start with; 0 when there is more than one way to read them.
+priv fn owner(d: [u8], l: nephron.text.Lines, lines: Vec<u64>, how: Lines) -> Option<u64> {
+    if lines.is_empty() { return .Some(0) }
+    let first = l.get(d, lines[0])
+    // No further than the lines are the same.
+    let same = std.num.min(first.len(), PATH)
+    for i in lines {
+        let line = l.get(d, i)
+        let n: u64 = 0
+        while n < same && n < line.len() && line[n] == first[n] { n += 1 }
+        same = n
+    }
+    let found: u64 = 0
+    for at in 1..same + 1 {
+        if at >= first.len() || !nephron.text.among(first[at], ":-=") && lines.len() == 1 { continue }
+        if !fits(d, l, lines, at, how) { continue }
+        // One line says it by its first number.
+        if lines.len() == 1 { return .Some(at) }
+        if found > 0 { return .Some(0) }
+        found = at
+    }
+    if found > 0 { .Some(found) } else { .None }
+}
+
+/// Whether all of `lines` can be of the file whose name ends at `at`, one of them a match.
+priv fn fits(d: [u8], l: nephron.text.Lines, lines: Vec<u64>, at: u64, how: Lines) -> bool {
+    let name = l.get(d, lines[0])[0..at]
+    let start = nephron.text.digits(name, 0)
+    // `12:text` is a line of a single file.
+    if name[0] <= ' ' || (start > 0 && start < at && name[start] == ':') { return false }
+    let matches = false
+    let before: u64 = 0
+    let follows = false
+    for i in lines {
+        let line = l.get(d, i)
+        if !marked(line, name, how.numbered) { return false }
+        let hit = line[at] == ':'
+        if hit { matches = true }
+        if hit && (how.git || !how.numbered) && std.bytes.find_byte(line, 0, at, ':') < at { return false }
+        if !how.numbered { continue }
+        let number = number_of(line, at)
+        // Two matches of one line may stand on two lines. The function in front of a match may be far away.
+        if follows && !(number == before + 1 || (hit && number == before)) { return false }
+        before = number
+        follows = line[at] != '='
+    }
+    matches
+}
+
+/// `path:12:text`, `path-12-text` or `path=12=text`; `path:text` and so on without a number.
+priv fn marked(line: [u8], path: [u8], numbered: bool) -> bool {
+    if line.len() <= path.len() || !nephron.text.among(line[path.len()], ":-=") || !std.bytes.starts_with(line, path) { return false }
+    !numbered || starts_with(line, path, line[path.len()])
 }
 
 priv fn inside(name: [u8], place: str) -> bool { place.is_empty() || nephron.route.within(name, place) }
@@ -85,15 +310,15 @@ priv fn like_a_path(p: [u8]) -> bool {
 }
 
 /// `path:12:text`, and around it the context lines, `path-11-text`.
-priv fn numbered(d: [u8], l: nephron.text.Lines, around: nephron.route.Around) -> Paths {
+priv fn numbered(d: [u8], l: nephron.text.Lines, how: Lines) -> Paths {
     let len: Vec<u64> = Vec.with_capacity(l.len())
     let numbers: u64 = 0
     for i in 0..l.len() {
-        let n = numbered_path(l.get(d, i))
+        let n = numbered_path(l.get(d, i), how)
         if n > 0 { numbers += 1 }
         len.push(n)
     }
-    if numbers > 0 { len = with_context(d, l, len, around) }
+    if numbers > 0 { len = with_context(d, l, len, how.around) }
     // Statistics may follow, and a line or two may be cut.
     let odd: u64 = 0
     for i in 0..l.len() { if len[i] == 0 && !separator(l.get(d, i)) && !notice(l.get(d, i)) { odd += 1 } }
@@ -105,7 +330,7 @@ priv fn numbered(d: [u8], l: nephron.text.Lines, around: nephron.route.Around) -
 /// match in a file of that long name, it gets no file: then it is written as it is.
 priv fn with_context(d: [u8], l: nephron.text.Lines, found: Vec<u64>, around: nephron.route.Around) -> Vec<u64> {
     let len = found.clone()
-    if around is .Lines | .Blocks {
+    if around is .Lines {
         let names: Map<str, bool> = Map.new()
         for i in 0..l.len() { if found[i] > 0 { names.insert(nephron.paths.exact(l.get(d, i)[0..found[i]]), true) } }
         let after = counted_on(d, l, found, true)
@@ -113,12 +338,12 @@ priv fn with_context(d: [u8], l: nephron.text.Lines, found: Vec<u64>, around: ne
         for i in 0..l.len() {
             let path = if after[i] > 0 { after[i] } else { before[i] }
             if path == 0 { continue }
-            // With `--` between two files, or matches in the same one on both sides, there is no other way to read it.
-            let sure = around is .Blocks || after[i] == before[i] || !of_another(l.get(d, i), path, names)
+            // With matches in the same file on both sides, there is no other way to read it.
+            let sure = after[i] == before[i] || !of_another(l.get(d, i), path, names)
             len[i] = if sure && (after[i] == 0 || before[i] == 0 || after[i] == before[i]) { path } else { 0 }
         }
     }
-    if around is .Functions | .Blocks {
+    if around is .Functions {
         // `git grep` names the function in front of the lines it is about.
         for back in 1..l.len() {
             let i = l.len() - 1 - back
@@ -172,23 +397,34 @@ priv fn of_another(line: [u8], path: u64, names: Map<str, bool>) -> bool {
     false
 }
 
-/// The path ends at the first `:`. One further on is text: `app.log:src/a.ts:12: failed`.
-priv fn numbered_path(line: [u8]) -> u64 {
-    let at = std.bytes.find_byte(line, 0, line.len(), ':')
-    if at == 0 || at >= line.len() { return 0 }
-    let end = nephron.text.digits(line, at + 1)
-    if end > at + 1 && end < line.len() && line[end] == ':' && (like_a_path(line[0..at]) || odd_name(line[0..at])) { at } else { 0 }
+/// The path ends at the first `:`. One further on is text: `app.log:src/a.ts:12: failed`. Unless it is sure that there is a
+/// number: then `a.log:old:12:text` was found in `a.log:old`. Before the path, `git grep` may have a commit.
+priv fn numbered_path(line: [u8], how: Lines) -> u64 {
+    let first = std.bytes.find_byte(line, 0, line.len(), ':')
+    // `12:text` is a line of a single file.
+    if first == 0 || nephron.text.digits(line, 0) == first { return 0 }
+    let at = first
+    while at < line.len() {
+        let end = nephron.text.digits(line, at + 1)
+        if end > at + 1 && end < line.len() && line[end] == ':' {
+            return if like_a_path(line[0..at]) || (at == first && odd_name(line[0..at], how)) { at } else { 0 }
+        }
+        if !how.numbered || how.git { return 0 }
+        at = std.bytes.find_byte(line, at + 1, line.len(), ':')
+    }
+    0
 }
 
 /// `Makefile`, `docs/my notes.md`: a name only because a number follows it. Not when it holds one as the lines around a
-/// match do.
-priv fn odd_name(p: [u8]) -> bool {
+/// match do, where such lines may be.
+priv fn odd_name(p: [u8], how: Lines) -> bool {
     if p.len() > 200 || p[0] <= ' ' || p[p.len() - 1] == ' ' { return false }
+    let sure = how.numbered && how.around is .Nothing
     for at in 0..p.len() {
         if p[at] < ' ' { return false }
         if p[at] != '-' && p[at] != '=' { continue }
         let end = nephron.text.digits(p, at + 1)
-        if end > at + 1 && end < p.len() && p[end] == p[at] { return false }
+        if !sure && end > at + 1 && end < p.len() && p[end] == p[at] { return false }
     }
     true
 }
@@ -388,8 +624,9 @@ priv fn counts(d: [u8], l: nephron.text.Lines, paths: Paths) -> nephron.shape.Sh
     out
 }
 
+/// Of a search whose lines have numbers when more than matches was asked for.
 priv fn text_of(d: [u8], around: nephron.route.Around = .Nothing) -> str {
-    if shape(d, true, "", around) is .Some(s) { std.text.from_utf8_lossy(s.text.view_of()) } else { "(raw)" }
+    if shape(d, Lines { named: true, numbered: !(around is .Nothing), around }, "") is .Some(s) { std.text.from_utf8_lossy(s.text.view_of()) } else { "(raw)" }
 }
 
 test "each file is named once" {
@@ -409,14 +646,14 @@ test "a place inside the text is not where it was found" {
 test "a line of context that reads like a match is not one" {
     let d = ""
     for n in 0..700u64 { d.push("service.log:${2 * n + 1}:hit\nservice.log-${2 * n + 2}-WARNING: bad and long enough to matter here\n") }
-    let .Some(s) = shape(d, true, "", .Lines) else { assert false; return }
+    let .Some(s) = shape(d, Lines { named: true, numbered: true, around: .Lines }, "") else { assert false; return }
     let text = std.text.from_utf8_lossy(s.text.view_of())
     assert text.starts_with("service.log\n1:hit\n2-WARNING: bad") && !text.contains("files")
 }
 
 test "one file has no name, and what looks like one is text" {
     let d = "src/a.ts:1:failure\nsrc/a.ts:2:failure\n".repeat(20)
-    let .Some(s) = shape(d, false, "") else { assert false; return }
+    let .Some(s) = shape(d, Lines { named: false }, "") else { assert false; return }
     assert nephron.text.is(s.text.view_of(), d) && s.cuts.len() == 0
 }
 
@@ -432,11 +669,11 @@ test "a number that was found is no part of a name" {
 test "names that are not where the search looked are text" {
     let d = "src/a.ts:1: error one\nsrc/a.ts:2: error two\n"
     for place in ["out", "logs/%.log", "src", "src/%.ts"] {
-        let .Some(s) = shape(d, true, place) else { assert false; return }
+        let .Some(s) = shape(d, Lines { named: true }, place) else { assert false; return }
         assert nephron.text.is(s.text.view_of(), if place.starts_with("src") { "src/a.ts\n1: error one\n2: error two\n" } else { d })
     }
     let list = "src/a.ts\nsrc/b.ts\nsrc/c.ts\nsrc/d.ts\n"
-    assert shape(list, true, "names") is .None && shape(list, true, "src") is .Some(_)
+    assert shape(list, Lines { named: true }, "names") is .None && shape(list, Lines { named: true }, "src") is .Some(_)
 }
 
 test "any name is one when a number follows it" {
@@ -450,6 +687,30 @@ test "a file whose name goes on where another one ends" {
     let d = "src/schema:1:token\nsrc/schema:2:token\nsrc/schema-1-old.ts:1:token\nsrc/schema-1-old.ts:2:token\n"
     assert text_of(d) == "src/schema\n1:token\n2:token\n\nsrc/schema-1-old.ts\n1:token\n2:token\n"
     assert text_of("a.css-12-color: red\na.css-13-color: blue\n") == "a.css-12-color: red\na.css-13-color: blue\n"
+}
+
+test "a name like a line around a match" {
+    let d = "Makefile:1:x\nMakefile:2:x\nMakefile-2-x:1:x\nMakefile-2-x:3:x\n"
+    for key in ["rg+n", "grep+n", "git-grep"] {
+        let .Some(s) = shape(d, lines_of(key), "") else { assert false; return }
+        assert nephron.text.is(s.text.view_of(), "Makefile\n1:x\n2:x\n\nMakefile-2-x\n1:x\n3:x\n")
+    }
+}
+
+test "a name with a colon in it" {
+    let d = "a.log:1:HIT\na.log:2:HIT\na.log:backup:1:HIT\na.log:backup:2:HIT\n"
+    let .Some(s) = shape(d, lines_of("rg+n"), "") else { assert false; return }
+    assert nephron.text.is(s.text.view_of(), "a.log\n1:HIT\n2:HIT\n\na.log:backup\n1:HIT\n2:HIT\n")
+    let around = "a.log:1:HIT\na.log-2-calm\n--\na.log:backup-1-calm\na.log:backup:2:HIT\n"
+    assert text_of(around, .Blocks) == "a.log\n1:HIT\n2-calm\n\na.log:backup\n1-calm\n2:HIT\n"
+    // A name that holds a number too can be read in two ways, and is left as it is.
+    let odd = "a.log-3-abc:2:x:2:HIT\na.log-3-abc:2:x-3-calm\n"
+    assert text_of(odd, .Blocks) == odd
+}
+
+test "where no line parts two files after all, each line speaks for itself" {
+    let d = "a.log:1:HIT\na.log:2:HIT\na.log-3-old:1:HIT other\na.log-3-old:2:HIT more\nz.log:1:HIT\nz.log-2-calm\n"
+    assert text_of(d, .Blocks) == text_of(d, .Lines) && text_of(d, .Blocks).contains("a.log-3-old:1:HIT other\n")
 }
 
 test "a match is not in the file whose name its own begins with" {
@@ -477,7 +738,7 @@ test "some programs called grep write nothing between two files" {
 
 test "a commit is not a file" {
     let d = "feature/x:src/a.ts:1:hit\nfeature/x:src/b.ts:1:hit\n"
-    assert shape_git(d) is .None && shape_git("v4:src/a.ts:1:hit\n".repeat(4000)) is .None
+    assert shape(d, lines_of("git-grep"), "") is .None && shape("v4:src/a.ts:1:hit\n".repeat(4000), lines_of("git-grep"), "") is .None
 }
 
 test "what rg says of a file is no match in it" {
@@ -498,7 +759,7 @@ test "names with a date, and statistics after the matches" {
 }
 
 test "what was found can be two dashes" {
-    let .Some(s) = shape("--\n".repeat(12000), false, "") else { assert false; return }
+    let .Some(s) = shape("--\n".repeat(12000), Lines { named: false }, "") else { assert false; return }
     assert s.text.len() > 8000 && s.cuts.len() == 1 && s.cuts[0].ends_with(" of 12000 lines")
 }
 
@@ -521,7 +782,7 @@ test "what grep says itself is kept" {
 
 test "very long lines are cut when there are many, and it is said" {
     let line = "x".repeat(5000)
-    let .Some(s) = shape("dist/app.js:1:$line\ndist/b.js:1:$line\n", true, "") else { assert false; return }
+    let .Some(s) = shape("dist/app.js:1:$line\ndist/b.js:1:$line\n", Lines { named: true }, "") else { assert false; return }
     assert s.text.len() < 1000 && s.cuts == ["the rest of 2 long lines, where the match may be"]
     assert text_of("dist/app.js:1:$line\n") == "dist/app.js:1:$line\n"
 }
@@ -530,12 +791,12 @@ test "past any room, the counts are of matches, and what grep says stays" {
     let d = ""
     for f in 0..2000u64 { d.push("src/some/folder/file$f.ts-1-context\nsrc/some/folder/file$f.ts:2:match\n--\n") }
     d.push("grep: missing.log: No such file or directory\n")
-    let .Some(s) = shape(d, true, "", .Blocks) else { assert false; return }
+    let .Some(s) = shape(d, Lines { named: true, numbered: true, around: .Blocks }, "") else { assert false; return }
     let text = std.text.from_utf8_lossy(s.text.view_of())
     assert text.starts_with("grep: missing.log: No such file or directory\nLines found in each file:\n")
     assert !text.contains(":2,") && s.cuts[0] == "2000 lines around the matches" && s.cuts[1] == "the text of 2000 lines"
     let bare = "hit number one of many\n".repeat(3000)
-    let .Some(b) = shape("${bare}grep: missing.log: No such file or directory\n", true, "") else { assert false; return }
+    let .Some(b) = shape("${bare}grep: missing.log: No such file or directory\n", Lines { named: true }, "") else { assert false; return }
     let said = std.text.from_utf8_lossy(b.text.view_of())
     assert said.ends_with("grep: missing.log: No such file or directory\n") && b.text.len() > 8000 && b.text.len() < nephron.shape.CUT_ROOM
     assert b.cuts.len() == 1 && b.cuts[0].ends_with(" of 3000 lines")
@@ -546,7 +807,7 @@ test "past what an agent is shown, each file keeps its first matches and the cou
     for f in 0..30u64 {
         for n in 0..100u64 { d.push("src/file$f.ts:$n:  const value = $n\n") }
     }
-    let .Some(s) = shape(d, true, "") else { assert false; return }
+    let .Some(s) = shape(d, Lines { named: true }, "") else { assert false; return }
     let text = std.text.from_utf8_lossy(s.text.view_of())
     assert s.text.len() <= nephron.shape.CUT_ROOM && s.cuts.len() == 1
     assert text.contains("src/file29.ts") && text.contains("more lines in this file")

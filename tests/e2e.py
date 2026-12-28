@@ -351,6 +351,51 @@ def the_part_of_a_file_has_the_lines_around_its_matches():
         assert run([NEPHRON, "show", said, name])[1].decode() == want, name
 
 
+def kept(key, data, *names):
+    """What `nephron show` has of each name, after `data` went through a pipe."""
+    out = run([NEPHRON, "pipe", key], data.encode())[1].decode()
+    said = re.search(r"show (\w+)\]$", out.rstrip())[1]
+    return [run([NEPHRON, "show", said, name], merged=False) for name in names]
+
+
+@test
+def the_part_of_a_file_is_of_that_file():
+    many = "".join(f"{{0}}:{n}:HIT {'x' * 60}\n" for n in range(1, 600))
+    context = "a.log-1-ctx:3:foreign\na.log:2:HIT\n"
+    own = many.format("a.log-1-ctx")
+    first, second = kept("rg+n+blocks", f"{context}--\n{own}", "a.log", "a.log-1-ctx")
+    assert first == (0, context.encode(), b"") and second == (0, own.encode(), b""), (first, second[1][:80])
+    first, second = kept("rg+n", "a.log:1:HIT\n" + many.format("a.log:backup"), "a.log", "a.log:backup")
+    assert first[1] == b"a.log:1:HIT\n" and second[1].decode() == many.format("a.log:backup"), first
+    code, out, err = kept("rg+n", "a.log:1:HIT b.log\n" + many.format("a.log"), "b.log")[0]
+    assert (code, out) == (2, b"") and b"nothing in that output is named so" in err, (code, out, err)
+    a, b = ("".join(f"{name}/{n}-{'x' * 90}\n" for n in range(200)) for name in ("pkg", "pkg@2"))
+    for key in ("find", "fd", "git-ls-files"):
+        assert kept(key, a + b, "pkg", "pkg@2", ".") == [(0, x.encode(), b"") for x in (a, b, a + b)], key
+    # Cut off in the middle, as an output can be.
+    torn = many.format("a.log")[:-7]
+    assert kept("rg+n", torn, ".")[0] == (0, torn.encode(), b"")
+    # Only a line that can be of two files is said to be.
+    ugrep = "a.log:2:HIT\na.log-3-old:1:HIT\n"
+    code, out, err = kept("grep+n+lines", ugrep + many.format("b.log"), "a.log")[0]
+    assert (code, out) == (0, ugrep.encode()) and err.startswith(b"nephron: 1 of these lines could also be of another file."), (code, out, err)
+
+
+@test
+def the_file_with_options_for_ripgrep_counts():
+    plain = "a.log:1:HIT\na.log:2:HIT\na.log-3-old:1:HIT other\na.log-3-old:2:HIT more\n" + "".join(f"logs/of/the/server.log:{n}:HIT\n" for n in range(1, 40))
+    stub("rg", f"printf '%s' '{plain}'")
+    config = os.path.join(ROOT, "ripgreprc")
+    for options, shorter in (("# mine\n--smart-case\n--glob=!dist\n", True), ("--no-context-separator\n", False), ("--context-separator=##\n", False), ("-A2\n", False)):
+        open(config, "w").write(options)
+        out = run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config)[1].decode()
+        assert (out != plain) == shorter, (options, out)
+        piped = run([NEPHRON, "pipe", "rg+n"], plain.encode(), RIPGREP_CONFIG_PATH=config)[1].decode()
+        assert piped == out, (options, piped)
+    os.mkfifo(config + ".fifo")
+    assert run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config + ".fifo")[0] == 0
+
+
 @test
 def what_was_just_cut_is_kept_whatever_the_clock_says():
     home = os.path.join(ROOT, "later")
@@ -500,6 +545,24 @@ def a_star_that_finds_nothing_ends_the_line_where_the_profile_says_so():
 
 
 @test
+def the_file_bash_env_names_counts_and_no_file_is_waited_for():
+    home = tempfile.mkdtemp(dir=ROOT)
+    given = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls *.none; echo SURVIVED"}}).encode()
+    changed = lambda **more: run([NEPHRON, "hook", "claude"], given, HOME=home, **more)[1] != b""
+    open(f"{home}/rc", "w").write("shopt -s failglob\n")
+    open(f"{home}/calm", "w").write("HISTSIZE=9\n")
+    for name in (f"{home}/rc", "$HOME/rc", "${HOME}/rc", "$(echo rc)", "`echo rc`"):
+        assert not changed(BASH_ENV=name), name
+    assert changed(BASH_ENV="$HOME/calm") and changed(BASH_ENV="")
+    os.mkfifo(f"{home}/.bashrc")
+    os.symlink(".bashrc", f"{home}/.profile")
+    began = time.time()
+    assert changed() and time.time() - began < 2
+    open(f"{home}/.bash_aliases", "w").write("#" * 1000001)
+    assert not changed()
+
+
+@test
 def the_hook_never_blocks():
     for junk in (b"", b"{", b"[]", b'{"tool_name":"Bash"}', b'{"tool_name":"Bash","tool_input":{"command":7}}', b'{"tool_name":"Read","tool_input":{}}', b"\xff\xfe"):
         for agent in ("claude", "codex"):
@@ -544,24 +607,6 @@ def codex_rules_are_not_bypassed():
     for rules in ('prefix_rule(pattern=["git", "log"], decision="forbidden")',
                   "prefix_rule(pattern=['git','log'], decision='prompt')",
                   'prefix_rule(pattern=["git", ["log", "push"]], decision="allow")'):
-@test
-def the_file_bash_env_names_counts_and_no_file_is_waited_for():
-    home = tempfile.mkdtemp(dir=ROOT)
-    given = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls *.none; echo SURVIVED"}}).encode()
-    changed = lambda **more: run([NEPHRON, "hook", "claude"], given, HOME=home, **more)[1] != b""
-    open(f"{home}/rc", "w").write("shopt -s failglob\n")
-    open(f"{home}/calm", "w").write("HISTSIZE=9\n")
-    for name in (f"{home}/rc", "$HOME/rc", "${HOME}/rc", "$(echo rc)", "`echo rc`"):
-        assert not changed(BASH_ENV=name), name
-    assert changed(BASH_ENV="$HOME/calm") and changed(BASH_ENV="")
-    os.mkfifo(f"{home}/.bashrc")
-    os.symlink(".bashrc", f"{home}/.profile")
-    began = time.time()
-    assert changed() and time.time() - began < 2
-    open(f"{home}/.bash_aliases", "w").write("#" * 1000001)
-    assert not changed()
-
-
         assert asked(rules, "git log -3") is None
         assert asked(rules, "ls -la && git log -3") is None
         assert asked(rules, "git log -3 | head") is None

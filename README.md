@@ -177,7 +177,10 @@ Good to know:
 - When the names of files are put together by folder, their order can change.
 - Limits are counted in characters, and `nephron gain` counts bytes. In text that is mostly not English it says a little too much.
 - A shell function that sets variables loses them when nephron filters it, as it would in any pipe.
-- File names that hold `:12:` are read as a name and a line number. Nothing is lost, only split in the wrong place.
+- The name of a file ends at its first `:12:`, and in a search without line numbers at its first `:`. Where the name itself holds
+  one, nothing is lost, only split in the wrong place. `nephron show <id> <file>` says when some of its lines could be of
+  another file.
+- If the file that `RIPGREP_CONFIG_PATH` names changes how `rg` prints what it finds, nephron prints it as it is.
 - `nephron gain` counts a failed search as if it had succeeded: in the pipe nephron does not see the exit code.
 
 ## Against rtk
