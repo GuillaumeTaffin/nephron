@@ -544,6 +544,24 @@ def codex_rules_are_not_bypassed():
     for rules in ('prefix_rule(pattern=["git", "log"], decision="forbidden")',
                   "prefix_rule(pattern=['git','log'], decision='prompt')",
                   'prefix_rule(pattern=["git", ["log", "push"]], decision="allow")'):
+@test
+def the_file_bash_env_names_counts_and_no_file_is_waited_for():
+    home = tempfile.mkdtemp(dir=ROOT)
+    given = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls *.none; echo SURVIVED"}}).encode()
+    changed = lambda **more: run([NEPHRON, "hook", "claude"], given, HOME=home, **more)[1] != b""
+    open(f"{home}/rc", "w").write("shopt -s failglob\n")
+    open(f"{home}/calm", "w").write("HISTSIZE=9\n")
+    for name in (f"{home}/rc", "$HOME/rc", "${HOME}/rc", "$(echo rc)", "`echo rc`"):
+        assert not changed(BASH_ENV=name), name
+    assert changed(BASH_ENV="$HOME/calm") and changed(BASH_ENV="")
+    os.mkfifo(f"{home}/.bashrc")
+    os.symlink(".bashrc", f"{home}/.profile")
+    began = time.time()
+    assert changed() and time.time() - began < 2
+    open(f"{home}/.bash_aliases", "w").write("#" * 1000001)
+    assert not changed()
+
+
         assert asked(rules, "git log -3") is None
         assert asked(rules, "ls -la && git log -3") is None
         assert asked(rules, "git log -3 | head") is None

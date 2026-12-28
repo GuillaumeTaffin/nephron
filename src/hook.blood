@@ -93,13 +93,56 @@ pub fn answer(agent: Agent, input: [u8], now: i64, me: str) -> Option<str> needs
 priv fn failglob(line: str) -> bool needs { std.sys.Env, std.sys.Fs } {
     if !(line.contains("*") || line.contains("?") || line.contains("[") || line.contains("$$")) { return false }
     if (std.sys.Env.var("BASHOPTS") ?? "").contains("failglob") { return true }
-    let files: Vec<str> = ["/etc/profile", "/etc/bash.bashrc", "/etc/bashrc", std.sys.Env.var("BASH_ENV") ?? ""]
+    let files: Vec<str> = ["/etc/profile", "/etc/bash.bashrc", "/etc/bashrc"]
+    // Bash works out the `$` in it. What is more than a name in there is not for nephron to run.
+    let own = std.sys.Env.var("BASH_ENV") ?? ""
+    match filled(own) { .Some(file) => files.push(file), .None => return true }
     if std.sys.Env.var("HOME") is .Some(home) { for name in [".bashrc", ".bash_profile", ".bash_login", ".profile", ".bash_aliases"] { files.push("$home/$name") } }
     for file in files {
-        let text = std.sys.Fs.read(file) catch { std.sys.IoError { .. } => continue }
-        if nephron.text.has(text.view_of(), "failglob") { return true }
+        match settings(file) {
+            .Text { text } => if nephron.text.has(text.view_of(), "failglob") { return true },
+            .Long => return true,
+            .Nothing => {},
+        }
     }
     false
+}
+
+/// `$HOME/rc` with what its names stand for. Nothing when there is more to it: `$(…)`.
+priv fn filled(text: str) -> Option<str> needs { std.sys.Env } {
+    let out = ""
+    let at: u64 = 0
+    while at < text.len() {
+        let c = text.byte(at)
+        if c is '`' | '\\' { return .None }
+        let end = if c == '$' { name_end(text, at) } else { at + 1 }
+        if end == at { return .None }
+        if c == '$' {
+            out.push(std.sys.Env.var(text[at + 1..end].clone().replace("{", "").replace("}", "")) ?? "")
+        } else {
+            out.push(text[at..end])
+        }
+        at = end
+    }
+    .Some(out)
+}
+
+pub enum Settings {
+    Nothing
+    /// More than nephron cares to read.
+    Long
+    Text { text: std.bytes.Bytes }
+}
+
+/// A file somebody keeps settings in. Anything can stand there under that name, and reading from a FIFO may never end.
+pub fn settings(path: str) -> Settings needs { std.sys.Fs } {
+    let st = std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(path)) catch { std.sys.IoError { .. } => return .Nothing }
+    if !(st.kind is .File) { return .Nothing }
+    if st.len > 1000000 { return .Long }
+    let text = std.sys.Fs.read(path) catch { std.sys.IoError { .. } => return .Nothing }
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    out.push_bytes(text)
+    .Text { text: out }
 }
 
 /// `until`: when nephron has to show what it holds. It is in the line only where that tells nephron something.
