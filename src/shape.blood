@@ -54,8 +54,8 @@ pub fn shape(key: str, d: [u8], code: i32) -> Option<Shaped> {
         "git-status" => nephron.git.status(d),
         "git-ls-files" => nephron.paths.listed(d),
         "find" | "fd" => nephron.paths.listed(d),
-        "git-show" => if nephron.git.of_a_commit(d) { nephron.git.shape(d) } else { .None },
-        _ => if key.starts_with("git-") { nephron.git.shape(d) } else { nephron.runner.shape(d) },
+        "git-show" => if nephron.git.of_a_commit(d) { nephron.git.shape(d, nephron.route.generated(key)) } else { .None },
+        _ => if key.starts_with("git-") { nephron.git.shape(d, nephron.route.generated(key)) } else { nephron.runner.shape(d) },
     }
 }
 

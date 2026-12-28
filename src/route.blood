@@ -377,16 +377,43 @@ priv fn git(args: Vec<str>) -> Option<str> {
     // `-pz`, but not what `-S` or `-G` looks for.
     for a in rest { if a.starts_with("-") && !a.starts_with("--") && !a.starts_with("-S") && !a.starts_with("-G") && a.contains("z") { return .None } }
     match args[i] {
-        "diff" => .Some("git-diff"),
+        "diff" => .Some("git-diff${lock(rest)}"),
         // `git show main:src/a.ts` is the file itself.
-        "show" => if names_a_file(rest) { .None } else { .Some("git-show") },
+        "show" => if names_a_file(rest) { .None } else { .Some("git-show${lock(rest)}") },
         "status" => .Some("git-status"),
-        "log" => if asks(rest, ["--oneline"]) && !asks(rest, ["-p", "-u", "--patch", "--stat"]) { .None } else { .Some("git-log") },
+        "log" => if asks(rest, ["--oneline"]) && !asks(rest, ["-p", "-u", "--patch", "--stat"]) { .None } else { .Some("git-log${lock(rest)}") },
         "commit" | "pull" | "merge" | "cherry-pick" | "revert" | "am" | "rebase" => .Some("git-${args[i]}"),
-        "stash" => if rest.len() > 0 && rest[0] == "show" { .Some("git-stash") } else { .None },
+        "stash" => if rest.len() > 0 && rest[0] == "show" { .Some("git-stash${lock(rest)}") } else { .None },
         "ls-files" => .Some("git-ls-files"),
         _ => .None,
     }
+}
+
+/// Whether a command asks for the diff of files a program writes, as `Cargo.lock`.
+@derive(Copy)
+pub enum Generated {
+    Unasked
+    /// With a word that may stand for one, or for a commit.
+    Perhaps
+    Asked
+}
+
+pub fn generated(key: str) -> Generated {
+    match place_of(key) { "lock" => .Asked, "maybe-lock" => .Perhaps, _ => .Unasked }
+}
+
+priv fn lock(args: Vec<str>) -> str {
+    let maybe = false
+    let dashes = false
+    for a in args {
+        if a == "--" { dashes = true }
+        // All but these.
+        if a.starts_with(":!") || a.starts_with(":^") || a.starts_with(":(exclude") { continue }
+        // Behind the dashes there are paths only.
+        if nephron.git.generated(a) || nephron.git.generated_like(a) || (dashes && unsure(a)) { return "@lock" }
+        if unsure(a) || a.contains("%") || a.contains("*") { maybe = true }
+    }
+    if maybe { "@maybe-lock" } else { "" }
 }
 
 priv fn plain_setting(word: str) -> bool {
@@ -469,6 +496,21 @@ test "a commit in front of the names, and an option nobody knows" {
     }
     for line in ["git grep -n x", "git grep -n x -- src", "git grep -in x src", "git grep -l x", "git grep -n -e a --and -e b"] { assert alone(line.split(" ")) is .Some("git-grep") }
     for line in ["rg -G *.tmp x a", "rg --glob-not y x a", "rg --in=files x", "rg --max-bytes 9 x a", "grep --colo x a b"] { assert alone(line.split(" ")) is .None }
+}
+
+test "a lock file somebody asks for" {
+    for line in ["git diff Cargo.lock", "git diff main -- a/pnpm-lock.yaml", "git log -p -- %.lock", "git show v1 -- (unknown)", "git stash show -p -- *.lock", "git diff -- src (unknown)"] {
+        let .Some(key) = alone(line.split(" ")) else { assert false; return }
+        assert generated(key) is .Asked
+    }
+    for line in ["git diff (unknown)", "git show (unknown)", "git diff (unknown) -- src", "git diff %"] {
+        let .Some(key) = alone(line.split(" ")) else { assert false; return }
+        assert generated(key) is .Perhaps
+    }
+    for line in ["git diff", "git diff -- src", "git diff main -- . :!Cargo.lock", "git log -p"] {
+        let .Some(key) = alone(line.split(" ")) else { assert false; return }
+        assert generated(key) is .Unasked
+    }
 }
 
 test "what runs something else is looked through" {

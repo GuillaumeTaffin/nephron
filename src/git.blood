@@ -53,18 +53,22 @@ struct Walk {
     total: u64
     /// Lines that are part of nothing: a warning of git.
     rest: std.bytes.Bytes
+    /// Generated files were asked for, and are told as the others are.
+    wanted: bool
 }
 
-priv fn Walk.new(size: u64) -> Walk {
+priv fn Walk.new(size: u64, wanted: bool) -> Walk {
     Walk {
         out: std.bytes.Bytes.with_capacity(size), known: 0, changed: 0, around: 0, generated: 0, hashes: 0, bodies: 0, clipped: 0, strange: false,
-        cuts: [], files: std.bytes.Bytes.new(), created: std.bytes.Bytes.new(), deleted: std.bytes.Bytes.new(), special: std.bytes.Bytes.new(), count: 0, commits: 0, head: 0, total: 0, rest: std.bytes.Bytes.new(),
+        cuts: [], files: std.bytes.Bytes.new(), created: std.bytes.Bytes.new(), deleted: std.bytes.Bytes.new(), special: std.bytes.Bytes.new(), count: 0, commits: 0, head: 0, total: 0, rest: std.bytes.Bytes.new(), wanted,
     }
 }
 
-pub fn shape(d: [u8]) -> Option<nephron.shape.Shaped> {
+/// `asked`: what the command says of generated files.
+pub fn shape(d: [u8], asked: nephron.route.Generated = .Unasked) -> Option<nephron.shape.Shaped> {
     let l = nephron.text.Lines.of(d)
-    let w = walk(d, l, EVERYTHING, u64.MAX)
+    let wanted = match asked { .Unasked => false, .Perhaps => only_generated(d, l), .Asked => true }
+    let w = walk(d, l, EVERYTHING, u64.MAX, wanted)
     if w.known == 0 || w.strange { return .None }
     if w.out.len() > ROOM && !nephron.shape.fits(d) {
         for detail in [
@@ -73,7 +77,7 @@ pub fn shape(d: [u8]) -> Option<nephron.shape.Shaped> {
             Detail { around: 0, changed: 10 }, Detail { around: 0, changed: 6 }, Detail { around: 0, changed: 4 },
             Detail { around: 0, changed: 2 }, Detail { around: 0, changed: 0 },
         ] {
-            w = walk(d, l, detail, if detail.changed > 100 { 12 } else if detail.changed > 10 { 3 } else { 0 })
+            w = walk(d, l, detail, if detail.changed > 100 { 12 } else if detail.changed > 10 { 3 } else { 0 }, wanted)
             if w.out.len() <= CUT_ROOM { break }
         }
         if w.out.len() > CUT_ROOM + CUT_ROOM / 2 { return .Some(start(w)) }
@@ -165,8 +169,19 @@ priv fn hash_end(d: [u8], from: u64) -> u64 {
     at
 }
 
-priv fn walk(d: [u8], l: nephron.text.Lines, detail: Detail, body: u64) -> Walk {
-    let w = Walk.new(d.len())
+/// A diff of nothing else: whoever named a file most likely named these.
+priv fn only_generated(d: [u8], l: nephron.text.Lines) -> bool {
+    let n: u64 = 0
+    for i in 0..l.len() {
+        if !nephron.text.starts(l.get(d, i), "diff --") { continue }
+        if !generated(named(l.get(d, i))) { return false }
+        n += 1
+    }
+    n > 0
+}
+
+priv fn walk(d: [u8], l: nephron.text.Lines, detail: Detail, body: u64, wanted: bool) -> Walk {
+    let w = Walk.new(d.len(), wanted)
     let by = authors(d, l)
     if by.shared is .Some(who) { w.out.push_str("[every commit by $who]\n") }
     let i: u64 = 0
@@ -391,7 +406,7 @@ priv fn file(d: [u8], l: nephron.text.Lines, i: u64, detail: Detail, mut w: Walk
         w.out.push_byte('\n')
     }
     let before = w.total
-    let next = hunks(d, l, end, generated(name), detail, mut w)
+    let next = hunks(d, l, end, generated(name) && !w.wanted, detail, mut w)
     // For a list of the files, when there is no room for more.
     w.count += 1
     let changed = w.total - before
@@ -463,10 +478,35 @@ priv fn named(line: [u8]) -> [u8] from { line } {
     if std.bytes.eq(rest[2..half], rest[half + 3..rest.len()]) { rest[2..half] } else { line[0..0] }
 }
 
+priv const GENERATED_FILES: Vec<str> = [
+    "pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock", "Cargo.lock", "uv.lock", "poetry.lock", "go.sum", "Gemfile.lock", "composer.lock",
+    "flake.lock", "mise.lock", "deno.lock", ".min.js", ".min.css", ".js.map", ".css.map",
+]
+
 /// Files a program writes, whose lines nobody reads one by one.
-priv fn generated(path: [u8]) -> bool {
-    for name in ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock", "Cargo.lock", "uv.lock", "poetry.lock", "go.sum", "Gemfile.lock", "composer.lock", "flake.lock", "mise.lock", "deno.lock", ".min.js", ".min.css", ".js.map", ".css.map"] {
-        if nephron.text.ends(path, name) { return true }
+pub fn generated(path: [u8]) -> bool {
+    for name in GENERATED_FILES { if nephron.text.ends(path, name) { return true } }
+    false
+}
+
+/// Whether a path with a `*` or another sign in it, `%` for what the shell knows, is about these files: `*.lock`, `package*.json`.
+/// Not `*.js`, which is about a great many others.
+pub fn generated_like(path: str) -> bool {
+    let parts = path.split("/")
+    let name = parts[parts.len() - 1].clone()
+    let from = name.len()
+    let to: u64 = 0
+    for i in 0..name.len() {
+        if !nephron.text.among(name.byte(i), "*?[]%") { continue }
+        if from == name.len() { from = i }
+        to = i + 1
+    }
+    if to == 0 || (name.replace("*", "").replace("%", "") is "" | ".js" | ".css" | ".json" | ".yaml") { return false }
+    let start = name[..from].clone()
+    let end = name[to..].clone()
+    for one in GENERATED_FILES {
+        // `.min.js` is only the end of a name.
+        if one.ends_with(end) && (one.starts_with(start) || one.starts_with(".")) && (one.starts_with(".") || one.len() >= start.len() + end.len()) { return true }
     }
     false
 }
@@ -689,7 +729,7 @@ priv fn together(d: [u8], l: nephron.text.Lines, i: u64, from: u64, path: ([u8])
 /// `git status`: the files of one folder together, and git's advice on what to type next left out.
 pub fn status(d: [u8]) -> Option<nephron.shape.Shaped> {
     let l = nephron.text.Lines.of(d)
-    let w = Walk.new(d.len())
+    let w = Walk.new(d.len(), false)
     let hints: u64 = 0
     let i: u64 = 0
     while i < l.len() {
@@ -799,6 +839,25 @@ test "a lock file keeps its first lines and the count of the others" {
     let long = "x".repeat(3000)
     let .Some(m) = shape("diff --git a/a.min.js b/a.min.js\nindex 1111111..2222222 100644\n--- a/a.min.js\n+++ b/a.min.js\n@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+$long\n") else { assert false; return }
     assert m.cuts == ["the end of 1 long changed line"] && std.text.from_utf8_lossy(m.text.view_of()).contains("-a\n\\ No newline")
+}
+
+priv fn told(d: str, key: str) -> bool {
+    let .Some(s) = nephron.shape.shape(key, d, 0) else { return false }
+    s.cuts.is_empty() && std.text.from_utf8_lossy(s.text.view_of()).contains("package-89: 1.0.0")
+}
+
+test "a lock file somebody asked for is told in full" {
+    let lock = "diff --git a/Cargo.lock b/Cargo.lock\nindex 1111111..2222222 100644\n--- a/Cargo.lock\n+++ b/Cargo.lock\n@@ -1,0 +1,90 @@\n"
+    for n in 0..90u64 { lock.push("+  package-$n: 1.0.0\n") }
+    let other = "diff --git a/a.ts b/a.ts\nindex 1111111..2222222 100644\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-a\n+b\n"
+    assert !told(lock, "git-diff") && told(lock, "git-diff@lock") && told("$lock$other", "git-diff@lock")
+    // `git diff "$x"` may name a commit as well.
+    assert told(lock, "git-diff@maybe-lock") && !told("$lock$other", "git-diff@maybe-lock")
+}
+
+test "a pattern that is about generated files" {
+    for one in ["*.lock", "*lock*", "a/%.lock", "package*.json", "%-lock.yaml", "**/*.min.js", "*.map", "go.%", "[Cc]argo.lock"] { assert generated_like(one) }
+    for one in ["*", "%", "**", "a/*.js", "%.json", "*.ts", "src/%", "docs/*.md", "Cargo.lock", "a?.ts"] { assert !generated_like(one) }
 }
 
 test "status in the middle of a merge says how to end it" {
