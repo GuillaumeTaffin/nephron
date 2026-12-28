@@ -472,6 +472,25 @@ def the_hook_changes_the_line_and_nothing_else():
 
 
 @test
+def a_star_that_finds_nothing_ends_the_line_where_the_profile_says_so():
+    stub("ls", 'echo "$@"')
+    home = tempfile.mkdtemp(dir=ROOT)
+    def lines(line):
+        given = json.dumps({"tool_name": "Bash", "permission_mode": "bypassPermissions", "tool_input": {"command": line}}).encode()
+        out = run([NEPHRON, "hook", "claude"], given, HOME=home)[1]
+        return json.loads(out)["hookSpecificOutput"]["updatedInput"]["command"] if out else line
+    assert "pipe ls" in lines("ls *.none; echo SURVIVED")
+    open(f"{home}/.bashrc", "w").write("HISTSIZE=9\nshopt -s failglob\n")
+    for line in ("ls *.none; echo SURVIVED", "ls *.none || echo SURVIVED", "ls a; ls *.none && echo a; echo SURVIVED",
+                 "V='*.none'; ls $V; echo SURVIVED", "if ls *.none; then echo a; else echo SURVIVED; fi", "ls *.none\necho next",
+                 "for f in a b; do ls $f*.none; echo SURVIVED; done; ls a", "ls *.none", "! ls *.none", "ls a* | head -1; echo next"):
+        before, after = (run(["bash", "-O", "failglob", "-c", x], cwd=home)[:2] for x in (line, lines(line)))
+        assert before == after, (line, lines(line), before, after)
+        assert b"SURVIVED" not in after[1], after
+    os.remove(os.path.join(BIN, "ls"))
+
+
+@test
 def the_hook_never_blocks():
     for junk in (b"", b"{", b"[]", b'{"tool_name":"Bash"}', b'{"tool_name":"Bash","tool_input":{"command":7}}', b'{"tool_name":"Read","tool_input":{}}', b"\xff\xfe"):
         for agent in ("claude", "codex"):

@@ -172,7 +172,8 @@ Good to know:
   never empty. Moving a command there by hand (Ctrl+B) is the exception: until that moment
   comes, its file stays empty. If it is killed with `SIGKILL` meanwhile, what it had written is lost.
 - If your shell profile turns `pipefail` on, a changed line may turn it off for its later pipelines. If it turns `set -u`
-  on, a name that nothing has no longer ends a line where nephron filters the command that uses it.
+  on, a name that nothing has no longer ends a line where nephron filters the command that uses it. If it turns `failglob` on,
+  nephron finds that in the files bash starts with, but not in others that those read.
 - When the names of files are put together by folder, their order can change.
 - Limits are counted in characters, and `nephron gain` counts bytes. In text that is mostly not English it says a little too much.
 - A shell function that sets variables loses them when nephron filters it, as it would in any pipe.

@@ -65,7 +65,7 @@ pub fn answer(agent: Agent, input: [u8], now: i64, me: str) -> Option<str> needs
         .Claude => {
             let style: nephron.shell.Style = if top.str_or("permission_mode", "")? == "bypassPermissions" { .Wrapped } else { .Open }
             let asked = tool.i64_or("timeout", 0)?
-            for_claude(line, me, style, deadline(if asked > 0 { .Some(asked) } else { .None }, now), now)
+            for_claude(line, me, style, deadline(if asked > 0 { .Some(asked) } else { .None }, now), now, failglob(line))
         },
         .Codex => for_codex(line, me, top.str_or("cwd", "")?),
     }
@@ -88,10 +88,24 @@ pub fn answer(agent: Agent, input: [u8], now: i64, me: str) -> Option<str> needs
     })
 }
 
+/// Whether bash ends a line at a `*` that finds nothing, which few want: `shopt -s failglob` in a file it starts with. Claude
+/// Code gives its shells the options of the user's own.
+priv fn failglob(line: str) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !(line.contains("*") || line.contains("?") || line.contains("[") || line.contains("$$")) { return false }
+    if (std.sys.Env.var("BASHOPTS") ?? "").contains("failglob") { return true }
+    let files: Vec<str> = ["/etc/profile", "/etc/bash.bashrc", "/etc/bashrc", std.sys.Env.var("BASH_ENV") ?? ""]
+    if std.sys.Env.var("HOME") is .Some(home) { for name in [".bashrc", ".bash_profile", ".bash_login", ".profile", ".bash_aliases"] { files.push("$home/$name") } }
+    for file in files {
+        let text = std.sys.Fs.read(file) catch { std.sys.IoError { .. } => continue }
+        if nephron.text.has(text.view_of(), "failglob") { return true }
+    }
+    false
+}
+
 /// `until`: when nephron has to show what it holds. It is in the line only where that tells nephron something.
-pub fn for_claude(line: str, me: str, style: nephron.shell.Style, until: i64, now: i64) -> Option<str> {
+pub fn for_claude(line: str, me: str, style: nephron.shell.Style, until: i64, now: i64, failglob: bool = false) -> Option<str> {
     let soon = until - now < nephron.run.PIPE_PATIENCE_MS.to_i64()
-    nephron.shell.rewrite(line, me, style, |words, known, fed| {
+    nephron.shell.rewrite(line, me, style, failglob, |words, known, fed| {
         match nephron.route.key(plain(words, known), fed) {
             .Some(key) => .Pipe(if soon || nephron.route.slow(key) { "$key:$until" } else { key }),
             .None => .Skip,
@@ -170,7 +184,7 @@ test "a word with a star" {
 pub fn for_codex(line: str, me: str, cwd: str) -> Option<str> needs { std.sys.Env, std.sys.Fs } {
     let rules = nephron.codex.rules(cwd)
     if !rules.clear || rules.about_a_runner() || rules.in_text(line) { return .None }
-    nephron.shell.rewrite(line, me, .Plain, |words, known, fed| {
+    nephron.shell.rewrite(line, me, .Plain, false, |words, known, fed| {
         if rules.about(words, known) { return .Refuse }
         if nephron.route.key(plain(words, known), fed) is .Some(key) { .Prefix(key) } else { .Skip }
     })
@@ -183,7 +197,7 @@ pub fn show(args: Vec<std.bytes.Bytes>) -> u8 needs { nephron.World } {
     let codex = words.len() > 1 && words[0] == "--codex"
     if words.len() == 0 { return nephron.complain("rewrite needs a line: nephron rewrite 'git diff && ls -la'") }
     let line = words[words.len() - 1]
-    let new = if codex { for_codex(line, "nephron", "") } else { for_claude(line, "nephron", .Wrapped, deadline(.None, nephron.now_ms()), nephron.now_ms()) }
+    let new = if codex { for_codex(line, "nephron", "") } else { for_claude(line, "nephron", .Wrapped, deadline(.None, nephron.now_ms()), nephron.now_ms(), failglob(line)) }
     match new {
         .Some(text) => nephron.say("$text\n"),
         .None => {

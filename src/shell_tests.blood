@@ -12,13 +12,13 @@ priv fn sample_route(words: Vec<str>, known: Vec<bool>, _fed: bool) -> Form {
 // An empty second column means no edit. Check the second pass as well.
 priv fn check_lines(rows: Vec<(str, str)>) {
     for row in rows {
-        let actual = rewrite(row.0, "nephron", .Wrapped, sample_route)
+        let actual = rewrite(row.0, "nephron", .Wrapped, false, sample_route)
         if (actual.clone() ?? "") != row.1 { dbg(actual.clone()) }
         if row.1.is_empty() {
             assert actual == .None
         } else {
             assert actual == .Some(row.1.clone())
-            assert rewrite(row.1, "nephron", .Wrapped, sample_route) == .None
+            assert rewrite(row.1, "nephron", .Wrapped, false, sample_route) == .None
         }
     }
 }
@@ -339,7 +339,7 @@ test "shell lines that set something for the rest" {
         (r". ./e; ls $x", ""),
     ]
     for row in open {
-        let new = rewrite(row.0, "nephron", .Open, all_pipe)
+        let new = rewrite(row.0, "nephron", .Open, false, all_pipe)
         if (new.clone() ?? "") != row.1 { dbg(new.clone()) }
         if row.1.is_empty() { assert new == .None } else { assert new == .Some(row.1.clone()) }
     }
@@ -427,7 +427,7 @@ test "shell what is left of an output" {
         ("make; echo $$?; ls", "set -o pipefail; make; echo $$?; ls 2>&1 | nephron pipe ls"),
     ]
     for row in open {
-        let new = rewrite(row.0, "nephron", .Open, all_pipe)
+        let new = rewrite(row.0, "nephron", .Open, false, all_pipe)
         if (new.clone() ?? "") != row.1 { dbg(new.clone()) }
         if row.1.is_empty() { assert new == .None } else { assert new == .Some(row.1.clone()) }
     }
@@ -555,7 +555,7 @@ test "shell open and wrapped pipe filters" {
 
 test "routing sees decoded literals and raw dynamic words" {
     let input = "A=1 timeout 5 env B=c git -C 'a b' d\\ e \"f\\q\" g''h $'i\\nj' 2>/dev/null \"$$branch\" *.txt $${ref} ''"
-    let actual = rewrite(input, "'/path with space/nephron'", .Wrapped) { words, known, _ =>
+    let actual = rewrite(input, "'/path with space/nephron'", .Wrapped, false) { words, known, _ =>
         if words == ["git", "-C", "a b", "d e", "f\\q", "gh", "i\nj", "\"$$branch\"", "*.txt", "$${ref}", ""]
             && known == [true, true, true, true, true, true, true, false, false, false, true] {
             Form.Prefix("x")
@@ -568,15 +568,15 @@ test "routing sees decoded literals and raw dynamic words" {
 
 test "custom key and shell-quoted executable" {
     let path = "'/opt/nephron bin/nephron'"
-    let actual = rewrite("rg x", path, .Wrapped) { _, _, _ => Form.Pipe("search") }
+    let actual = rewrite("rg x", path, .Wrapped, false) { _, _, _ => Form.Pipe("search") }
     assert actual == .Some("set -o pipefail; rg x 2>&1 | '/opt/nephron bin/nephron' pipe search")
-    assert rewrite("'/opt/nephron bin/nephron' git log", path, .Wrapped, sample_route) == .None
-    let unsafe_key = rewrite("rg x", path, .Wrapped) { _, _, _ => Form.Pipe("a; echo b") }
+    assert rewrite("'/opt/nephron bin/nephron' git log", path, .Wrapped, false, sample_route) == .None
+    let unsafe_key = rewrite("rg x", path, .Wrapped, false) { _, _, _ => Form.Pipe("a; echo b") }
     assert unsafe_key == .None
 }
 
 test "an opaque command substitution is raw and never a command to route" {
-    let actual = rewrite("git show \"$(git rev-parse HEAD)\"", "nephron", .Wrapped) { words, known, _ =>
+    let actual = rewrite("git show \"$(git rev-parse HEAD)\"", "nephron", .Wrapped, false) { words, known, _ =>
         if words == ["git", "show", "\"$(git rev-parse HEAD)\""] && known == [true, true, false] {
             Form.Prefix("x")
         } else {
@@ -597,11 +597,11 @@ priv fn all_pipe(words: Vec<str>, known: Vec<bool>, _fed: bool) -> Form {
 test "open pipelines preserve the original words and merge stderr once" {
     let input = "cd src && git diff && LC_ALL=C rg -n x 2>err; ls 2>&1"
     let want = "set -o pipefail; cd src && git diff 2>&1 | nephron pipe git && LC_ALL=C rg -n x 2>err | nephron pipe rg; ls 2>&1 | nephron pipe ls"
-    assert rewrite(input, "nephron", .Open, all_pipe) == .Some(want.clone())
+    assert rewrite(input, "nephron", .Open, false, all_pipe) == .Some(want.clone())
     let apart = "cd src && (set -o pipefail; git diff 2>&1 | nephron pipe git) && (set -o pipefail; LC_ALL=C rg -n x 2>err | nephron pipe rg); (set -o pipefail; ls 2>&1 | nephron pipe ls)"
-    assert rewrite(input, "nephron", .Wrapped, all_pipe) == .Some(apart)
-    assert rewrite(want, "nephron", .Open, all_pipe) == .None
-    assert rewrite(want, "nephron", .Wrapped, all_pipe) == .None
+    assert rewrite(input, "nephron", .Wrapped, false, all_pipe) == .Some(apart)
+    assert rewrite(want, "nephron", .Open, false, all_pipe) == .None
+    assert rewrite(want, "nephron", .Wrapped, false, all_pipe) == .None
 }
 
 test "open refuses to change existing pipeline semantics" {
@@ -613,16 +613,27 @@ test "open refuses to change existing pipeline semantics" {
         "time git diff", "time -p grep foo",
     ]
     for line in lines {
-        assert rewrite(line, "nephron", .Open, all_pipe) == .None
+        assert rewrite(line, "nephron", .Open, false, all_pipe) == .None
     }
-    assert rewrite("git diff; cat x | head", "nephron", .Wrapped, all_pipe) ==
+    assert rewrite("git diff; cat x | head", "nephron", .Wrapped, false, all_pipe) ==
         .Some("(set -o pipefail; git diff 2>&1 | nephron pipe git); cat x | head")
-    assert rewrite("git diff >out; ls", "nephron", .Open, all_pipe) ==
+    assert rewrite("git diff >out; ls", "nephron", .Open, false, all_pipe) ==
         .Some("set -o pipefail; git diff >out; ls 2>&1 | nephron pipe ls")
-    assert rewrite("time git diff; ls", "nephron", .Open, all_pipe) ==
+    assert rewrite("time git diff; ls", "nephron", .Open, false, all_pipe) ==
         .Some("set -o pipefail; time git diff; ls 2>&1 | nephron pipe ls")
 }
 
+
+test "a star that finds nothing ends the line where bash was told so" {
+    for line in ["ls *.x; echo a", "ls $$x || echo a", "if ls *.x; then echo a; fi", "for f in a; do ls $$f*; done", "! ls a?", "(ls [ab]); echo a", "ls {a,b*}; echo a", "ls >*.x"] {
+        for style in [Style.Open, Style.Wrapped] { assert rewrite(line, "nephron", style, true, all_pipe) == .None }
+    }
+    for line in ["ls '*.x'; rg a", "ls {a,b}; rg \"$$x\"", "rg a*.x | head"] {
+        assert rewrite(line, "nephron", .Open, true, all_pipe) is .Some(_) && rewrite(line, "nephron", .Open, true, all_pipe) == rewrite(line, "nephron", .Open, false, all_pipe)
+    }
+    assert rewrite("rg a; ls *.x; git diff", "nephron", .Open, true, all_pipe) == .Some("set -o pipefail; rg a 2>&1 | nephron pipe rg; ls *.x; git diff 2>&1 | nephron pipe git")
+    assert rewrite("shopt -s failglob; ls *.x; rg a", "nephron", .Wrapped, false, all_pipe) == .None
+}
 
 test "open keeps the status of the line's own pipelines" {
     let rows: Vec<(str, str)> = [
@@ -640,8 +651,8 @@ test "open keeps the status of the line's own pipelines" {
         ("git reset -q; cat x | head; ls", "set -o pipefail; git reset -q 2>&1 | nephron pipe git; set +o pipefail; cat x | head; set -o pipefail; ls 2>&1 | nephron pipe ls"),
     ]
     for row in rows {
-        assert rewrite(row.0, "nephron", .Open, all_pipe) == .Some(row.1.clone())
-        assert rewrite(row.1, "nephron", .Open, all_pipe) == .None
+        assert rewrite(row.0, "nephron", .Open, false, all_pipe) == .Some(row.1.clone())
+        assert rewrite(row.1, "nephron", .Open, false, all_pipe) == .None
     }
 }
 
@@ -651,6 +662,6 @@ priv fn no_git(words: Vec<str>, _known: Vec<bool>, _fed: bool) -> Form {
 
 test "a line can be refused as a whole" {
     for line in ["ls && git push", "git push | cat; ls", "ls; git log > x", "ls; timeout 3 git push"] {
-        assert rewrite(line, "nephron", .Wrapped, no_git) == .None
+        assert rewrite(line, "nephron", .Wrapped, false, no_git) == .None
     }
 }
