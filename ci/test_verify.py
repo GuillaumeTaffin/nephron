@@ -159,6 +159,32 @@ class Verify(unittest.TestCase):
         done = self.verify()
         self.assertEqual((done.returncode, self.pushed(), len(self.marks())), (1, theirs, 1), done.stderr)
 
+    def test_someone_elses_push_is_not_lost_when_it_was_only_fetched(self):
+        self.commit("b", "two\n", "feat: b")
+        self.assertEqual(self.verify().returncode, 0)
+        other = self.home / "other"
+        self.git("clone", "--quiet", "-b", "topic", str(self.origin), str(other), at=self.home)
+        self.git("commit", "--quiet", "--allow-empty", "-m", "fix: theirs", at=other)
+        self.git("push", "--quiet", "origin", "topic", at=other)
+        theirs = self.pushed()
+        self.git("fetch", "--quiet", "origin")
+        self.commit("b", "three\n", "fix: mine")
+        done = self.verify()
+        self.assertEqual((done.returncode, self.pushed(), len(self.marks())), (1, theirs, 1), done.stderr)
+
+    def test_a_rebase_that_stops_for_another_reason_says_which(self):
+        self.commit("b", "two\n", "feat: b")
+        self.on_main("c", "three\n")
+        self.git("config", "commit.gpgSign", "true")
+        self.git("config", "gpg.program", "/none/gpg")
+        self.refused("/none/gpg")
+
+    def test_the_checks_use_the_blood_of_the_pin(self):
+        self.commit("b", "two\n", "feat: b")
+        self.script(self.home / "meanwhile", '#!/bin/sh\n[ -z "$NEPHRON_BLOOD" ] || touch bad\n')
+        self.env["NEPHRON_BLOOD"] = "/another/blood"
+        self.assertEqual(self.verify().returncode, 0)
+
     def test_a_verified_commit_is_not_checked_twice(self):
         commit = self.commit("b", "two\n", "feat: b")
         (self.home / "pulls.json").write_text(json.dumps([{"title": "feat: b", "html_url": "x", "head": {"sha": commit}}]))

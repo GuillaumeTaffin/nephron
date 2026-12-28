@@ -46,9 +46,12 @@ def rebase(main):
     if run("git", "merge-base", "--is-ancestor", main, "HEAD").returncode == 0:
         return
     print(f"Rebasing on main, {main[:7]}.", flush=True)
-    if run("git", "rebase", "--quiet", main).returncode:
-        files = run("git", "diff", "--name-only", "--diff-filter=U").stdout.split()
+    done = run("git", "rebase", "--quiet", main)
+    if done.returncode:
+        files = run("git", "diff", "--name-only", "--diff-filter=U").stdout.splitlines()
         run("git", "rebase", "--abort")
+        if not files:
+            raise Refusal(f"The rebase on main stopped, and the branch is as it was:\n{done.stderr.strip()}")
         raise Refusal("main changed the same lines, and the branch is as it was. Run git rebase origin/main, resolve, and "
                       "verify again:\n" + "\n".join(f"  {name}" for name in files))
 
@@ -73,6 +76,8 @@ def check(commit):
         # mise reads the versions of tools and the place of the C compiler from the folder it runs in.
         env = {**os.environ, "MISE_TRUSTED_CONFIG_PATHS": str(folder), "BLOOD_CC": str(folder / "tools/cc")}
         env.pop("GIT_DIR", None)
+        # The mark speaks of the Blood of the pin, not of another one somebody tries.
+        env.pop("NEPHRON_BLOOD", None)
         mise = ["mise", "exec", "--"] if shutil.which("mise") else []
         if subprocess.run([*mise, "just", "check"], cwd=folder, env=env).returncode:
             raise Refusal("just check does not pass. Nothing was pushed.")
@@ -87,8 +92,8 @@ def marked(name, commit):
 
 
 def push(branch, commit, name):
-    """Over what this clone last saw of the branch, never over what someone else put there since."""
-    done = run("git", "push", "--quiet", "--force-with-lease", "origin", f"{commit}:refs/heads/{branch}")
+    """Over what this branch was built on, never over what someone else put there since, not even when it was fetched meanwhile."""
+    done = run("git", "push", "--quiet", "--force-with-lease", "--force-if-includes", "origin", f"{commit}:refs/heads/{branch}")
     if done.returncode:
         raise Refusal(f"The push of {branch} to {name} was refused:\n{done.stderr.strip()}")
 
