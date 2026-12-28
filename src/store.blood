@@ -105,7 +105,7 @@ pub fn keep(out: [u8], err: [u8], kind: str) -> Option<str> needs { std.sys.Proc
 
 /// The record `id`, if it is still there and whole.
 pub fn find(id: str) -> Option<Record> needs { std.sys.Fs, std.sys.Env, std.sys.Clock, nephron.sys.Os } {
-    if id.len() != ID_LEN { return .None }
+    if id.len() != ID_LEN || !std.text.is_ascii(id) { return .None }
     for i in 0..id.len() { if !LETTERS.contains(id[i..i + 1]) { return .None } }
     for place in places() {
         let path = "$place/out/$id"

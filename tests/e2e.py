@@ -397,6 +397,16 @@ def the_part_of_a_file_is_of_that_file():
     # Of one file, what looks like a name is text.
     code, out, err = kept("rg-text", "b.log:HIT here and there\n" * 3000, "b.log")[0]
     assert code == 0 and b"3000 of these lines could also be" in err, (code, err)
+    # Not twice, when two names mean the same line.
+    said = re.search(r"show (\w+)", run([NEPHRON, "pipe", "rg-text"], b"d/b.log:HIT\n" * 6000)[1].decode())[1]
+    assert run([NEPHRON, "show", said, "d", "b.log"], merged=False)[2].startswith(b"nephron: 6000 of these lines could")
+    # An option in a variable may have taken the numbers away.
+    lines = "a.log:HIT\n" * 9 + "b.log:HIT\n" * 6000
+    code, out, err = kept("rg+n+lines", lines, "a.log")[0]
+    assert (code, out) == (0, b"a.log:HIT\n" * 9) and b"9 of these lines could" in err, (code, out, err)
+    # Behind the name in quotes there may be a time.
+    late = '"d/m\\303\\251thode.c"-2-2026-12-28 10:11:12 done\n'
+    assert kept("git-grep+blocks", late + "--\n" + many.format("b.log"), "d", "d/m\u00e9thode.c") == [(0, late.encode(), b"")] * 2
     # It takes no longer when there is much of it.
     long = "a.log:1:HIT\n" + "".join(f"a.log-{n}-key:2:val\n" for n in range(2, 60000))
     began = time.time()
@@ -405,6 +415,18 @@ def the_part_of_a_file_is_of_that_file():
     ugrep = "a.log:2:HIT\na.log-3-old:1:HIT\n"
     code, out, err = kept("grep+n+lines", ugrep + many.format("b.log"), "a.log")[0]
     assert (code, out) == (0, ugrep.encode()) and err.startswith(b"nephron: 1 of these lines could also be of another file."), (code, out, err)
+
+
+@test
+def the_part_of_a_file_has_what_the_program_says_of_it():
+    long = "".join(f"src/a.log:{n}:HIT {'x' * 60}\n" for n in range(1, 600))
+    stub("rg", f"printf '%s' '{long}'; echo 'rg: src/none.log: No such file or directory (os error 2)' >&2; exit 2")
+    code, out, err = run([NEPHRON, "rg", "-n", "HIT", "src/a.log", "src/none.log"], merged=False)
+    said = re.search(rb"show (\w+)", out)[1].decode()
+    assert code == 2 and b"none.log" in err
+    assert run([NEPHRON, "show", said, "src/none.log"])[1] == err
+    assert run([NEPHRON, "show", said, "src"])[1] == long.encode() + err
+    assert run([NEPHRON, "show", "abc\u00e9"])[0] == 2 and run([NEPHRON, "show", "abc\u00e9f"])[0] == 2
 
 
 @test

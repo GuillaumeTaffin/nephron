@@ -13,7 +13,7 @@ pub struct Part {
 pub fn of(d: [u8], wanted: Vec<str>, kind: str) -> Option<Part> {
     let l = nephron.text.Lines.of(d)
     let take: Vec<bool> = Vec.filled(l.len(), false)
-    let unsure: u64 = 0
+    let unsure: Vec<bool> = Vec.filled(l.len(), false)
     for what in wanted {
         if what.is_empty() { continue }
         if range(what) is .Some(r) {
@@ -29,12 +29,12 @@ pub fn of(d: [u8], wanted: Vec<str>, kind: str) -> Option<Part> {
         }
         match nephron.route.base(kind) {
             "rg" | "rg-text" | "grep" | "grep-text" | "git-grep" => {
-                unsure += searched(d, l, name, kind, mut take)
+                searched(d, l, name, kind, mut take, mut unsure)
                 continue
             },
             // Every line is a path.
             "find" | "fd" | "git-ls-files" => {
-                listed(d, l, name, mut take)
+                let _ = listed(d, l, name, mut take)
                 continue
             },
             _ => {},
@@ -43,7 +43,7 @@ pub fn of(d: [u8], wanted: Vec<str>, kind: str) -> Option<Part> {
         for i in 0..l.len() {
             if !names(l.get(d, i), name, kind == "") { continue }
             // `src/b.ts:12: see src/a.ts`
-            if kind == "" && !take[i] && nephron.search.place(l.get(d, i)) is .Some(at) && !is_in(l.get(d, i)[0..at], name, false) { unsure += 1 }
+            if kind == "" && !take[i] && nephron.search.place(l.get(d, i)) is .Some(at) && !is_in(l.get(d, i)[0..at], name, false) { unsure[i] = true }
             take[i] = true
         }
     }
@@ -54,7 +54,9 @@ pub fn of(d: [u8], wanted: Vec<str>, kind: str) -> Option<Part> {
         // The last line may have lost its end.
         if i + 1 < l.len() || d[d.len() - 1] == '\n' { out.push_byte('\n') }
     }
-    if out.len() == 0 { .None } else { .Some(Part { text: out, unsure }) }
+    let count: u64 = 0
+    for one in unsure { if one { count += 1 } }
+    if out.len() == 0 { .None } else { .Some(Part { text: out, unsure: count }) }
 }
 
 /// `12-40`, or `12`. A number as long as a hash is one.
@@ -121,8 +123,8 @@ priv fn folders(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) 
 }
 
 /// The lines whose path is `name` or in the folder `name`. When there is none, those where more stands in front of it: `a.ts` may
-/// mean `src/a.ts`.
-priv fn listed(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) {
+/// mean `src/a.ts`. Whether there is any.
+priv fn listed(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) -> bool {
     for whole in [true, false] {
         let any = false
         for i in 0..l.len() {
@@ -130,13 +132,19 @@ priv fn listed(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) {
             take[i] = true
             any = true
         }
-        if any { return }
+        if any { return true }
     }
+    false
 }
 
 /// Whether `path` is `name`, or in it; or, if it need not be `whole`, ends so or has such a folder.
 priv fn is_in(path: [u8], name: str, whole: bool) -> bool {
-    if path.len() > 1 && path[0] == '"' && path[path.len() - 1] == '"' && nephron.text.unquoted(path) is .Some(plain) { if is_in(plain.view_of(), name, whole) { return true } }
+    if path.len() > 1 && path[0] == '"' {
+        // `"src/\303\251.c"`, as git writes it. Behind it there may be text.
+        let end: u64 = 1
+        while end < path.len() && path[end] != '"' { end += if path[end] == '\\' { 2 } else { 1 } }
+        if end < path.len() && nephron.text.unquoted(path[0..end + 1]) is .Some(plain) { if is_in(plain.view_of(), name, whole) { return true } }
+    }
     let own = if nephron.text.starts(path, "./") { path[2..path.len()] } else { path }
     let from: u64 = 0
     while nephron.text.find(own, name, from) is .Some(at) {
@@ -154,18 +162,17 @@ priv fn is_file(path: [u8], name: str) -> bool {
 }
 
 /// What a search found in the file or the folder `name`, with the lines around it. A line that can be of more than one file is given
-/// with each, and counted.
-priv fn searched(d: [u8], l: nephron.text.Lines, name: str, kind: str, mut take: Vec<bool>) -> u64 {
+/// with each, and is `unsure`.
+priv fn searched(d: [u8], l: nephron.text.Lines, name: str, kind: str, mut take: Vec<bool>, mut unsure: Vec<bool>) {
     let ways = nephron.search.ways_of(d, l, kind)
     // `rg -l`
-    if !(ways.any { w => !w.is_empty() }) {
-        listed(d, l, name, mut take)
-        return 0
+    if !(ways.any { w => !w.is_empty() }) && listed(d, l, name, mut take) {
+        for i in 0..l.len() { if nephron.search.notice(l.get(d, i)) && names(l.get(d, i), name) { take[i] = true } }
+        return
     }
     // Of a single file there is no name, and what looks like one is text.
     let text = nephron.route.base(kind).ends_with("-text")
     let mine: Vec<bool> = Vec.filled(l.len(), false)
-    let unsure: u64 = 0
     let found = false
     for whole in [true, false] {
         for i in 0..l.len() {
@@ -175,7 +182,7 @@ priv fn searched(d: [u8], l: nephron.text.Lines, name: str, kind: str, mut take:
             if !of_it { continue }
             mine[i] = true
             found = true
-            if other { unsure += 1 }
+            if other { unsure[i] = true }
         }
         if found { break }
     }
@@ -187,13 +194,13 @@ priv fn searched(d: [u8], l: nephron.text.Lines, name: str, kind: str, mut take:
         } else if ways[i].is_empty() && !nephron.text.is(line, "--") && names(line, name) {
             // No line of a search looks so. A name with a line feed in it does: `d/a`, and `b.ts:1:text` below.
             mine[i] = true
-            unsure += 1
+            unsure[i] = true
         } else if !found {
             // `a.log:old:text` may be all there is of `a.log:old`.
             for at in 1..std.num.min(line.len(), nephron.search.PATH + 1) {
                 if mine[i] || !nephron.text.among(line[at], ":-=") || !is_file(line[0..at], name) { continue }
                 mine[i] = true
-                unsure += 1
+                unsure[i] = true
             }
         }
     }
@@ -202,7 +209,6 @@ priv fn searched(d: [u8], l: nephron.text.Lines, name: str, kind: str, mut take:
         if nephron.text.is(l.get(d, i), "--") && i > 0 && i + 1 < l.len() && mine[i - 1] && mine[i + 1] { mine[i] = true }
         if mine[i] { take[i] = true }
     }
-    unsure
 }
 
 /// Whether `line` holds `name` as a whole path, the end of one, or a folder at the front of one: not as a piece of a word.

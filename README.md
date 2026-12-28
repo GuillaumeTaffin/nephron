@@ -173,14 +173,18 @@ Good to know:
   comes, its file stays empty. If it is killed with `SIGKILL` meanwhile, what it had written is lost.
 - If your shell profile turns `pipefail` on, a changed line may turn it off for its later pipelines. If it turns `set -u`
   on, a name that nothing has no longer ends a line where nephron filters the command that uses it. If it turns `failglob` on,
-  nephron finds that in the files bash starts with, `BASH_ENV` included, but not in others that those read.
+  nephron finds that in the files bash starts with, `BASH_ENV` included, but not in others that those read. In zsh, `~name` ends
+  a line when there is no such user, and with nephron only that command.
 - When the names of files are put together by folder, their order can change.
 - Limits are counted in characters, and `nephron gain` counts bytes. In text that is mostly not English it says a little too much.
 - A shell function that sets variables loses them when nephron filters it, as it would in any pipe.
 - The name of a file ends at its first `:12:`, and in a search without line numbers at its first `:`. Where the name itself holds
-  one, nothing is lost, only split in the wrong place. A name with a line feed in it is taken for two, in lists too.
+  one, nothing is lost, only split in the wrong place. A name with a line feed in it is taken for two, in lists too. In a diff
+  and in `ls -l`, `nephron show <id> src` also gives what is in `src backup`.
 - `a.log-3-old:1:x` can be line 3 of `a.log` or line 1 of `a.log-3-old`. When the lines around it do not tell, nephron prints it
-  as it is, and `nephron show <id> <file>` gives it with both files and says how many of its lines could be of another one.
+  as it is, and `nephron show <id> <file>` gives it with both files and says how many of its lines could be of another one. It does not say so when a search for `*.log`
+  had one log to read, and its lines start with the names of other files.
+- `git diff "$x"` tells a lock file in full only when nothing else changed. Otherwise it is cut as in `git diff`, which nephron says.
 - If the file that `RIPGREP_CONFIG_PATH` names changes how `rg` prints what it finds, or nephron cannot read that file, it prints
   what `rg` found as it is.
 - `nephron gain` counts a failed search as if it had succeeded: in the pipe nephron does not see the exit code.

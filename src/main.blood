@@ -52,10 +52,11 @@ pub fn say(text: [u8]) -> u8 needs { std.os.Libc } {
 
 pub fn complain(text: str) -> u8 needs { std.os.Libc } {
     // What somebody typed may be in it, and would act on a terminal.
-    let line = "nephron: "
-    for i in 0..text.len() { if text.byte(i) >= 32 && text.byte(i) != 127 { line.push(text[i..i + 1]) } else { line.push("?") } }
-    line.push("\n")
-    nephron.sys.write_all(2, line)
+    let line = std.bytes.Bytes.new()
+    line.push_str("nephron: ")
+    for i in 0..text.len() { line.push_byte(if text.byte(i) >= 32 && text.byte(i) != 127 { text.byte(i) } else { '?' }) }
+    line.push_byte('\n')
+    nephron.sys.write_all(2, line.view_of())
     2
 }
 
