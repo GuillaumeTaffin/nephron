@@ -25,8 +25,12 @@ _blood:
     curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/v{{ version }}/tools/install/install.sh -o dist/install-blood.sh --create-dirs
     sh dist/install-blood.sh --version {{ version }}
 
+# The way into main: this branch on the newest main, `just check` in a clean checkout, then its push and the mark that main asks for
+verify:
+    @python3 ci/verify.py
+
 # Everything: private words, types, ownership, lint, unit tests, then the built program against real processes and outputs.
-check: private bench-test && e2e cases
+check: private verify-test bench-test && e2e cases
     @tools/blood check
     @tools/blood lint
     @tools/blood test
@@ -55,6 +59,10 @@ cases: build
     @python3 tests/try.py dist/nephron tests/cases --check
     @python3 tests/relations.py dist/nephron tests/cases
     @python3 tests/fuzz.py dist/nephron tests/cases 1
+
+# The tests of `just verify`, against throwaway repositories
+verify-test:
+    @cd ci && python3 -m unittest --quiet test_verify
 
 # The tests of the comparison itself: whether it reads the short forms of both tools
 bench-test:
