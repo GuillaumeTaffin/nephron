@@ -126,7 +126,7 @@ priv fn finish(mut ran: nephron.run.Ran, key: str, code: i32, started: u64, sig_
         if cut {
             let none = std.bytes.Bytes.new()
             let err = if ran.streams.len() > 1 { ran.streams[1].data.clone() } else { none }
-            match nephron.store.keep(ran.streams[0].data.view_of(), err.view_of()) {
+            match nephron.store.keep(ran.streams[0].data.view_of(), err.view_of(), nephron.route.kind(key)) {
                 .Some(name) => {
                     texts = shorter(ran, shaped, "$me show $name")
                     id = name
@@ -269,8 +269,8 @@ priv fn show(args: Vec<std.bytes.Bytes>) -> u8 needs { World } {
         let wanted: Vec<str> = []
         for i in 2..args.len() { wanted.push(std.text.from_utf8_lossy(args[i].view_of())) }
         let said = false
-        if nephron.part.of(record.out.view_of(), wanted) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) }
-        if nephron.part.of(record.err.view_of(), wanted) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) || said }
+        if nephron.part.of(record.out.view_of(), wanted, record.kind) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) }
+        if nephron.part.of(record.err.view_of(), wanted, record.kind) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) || said }
         return if said { 0 } else { complain("nothing in that output is named so. It has ${nephron.text.Lines.of(record.out.view_of()).len()} lines: nephron show $id <path>, <hash> or <from>-<to>") }
     }
     let out = nephron.sys.write_all(1, record.out.view_of())

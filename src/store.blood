@@ -71,6 +71,8 @@ pub fn there(path: str) -> bool needs { std.sys.Fs } {
 
 /// The two outputs of a command, as they were.
 pub struct Record {
+    /// The kind of command, as `nephron.route.kind` says it. Nothing in a record of nephron 0.1.0.
+    kind: str
     out: std.bytes.Bytes
     err: std.bytes.Bytes
 }
@@ -80,10 +82,10 @@ pub const ID_LEN: u64 = 5
 const LETTERS: str = "abcdefghjkmnpqrstuvwxyz23456789"
 
 /// Keeps a record, whole or not at all, under a new short name. Nothing when no folder takes it.
-pub fn keep(out: [u8], err: [u8]) -> Option<str> needs { std.sys.Process, std.sys.Fs, std.sys.Env, std.sys.Clock, nephron.sys.Os } {
+pub fn keep(out: [u8], err: [u8], kind: str) -> Option<str> needs { std.sys.Process, std.sys.Fs, std.sys.Env, std.sys.Clock, nephron.sys.Os } {
     // One file for both, with their sizes first: neither can go missing alone.
-    let whole = std.bytes.Bytes.with_capacity(out.len() + err.len() + 48)
-    whole.push_str("nephron1 ${out.len()} ${err.len()}\n")
+    let whole = std.bytes.Bytes.with_capacity(out.len() + err.len() + 112)
+    whole.push_str("nephron1 ${out.len()} ${err.len()} $kind\n")
     whole.push_bytes(out)
     whole.push_bytes(err)
     for place in places() {
@@ -112,21 +114,21 @@ pub fn find(id: str) -> Option<Record> needs { std.sys.Fs, std.sys.Env, std.sys.
             if old(std.sys.Fs.stat(path)?.modified.ns, std.sys.Clock.wall().ns) { continue }
             std.sys.Fs.read(path)?
         } catch { std.sys.IoError { .. } => continue }
-        if unpack(bytes) is .Some(r) { return .Some(Record { out: r.out.clone(), err: r.err.clone() }) }
+        if unpack(bytes) is .Some(r) { return .Some(Record { kind: r.kind.clone(), out: r.out.clone(), err: r.err.clone() }) }
     }
     .None
 }
 
 priv fn unpack(d: [u8]) -> Option<Record> {
     let end: u64 = 0
-    while end < d.len() && end < 64 && d[end] != '\n' { end += 1 }
+    while end < d.len() && end < 128 && d[end] != '\n' { end += 1 }
     let head = std.text.from_utf8_lossy(d[0..end]).split(" ")
-    if head.len() != 3 || head[0] != "nephron1" { return .None }
+    if head.len() < 3 || head.len() > 4 || head[0] != "nephron1" { return .None }
     let out = std.num.parse_u64(head[1]) ?? u64.MAX
     let err = std.num.parse_u64(head[2]) ?? u64.MAX
     let from = end + 1
     if from > d.len() || out > d.len() - from || err != d.len() - from - out { return .None }
-    let r = Record { out: std.bytes.Bytes.with_capacity(out), err: std.bytes.Bytes.with_capacity(err) }
+    let r = Record { kind: if head.len() > 3 { head[3].clone() } else { "" }, out: std.bytes.Bytes.with_capacity(out), err: std.bytes.Bytes.with_capacity(err) }
     r.out.push_bytes(d[from..from + out])
     r.err.push_bytes(d[from + out..d.len()])
     .Some(r)
@@ -137,6 +139,7 @@ priv fn old(at: i64, now: i64) -> bool { now - at > KEPT_DAYS * 86400000000000 }
 test "a record is read back whole, or not at all" {
     let .Some(r) = unpack("nephron1 3 2\nabcde") else { assert false; return }
     assert std.text.from_utf8_lossy(r.out.view_of()) == "abc" && std.text.from_utf8_lossy(r.err.view_of()) == "de"
+    assert r.kind == "" && unpack("nephron1 3 2 rg+blocks\nabcde") is .Some(Record { kind: "rg+blocks", .. })
     let .Some(empty) = unpack("nephron1 0 0\n") else { assert false; return }
     assert empty.out.len() == 0 && empty.err.len() == 0
     for broken in ["nephron1 3 2\nabcd", "nephron1 3 2\nabcdef", "nephron1 3 2", "", "nephron1 x 2\nabc", "nephron1 99999999999999999999999 1\na"] {

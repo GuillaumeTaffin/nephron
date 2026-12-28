@@ -66,6 +66,12 @@ pub fn around(key: str) -> Around {
     if said.starts_with("+functions") { .Functions } else if said.starts_with("+lines") { .Lines } else if said.starts_with("+blocks") { .Blocks } else { .Nothing }
 }
 
+/// A key without its place: what `nephron show` has to know of the command to find a part of its output.
+pub fn kind(key: str) -> str {
+    let mark = match around(key) { .Nothing => "", .Functions => "+functions", .Lines => "+lines", .Blocks => "+blocks" }
+    "${base(key)}$mark"
+}
+
 /// What a key says of `s`. `grep` may be another program with that name, and not all of them write the `--`.
 priv fn mark(name: str, s: Search) -> str {
     if s.names { return "" }
@@ -161,7 +167,7 @@ struct Search {
 priv fn search(name: str, args: Vec<str>, fed: bool) -> Option<str> {
     let s = asked(name, args)
     if s.other { return .None }
-    let text = "$name-text"
+    let text = "$name-text${mark(name, s)}"
     // `name-text` could be a name, and `text` hold a `:`.
     if s.around && !s.numbers && !s.names { return .Some(text) }
     let named = "$name${mark(name, s)}"
@@ -475,10 +481,10 @@ test "a search that is given something to read has no names either" {
 }
 
 test "lines around a match need numbers to be told from it" {
-    assert alone(["rg", "-C", "2", "x", "src"]) is .Some("rg-text") && alone(["rg", "-nC", "2", "x", "src"]) is .Some("rg+blocks@src") && alone(["rg", "-C2", "-l", "x"]) is .Some("rg")
-    assert alone(["grep", "-rA5", "x", "."]) is .Some("grep-text") && alone(["grep", "-r5n", "x", "."]) is .Some("grep+lines") && alone(["rg", "-A3", "-e", "-n", "."]) is .Some("rg-text")
+    assert alone(["rg", "-C", "2", "x", "src"]) is .Some("rg-text+blocks") && alone(["rg", "-nC", "2", "x", "src"]) is .Some("rg+blocks@src") && alone(["rg", "-C2", "-l", "x"]) is .Some("rg")
+    assert alone(["grep", "-rA5", "x", "."]) is .Some("grep-text+lines") && alone(["grep", "-r5n", "x", "."]) is .Some("grep+lines") && alone(["rg", "-A3", "-e", "-n", "."]) is .Some("rg-text+blocks")
     assert alone(["git", "grep", "-p", "x"]) is .None && alone(["git", "grep", "-np", "x"]) is .Some("git-grep+functions") && alone(["git", "grep", "--cont=3", "x"]) is .None
-    assert alone(["rg", "--column", "-C2", "x"]) is .Some("rg+blocks") && alone(["rg", "-N", "--column", "-C2", "x"]) is .Some("rg-text")
+    assert alone(["rg", "--column", "-C2", "x"]) is .Some("rg+blocks") && alone(["rg", "-N", "--column", "-C2", "x"]) is .Some("rg-text+blocks")
 }
 
 test "the key says whether there are lines around a match, and whether they stand apart" {
@@ -487,7 +493,7 @@ test "the key says whether there are lines around a match, and whether they stan
     for line in ["rg -n -C0 x", "rg -n -A 0 x", "rg -C0 x"] { assert alone(line.split(" ")) is .Some("rg") }
     for line in ["git grep -n -3 x", "git grep -nW x", "git grep -n -10 x", "git grep -np -C1 x"] { assert alone(line.split(" ")) is .Some("git-grep+blocks") }
     assert alone(["git", "grep", "-n0", "x"]) is .Some("git-grep") && alone(["rg", "-n", "x"]) is .Some("rg") && alone(["rg", "-lC2", "x"]) is .Some("rg")
-    assert base("rg+blocks@a+b") == "rg" && base("rg@a+b") == "rg" && place_of("rg+blocks@a+b") == "a+b" && around("rg@a+lines") is .Nothing && around("git-grep+lines") is .Lines
+    assert base("rg+blocks@a+b") == "rg" && base("rg@a+b") == "rg" && place_of("rg+blocks@a+b") == "a+b" && kind("rg+blocks@a+b") == "rg+blocks" && kind("git-diff@lock") == "git-diff" && around("rg@a+lines") is .Nothing && around("git-grep+lines") is .Lines
 }
 
 test "a commit in front of the names, and an option nobody knows" {

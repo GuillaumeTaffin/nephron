@@ -343,6 +343,15 @@ def what_is_cut_can_be_shown():
 
 
 @test
+def the_part_of_a_file_has_the_lines_around_its_matches():
+    a, b = ("--\n".join(f"{name}-calm {n}\n{name}:WARN {n} {'x' * 60}\n{name}-16:48:{n % 60:02} calm\n" for n in range(300)) for name in ("q/a.log", "q/a.log-1-old"))
+    out = run([NEPHRON, "pipe", "rg-text+blocks"], f"{a}--\n{b}".encode())[1].decode()
+    said = re.search(r"show (\w+)", out.splitlines()[-1])[1]
+    for name, want in (("q/a.log", a), ("a.log-1-old", b), (".", f"{a}--\n{b}")):
+        assert run([NEPHRON, "show", said, name])[1].decode() == want, name
+
+
+@test
 def what_was_just_cut_is_kept_whatever_the_clock_says():
     home = os.path.join(ROOT, "later")
     os.makedirs(home + "/out", mode=0o700)
