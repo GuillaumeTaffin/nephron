@@ -489,11 +489,17 @@ pub fn generated(path: [u8]) -> bool {
     false
 }
 
+/// Whether a word of a command names one of them, in whatever letters: `:(icase)cargo.lock`.
+pub fn generated_as(word: str) -> bool {
+    let low = word.lower()
+    GENERATED_FILES.any { one => low.ends_with(one.lower()) }
+}
+
 /// Whether a path with a `*` or another sign in it, `%` for what the shell knows, is about these files: `*.lock`, `package*.json`.
 /// Not `*.js`, which is about a great many others.
 pub fn generated_like(path: str) -> bool {
     let parts = path.split("/")
-    let name = parts[parts.len() - 1].clone()
+    let name = parts[parts.len() - 1].lower()
     let from = name.len()
     let to: u64 = 0
     for i in 0..name.len() {
@@ -504,7 +510,8 @@ pub fn generated_like(path: str) -> bool {
     if to == 0 || (name.replace("*", "").replace("%", "") is "" | ".js" | ".css" | ".json" | ".yaml") { return false }
     let start = name[..from].clone()
     let end = name[to..].clone()
-    for one in GENERATED_FILES {
+    for file in GENERATED_FILES {
+        let one = file.lower()
         // `.min.js` is only the end of a name.
         if one.ends_with(end) && (one.starts_with(start) || one.starts_with(".")) && (one.starts_with(".") || one.len() >= start.len() + end.len()) { return true }
     }

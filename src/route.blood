@@ -411,15 +411,27 @@ pub fn generated(key: str) -> Generated {
 priv fn lock(args: Vec<str>) -> str {
     let maybe = false
     let dashes = false
+    let file = false
     for a in args {
         if a == "--" { dashes = true }
         // All but these.
         if a.starts_with(":!") || a.starts_with(":^") || a.starts_with(":(exclude") { continue }
         // Behind the dashes there are paths only.
-        if nephron.git.generated(a) || nephron.git.generated_like(a) || (dashes && unsure(a)) { return "@lock" }
+        if nephron.git.generated_as(a) || nephron.git.generated_like(a) || (dashes && unsure(a)) { return "@lock" }
         if unsure(a) || a.contains("%") || a.contains("*") { maybe = true }
+        if a_file(a) { file = true }
     }
-    if maybe { "@maybe-lock" } else { "" }
+    // `git diff "$x" a.ts`: next to a file, the other word is most likely one too.
+    if !maybe { "" } else if file && !dashes { "@lock" } else { "@maybe-lock" }
+}
+
+/// `src/a.ts`, and not `v1.2`, `main..x` or `origin/main`.
+priv fn a_file(word: str) -> bool {
+    let name = program(word)
+    let at = name.rfind(".") ?? return false
+    if word.starts_with("-") || word.contains("..") || unsure(word) || at == 0 || at + 1 >= name.len() || name.len() - at > 6 { return false }
+    for i in at + 1..name.len() { if !std.text.is_ascii_alpha(name.byte(i)) { return false } }
+    true
 }
 
 priv fn plain_setting(word: str) -> bool {
@@ -505,11 +517,11 @@ test "a commit in front of the names, and an option nobody knows" {
 }
 
 test "a lock file somebody asks for" {
-    for line in ["git diff Cargo.lock", "git diff main -- a/pnpm-lock.yaml", "git log -p -- %.lock", "git show v1 -- (unknown)", "git stash show -p -- *.lock", "git diff -- src (unknown)"] {
+    for line in ["git diff Cargo.lock", "git diff main -- a/pnpm-lock.yaml", "git log -p -- %.lock", "git show v1 -- (unknown)", "git stash show -p -- *.lock", "git diff -- src (unknown)", "git diff -- :(icase)cargo.lock", "git log -p -- PACKAGE*.json", "git diff (unknown) a.ts", "git diff src/a.tsx %"] {
         let .Some(key) = alone(line.split(" ")) else { assert false; return }
         assert generated(key) is .Asked
     }
-    for line in ["git diff (unknown)", "git show (unknown)", "git diff (unknown) -- src", "git diff %"] {
+    for line in ["git diff (unknown)", "git show (unknown)", "git diff (unknown) -- src", "git diff %", "git diff (unknown) v1.2", "git diff (unknown) origin/main", "git diff (unknown) -- a.ts"] {
         let .Some(key) = alone(line.split(" ")) else { assert false; return }
         assert generated(key) is .Perhaps
     }

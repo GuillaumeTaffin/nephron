@@ -166,6 +166,10 @@ priv fn plain(words: Vec<str>, known: Vec<bool>) -> Vec<str> {
             out.push(words[i].clone())
             continue
         }
+        if several(words[i]) is .Some(all) {
+            for one in all { out.push(one.clone()) }
+            continue
+        }
         if starred(words[i]) is .Some(word) {
             out.push(word)
             continue
@@ -180,6 +184,21 @@ priv fn plain(words: Vec<str>, known: Vec<bool>) -> Vec<str> {
         out.push(if start.starts_with("-") { "$start(unknown)" } else { "(unknown)" })
     }
     out
+}
+
+/// `src/{a,b}.ts` is `src/a.ts` and `src/b.ts`.
+priv fn several(word: str) -> Option<Vec<str>> {
+    let from = word.find("{") ?? return .None
+    let to = word.find("}") ?? return .None
+    if to < from || !word[from..to].contains(",") { return .None }
+    for i in 0..word.len() {
+        let c = word.byte(i)
+        if i == from || i == to || std.text.is_ascii_alnum(c) || nephron.text.among(c, "/._-+") { continue }
+        if c != ',' || i < from || i > to { return .None }
+    }
+    let out: Vec<str> = []
+    for one in word[from + 1..to].clone().split(",") { out.push("${word[..from]}$one${word[to + 1..]}") }
+    .Some(out)
 }
 
 /// `src/*.ts`, `{a,b}/x.ts`, `~/x` or `"$dir"/x`, with `%` for all from the first of these signs to the last. Nothing for
@@ -261,6 +280,12 @@ test "what another program reads is left alone" {
     for line in ["git diff | wc -l", "git diff > a.patch", "echo `git diff`","rg --json foo", "git push", "echo hello"] {
         assert for_claude(line, "nephron", .Wrapped, 90000, 0) is .None
     }
+}
+
+test "braces are the names they stand for" {
+    assert several("src/{a,b}.ts") == .Some(["src/a.ts", "src/b.ts"]) && several("{Cargo.lock,a.ts}") == .Some(["Cargo.lock", "a.ts"])
+    for word in ["a.ts", "{a}", "a-{1..9}", "{a,b}/*.ts", "{a,$$x}", "}a,b{", "{a,{b,c}}"] { assert several(word) is .None }
+    assert for_claude("git diff -- {Cargo.lock,a.ts}", "nephron", .Open, 90000, 0) == .Some("set -o pipefail; git diff -- {Cargo.lock,a.ts} 2>&1 | nephron pipe git-diff@lock")
 }
 
 test "the filter knows when the agent stops waiting" {
