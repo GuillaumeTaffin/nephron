@@ -2,10 +2,18 @@
 /// search or a listing, or lines by their number. As the command wrote it, never shortened.
 namespace nephron.part
 
-/// The parts of `d` that one of `wanted` names. Nothing when there is none.
-pub fn of(d: [u8], wanted: Vec<str>) -> Option<std.bytes.Bytes> {
+pub struct Part {
+    text: std.bytes.Bytes
+    /// Lines of a search in there that could as well be of another file.
+    unsure: u64
+}
+
+/// The parts of `d` that one of `wanted` names. Nothing when there is none. `kind`: of which command, as `nephron.route.kind`
+/// says it. A record of nephron 0.1.0 does not.
+pub fn of(d: [u8], wanted: Vec<str>, kind: str) -> Option<Part> {
     let l = nephron.text.Lines.of(d)
     let take: Vec<bool> = Vec.filled(l.len(), false)
+    let unsure: Vec<bool> = Vec.filled(l.len(), false)
     for what in wanted {
         if what.is_empty() { continue }
         if range(what) is .Some(r) {
@@ -15,17 +23,40 @@ pub fn of(d: [u8], wanted: Vec<str>) -> Option<std.bytes.Bytes> {
         // `src/` and `./src` are `src`.
         let name = if what.starts_with("./") { what[2..].clone() } else { what.clone() }
         while name.len() > 1 && name.ends_with("/") { name = name[..name.len() - 1].clone() }
+        if name is "" | "." {
+            for i in 0..l.len() { take[i] = true }
+            continue
+        }
+        match nephron.route.base(kind) {
+            "rg" | "rg-text" | "grep" | "grep-text" | "git-grep" => {
+                searched(d, l, name, kind, mut take, mut unsure)
+                continue
+            },
+            // Every line is a path.
+            "find" | "fd" | "git-ls-files" => {
+                let _ = listed(d, l, name, mut take)
+                continue
+            },
+            _ => {},
+        }
         if commits(d, l, name, mut take) || files(d, l, name, mut take) || folders(d, l, name, mut take) { continue }
-        for i in 0..l.len() { if names(l.get(d, i), name) { take[i] = true } }
+        for i in 0..l.len() {
+            if !names(l.get(d, i), name, kind == "") { continue }
+            // `src/b.ts:12: see src/a.ts`
+            if kind == "" && !take[i] && nephron.search.place(l.get(d, i)) is .Some(at) && !is_in(l.get(d, i)[0..at], name, false) { unsure[i] = true }
+            take[i] = true
+        }
     }
     let out = std.bytes.Bytes.new()
     for i in 0..l.len() {
-        if take[i] {
-            out.push_bytes(l.get(d, i))
-            out.push_byte('\n')
-        }
+        if !take[i] { continue }
+        out.push_bytes(l.get(d, i))
+        // The last line may have lost its end.
+        if i + 1 < l.len() || d[d.len() - 1] == '\n' { out.push_byte('\n') }
     }
-    if out.len() == 0 { .None } else { .Some(out) }
+    let count: u64 = 0
+    for one in unsure { if one { count += 1 } }
+    if out.len() == 0 { .None } else { .Some(Part { text: out, unsure: count }) }
 }
 
 /// `12-40`, or `12`. A number as long as a hash is one.
@@ -65,7 +96,7 @@ priv fn files(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) ->
     for i in 0..l.len() {
         let line = l.get(d, i)
         if nephron.text.starts(line, "diff --") {
-            inside = names(line, name)
+            inside = names(line, name) || (nephron.text.unquoted(line) is .Some(plain) && names(plain.view_of(), name))
             if inside { found = true }
         } else if head_of_commit(line) {
             inside = false
@@ -91,27 +122,117 @@ priv fn folders(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) 
     found
 }
 
-/// Whether `line` holds `name` as a whole path, the end of one, or a folder at the front of one: not as a piece of a word.
-priv fn names(line: [u8], name: str) -> bool {
+/// The lines whose path is `name` or in the folder `name`. When there is none, those where more stands in front of it: `a.ts` may
+/// mean `src/a.ts`. Whether there is any.
+priv fn listed(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) -> bool {
+    for whole in [true, false] {
+        let any = false
+        for i in 0..l.len() {
+            if l.get(d, i).len() == 0 || !is_in(l.get(d, i), name, whole) { continue }
+            take[i] = true
+            any = true
+        }
+        if any { return true }
+    }
+    false
+}
+
+/// Whether `path` is `name`, or in it; or, if it need not be `whole`, ends so or has such a folder.
+priv fn is_in(path: [u8], name: str, whole: bool) -> bool {
+    if path.len() > 1 && path[0] == '"' {
+        // `"src/\303\251.c"`, as git writes it. Behind it there may be text.
+        let end: u64 = 1
+        while end < path.len() && path[end] != '"' { end += if path[end] == '\\' { 2 } else { 1 } }
+        if end < path.len() && nephron.text.unquoted(path[0..end + 1]) is .Some(plain) { if is_in(plain.view_of(), name, whole) { return true } }
+    }
+    let own = if nephron.text.starts(path, "./") { path[2..path.len()] } else { path }
     let from: u64 = 0
-    while nephron.text.find(line, name, from) is .Some(at) {
+    while nephron.text.find(own, name, from) is .Some(at) {
         let end = at + name.len()
-        if (at == 0 || !part_of_name(line[at - 1])) && (end == line.len() || !part_of_name(line[end]) || around(line, end) || (line[end] == '.' && end + 1 == line.len())) { return true }
+        if (at == 0 || (!whole && own[at - 1] == '/')) && (end == own.len() || own[end] == '/') { return true }
+        if whole { return false }
         from = at + 1
     }
     false
 }
 
-/// `src/a.ts-11-text`, a line around a match in `src/a.ts`.
+/// Whether `path` is the file `name`: `a.ts` may mean `src/a.ts`.
+priv fn is_file(path: [u8], name: str) -> bool {
+    nephron.text.ends(path, name) && (path.len() == name.len() || path[path.len() - name.len() - 1] == '/')
+}
+
+/// What a search found in the file or the folder `name`, with the lines around it. A line that can be of more than one file is given
+/// with each, and is `unsure`.
+priv fn searched(d: [u8], l: nephron.text.Lines, name: str, kind: str, mut take: Vec<bool>, mut unsure: Vec<bool>) {
+    let ways = nephron.search.ways_of(d, l, kind)
+    // `rg -l`
+    if !(ways.any { w => !w.is_empty() }) && listed(d, l, name, mut take) {
+        for i in 0..l.len() { if nephron.search.notice(l.get(d, i)) && names(l.get(d, i), name) { take[i] = true } }
+        return
+    }
+    // Of a single file there is no name, and what looks like one is text.
+    let text = nephron.route.base(kind).ends_with("-text")
+    let mine: Vec<bool> = Vec.filled(l.len(), false)
+    let found = false
+    for whole in [true, false] {
+        for i in 0..l.len() {
+            let of_it = false
+            let other = text
+            for at in ways[i] { if is_in(l.get(d, i)[0..at], name, whole) { of_it = true } else { other = true } }
+            if !of_it { continue }
+            mine[i] = true
+            found = true
+            if other { unsure[i] = true }
+        }
+        if found { break }
+    }
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        if nephron.search.notice(line) {
+            // `grep: a.log: Permission denied`
+            if names(line, name) { take[i] = true }
+        } else if ways[i].is_empty() && !nephron.text.is(line, "--") && names(line, name) {
+            // No line of a search looks so. A name with a line feed in it does: `d/a`, and `b.ts:1:text` below.
+            mine[i] = true
+            unsure[i] = true
+        } else if !found {
+            // `a.log:old:text` may be all there is of `a.log:old`.
+            for at in 1..std.num.min(line.len(), nephron.search.PATH + 1) {
+                if mine[i] || !nephron.text.among(line[at], ":-=") || !is_file(line[0..at], name) { continue }
+                mine[i] = true
+                unsure[i] = true
+            }
+        }
+    }
+    for i in 0..l.len() {
+        // What stands between two of these lines, and not between others.
+        if nephron.text.is(l.get(d, i), "--") && i > 0 && i + 1 < l.len() && mine[i - 1] && mine[i + 1] { mine[i] = true }
+        if mine[i] { take[i] = true }
+    }
+}
+
+/// Whether `line` holds `name` as a whole path, the end of one, or a folder at the front of one: not as a piece of a word.
+/// `numbers`: `name-12-` is one too, a line around a match in a search nothing else is known of.
+priv fn names(line: [u8], name: str, numbers: bool = false) -> bool {
+    let from: u64 = 0
+    while nephron.text.find(line, name, from) is .Some(at) {
+        let end = at + name.len()
+        if (at == 0 || !part_of_name(line[at - 1])) && (end == line.len() || !part_of_name(line[end]) || (nephron.text.among(line[end], ".@") && end + 1 == line.len()) || (numbers && around(line, end))) { return true }
+        from = at + 1
+    }
+    false
+}
+
+/// `-11-`
 priv fn around(line: [u8], at: u64) -> bool {
     let end = nephron.text.digits(line, at + 1)
     line[at] == '-' && end > at + 1 && end < line.len() && line[end] == '-'
 }
 
-priv fn part_of_name(b: u8) -> bool { std.text.is_ascii_alnum(b) || b == '_' || b == '-' || b == '.' || b >= 128 }
+priv fn part_of_name(b: u8) -> bool { std.text.is_ascii_alnum(b) || b == '_' || b == '-' || b == '.' || b == '+' || b == '~' || b == '@' || b >= 128 }
 
-priv fn text_of(d: str, wanted: Vec<str>) -> str {
-    if of(d, wanted) is .Some(out) { std.text.from_utf8_lossy(out.view_of()) } else { "(nothing)" }
+priv fn text_of(d: str, wanted: Vec<str>, kind: str = "ls") -> str {
+    if of(d, wanted, kind) is .Some(out) { std.text.from_utf8_lossy(out.text.view_of()) } else { "(nothing)" }
 }
 
 test "one file of a diff, or one folder" {
@@ -132,10 +253,94 @@ test "one commit of a history" {
 
 test "a file or a folder of a search and of a listing" {
     let d = "src/a.ts:1:x\nsrc/a.ts-2-y\nsrc/a.tsx:3:z\nlib/src/b.ts:4:x\n"
-    assert text_of(d, ["src/a.ts"]) == "src/a.ts:1:x\nsrc/a.ts-2-y\n" && text_of(d, ["lib"]) == "lib/src/b.ts:4:x\n" && text_of(d, ["lib/"]) == "lib/src/b.ts:4:x\n"
+    assert text_of(d, ["src/a.ts"], "rg+n+blocks") == "src/a.ts:1:x\nsrc/a.ts-2-y\n" && text_of(d, ["lib"], "rg") == "lib/src/b.ts:4:x\n" && text_of(d, ["lib/"], "rg") == "lib/src/b.ts:4:x\n"
     assert text_of("src/a\nsrc/a-b\nsrc/a.b\n", ["src/a"]) == "src/a\n"
     let r = ".:\na\nb\n\n./b:\nc\n\n./b/c:\nd\n"
     assert text_of(r, ["b"]) == "./b:\nc\n" && text_of(r, ["b/c"]) == "./b/c:\nd\n"
+}
+
+test "a name that goes on is another file, and another folder" {
+    assert text_of("pkg/a\npkg+tests/a\npkg/b\npkg~\n", ["pkg"], "find") == "pkg/a\npkg/b\n"
+    let d = "log/a.log:1:x\nlog/a.log:2:x\nlog/a.log-3-old:1:x\nlog/a.log-3-old:2:x log/a.log\n"
+    assert text_of(d, ["log/a.log"], "rg") == "log/a.log:1:x\nlog/a.log:2:x\n" && text_of(d, ["log/a.log-3-old"], "rg") == "log/a.log-3-old:1:x\nlog/a.log-3-old:2:x log/a.log\n"
+    assert text_of(d, ["a.log"], "rg") == "log/a.log:1:x\nlog/a.log:2:x\n" && text_of(d, ["log"], "rg") == d && text_of(d, ["."], "rg") == d
+}
+
+test "the lines around a match belong to its file, and so does what parts them" {
+    let a = "q/b.log-1-a\nq/b.log:2:x\nq/b.log-3-c\n--\nq/b.log:9:x\n"
+    assert text_of("$a--\nq/c.log:4:x\nq/c.log-5-y\n", ["q/b.log"], "rg+n+blocks") == a
+    // Without numbers too. `rg-text`: the command may have been about one file.
+    let b = "q/b.log-2026-12-28 calm\nq/b.log:2026-12-28 bad\nq/b.log-2026-12-28 calm\n"
+    assert text_of("$b--\nq/c.log:bad\nq/c.log-calm\n", ["q/b.log"], "rg+blocks") == b
+    assert text_of("src/a:x\nsrc-old/a:x\n", ["src"], "rg+blocks") == "src/a:x\n" && text_of("a:1:x\na-old:1:x\n", ["a"], "grep+n+lines") == "a:1:x\n"
+    let c = "q/b.log:16:48:40 bad\nq/b.log-16:48:41 calm\n"
+    assert text_of("$c--\nq/b.log-1-old:16:48:40 bad\n--\nq/c.log:bad\n", ["b.log"], "rg+blocks") == c
+    assert text_of("a.py=1=def f():\na.py:7:x\nb.py=1=def g():\nb.py:7:x\n", ["a.py"], "git-grep+functions") == "a.py=1=def f():\na.py:7:x\n"
+    let f = "a.py=1=def f():\n--\na.py-6-y\na.py:7:x\n"
+    assert text_of("$f--\nb.py=1=def g():\n--\nb.py-6-y\nb.py:7:x\n", ["a.py"], "git-grep+blocks") == f
+}
+
+test "a file is not given what is of another one" {
+    // The first line is around the match in `a.log`, though it reads like a match in `a.log-1-ctx`.
+    let d = "a.log-1-ctx:3:foreign\na.log:2:HIT\n--\na.log-1-ctx:7:HIT\na.log-1-ctx-8-calm\n"
+    assert text_of(d, ["a.log-1-ctx"], "rg+n+blocks") == "a.log-1-ctx:7:HIT\na.log-1-ctx-8-calm\n" && text_of(d, ["a.log"], "rg+n+blocks") == "a.log-1-ctx:3:foreign\na.log:2:HIT\n"
+    let colon = "a.log:1:HIT\na.log:backup:1:HIT\na.log:backup:2:HIT\n"
+    assert text_of(colon, ["a.log"], "rg+n") == "a.log:1:HIT\n" && text_of(colon, ["a.log:backup"], "rg+n") == "a.log:backup:1:HIT\na.log:backup:2:HIT\n"
+    // What a line says is no place.
+    assert text_of("a.log:1:HIT b.log\na.log:2:see src/b.log\n", ["b.log"], "rg+n") == "(nothing)"
+    for kind in ["find", "fd", "git-ls-files", "rg"] {
+        assert text_of("pkg/a\npkg@2/a\npkg#x/a\npkg b/a\n./pkg/c\nx/pkg/d\n", ["pkg"], kind) == "pkg/a\n./pkg/c\n" && text_of("src/pkg/a\nsrc/pkg@2/a\n", ["pkg"], kind) == "src/pkg/a\n"
+    }
+    assert text_of("link@\nlink@2\n", ["link"], "ls") == "link@\n"
+}
+
+test "without numbers, the time of day is none" {
+    let one = "a.log:16:48:00 HIT\na.log-2026-12-28 calm\n"
+    assert text_of("$one--\n${one}--\nb.log:HIT\nb.log-calm\n", ["a.log"], "rg+blocks") == "$one--\n$one"
+    assert text_of("${one}b.log:HIT\nb.log-calm\n", ["a.log"], "grep+lines") == one
+}
+
+test "a line that could be of two files is given, and counted" {
+    let .Some(p) = of("a.log:HIT\na.log-old:HIT\nb.log:HIT\n", ["a.log"], "grep+lines") else { assert false; return }
+    assert nephron.text.is(p.text.view_of(), "a.log:HIT\na.log-old:HIT\n") && p.unsure == 1
+    let two = "a.log:2:HIT\na.log-3-old:1:HIT\na.log-3-old-2-b.ts:9:\na.log-9-old:1:HIT\nb.log:1:HIT\n"
+    let .Some(r) = of(two, ["a.log"], "grep+n+lines") else { assert false; return }
+    assert nephron.text.is(r.text.view_of(), "a.log:2:HIT\na.log-3-old:1:HIT\n") && r.unsure == 1
+    let .Some(q) = of("a.log:HIT\na.log-old text: 1\nb.log:HIT\n", ["a.log"], "grep+lines") else { assert false; return }
+    assert nephron.text.is(q.text.view_of(), "a.log:HIT\na.log-old text: 1\n") && q.unsure == 1
+}
+
+test "a line that is like none of a search" {
+    let .Some(p) = of("d/a\nb.ts:1:HIT\nd/c.ts:2:HIT\n", ["d"], "rg+n") else { assert false; return }
+    assert nephron.text.is(p.text.view_of(), "d/a\nd/c.ts:2:HIT\n") && p.unsure == 1
+}
+
+test "a name that no line is sure to be of" {
+    let d = "a.log:HIT\na.log:old:HIT\nb.log:HIT\n"
+    let .Some(p) = of(d, ["a.log:old"], "rg-text") else { assert false; return }
+    assert nephron.text.is(p.text.view_of(), "a.log:old:HIT\n") && p.unsure == 1
+    assert text_of(d, ["log:old"], "rg-text") == "(nothing)" && text_of(d, ["old"], "rg-text") == "(nothing)"
+}
+
+test "GNU grep parts two files, and ugrep does not" {
+    let one = "a.log:HIT\na.log-1-old:3:calm\na.log-1-old is calm\n"
+    let two = "a.log-1-old:HIT\na.log-1-old-ctx:4:calm\n"
+    let .Some(p) = of("$one--\n$two--\nb.log:HIT\n", ["a.log"], "grep+lines") else { assert false; return }
+    assert nephron.text.is(p.text.view_of(), one) && p.unsure == 0
+    let .Some(q) = of("$one$two--\n$two", ["a.log"], "grep+lines") else { assert false; return }
+    assert nephron.text.is(q.text.view_of(), "$one$two--\n$two") && q.unsure == 5
+}
+
+test "a record of 0.1.0, which does not say of which command it is" {
+    let .Some(p) = of("a.log:1:x\na.log-2-calm\n--\nb.log:1:x\n", ["a.log"], "") else { assert false; return }
+    assert nephron.text.is(p.text.view_of(), "a.log:1:x\na.log-2-calm\n") && p.unsure == 0
+    // It does not say what it searched for either: what names the file somewhere is given, and counted.
+    let .Some(q) = of("a.log:1:x\na.log-1-old:1:x\nb.log:1:see a.log\n", ["a.log"], "") else { assert false; return }
+    assert q.unsure == 2 && of("diff --git a/a.ts b/a.ts\n@@ -1 +1 @@\n+b.ts:1:x\n", ["a.ts"], "") is .Some(Part { unsure: 0, .. })
+}
+
+test "a last line without its end stays so" {
+    assert text_of("a.log:1:x\na.log:2:y\na.", ["."], "rg+n") == "a.log:1:x\na.log:2:y\na." && text_of("a\nb", ["2"]) == "b"
 }
 
 test "lines by their number" {

@@ -343,6 +343,110 @@ def what_is_cut_can_be_shown():
 
 
 @test
+def the_part_of_a_file_has_the_lines_around_its_matches():
+    a, b = ("--\n".join(f"{name}-calm {n}\n{name}:WARN {n} {'x' * 60}\n{name}-16:48:{n % 60:02} calm\n" for n in range(300)) for name in ("q/a.log", "q/a.log-1-old"))
+    # `head` may cut off the last block, and then it is less sure of which file it is.
+    b += "--\n"
+    end = "q/c.log:WARN\n"
+    out = run([NEPHRON, "pipe", "rg+blocks"], f"{a}--\n{b}{end}".encode())[1].decode()
+    said = re.search(r"show (\w+)", out.splitlines()[-1])[1]
+    for name, want in (("q/a.log", a), ("a.log-1-old", b[:-3]), (".", f"{a}--\n{b}{end}")):
+        assert run([NEPHRON, "show", said, name])[1].decode() == want, name
+
+
+def kept(key, data, *names):
+    """What `nephron show` has of each name, after `data` went through a pipe."""
+    out = run([NEPHRON, "pipe", key], data.encode())[1].decode()
+    said = re.search(r"show (\w+)\]$", out.rstrip())[1]
+    return [run([NEPHRON, "show", said, name], merged=False) for name in names]
+
+
+@test
+def the_part_of_a_file_is_of_that_file():
+    many = "".join(f"{{0}}:{n}:HIT {'x' * 60}\n" for n in range(1, 600))
+    context = "a.log-1-ctx:3:foreign\na.log:2:HIT\n"
+    own = many.format("a.log-1-ctx")
+    first, second = kept("rg+n+blocks", f"{context}--\n{own}", "a.log", "a.log-1-ctx")
+    assert first == (0, context.encode(), b"") and second == (0, own.encode(), b""), (first, second[1][:80])
+    first, second = kept("rg+n", "a.log:1:HIT\n" + many.format("a.log:backup"), "a.log", "a.log:backup")
+    assert first[1] == b"a.log:1:HIT\n" and second[1].decode() == many.format("a.log:backup"), first
+    code, out, err = kept("rg+n", "a.log:1:HIT b.log\n" + many.format("a.log"), "b.log")[0]
+    assert (code, out) == (2, b"") and b"nothing in that output is named so" in err, (code, out, err)
+    a, b = ("".join(f"{name}/{n}-{'x' * 90}\n" for n in range(200)) for name in ("pkg", "pkg@2"))
+    for key in ("find", "fd", "git-ls-files"):
+        assert kept(key, a + b, "pkg", "pkg@2", ".") == [(0, x.encode(), b"") for x in (a, b, a + b)], key
+    # Cut off in the middle, as an output can be.
+    torn = many.format("a.log")[:-7]
+    assert kept("rg+n", torn, ".")[0] == (0, torn.encode(), b"")
+    # And in the middle of a number.
+    torn = many.format("a.log")[:-67]
+    assert re.search(r":\d+$", torn) and kept("rg+n", torn, "a.log")[0] == (0, torn.encode(), b"")
+    # Behind `head` and `tail` the match may be gone, and the lines around it are there.
+    block = "--\n".join(f"a.log-{n}-calm\na.log:{n + 1}:HIT {'x' * 60}\na.log-{n + 2}-calm\n" for n in range(1, 9000, 9))
+    ends = block[block.index("a.log-3"):] + "--\na.log-9100-gap\n"
+    assert kept("rg+n+blocks", ends, "a.log")[0] == (0, ends.encode(), b"")
+    assert kept("rg+n+blocks", block + "--\nb.log-1-calm\n", "a.log", "b.log") == [(0, x.encode(), b"") for x in (block, "b.log-1-calm\n")]
+    # A folder has all that is in it, whatever the names, and git writes some of them in quotes.
+    odd = ['"d/m\\303\\251thode.c"', "d/a b:backup", "d/notes\t1", f"d/{'long name ' * 25}.md"]
+    lines = "".join(f"{name}:{n}:HIT\n" for n, name in enumerate(odd, 1))
+    for key in ("git-grep", "rg+n"):
+        assert kept(key, lines + many.format("b.log"), "d", "d/m\u00e9thode.c") == [(0, x.encode(), b"") for x in (lines, lines.splitlines(True)[0])], key
+    # What is said of it, too.
+    said = "a.log:1:HIT\ngrep: a.log: binary file matches\n"
+    assert kept("grep+n", said + many.format("b.log"), "a.log")[0] == (0, said.encode(), b"")
+    # Of one file, what looks like a name is text.
+    code, out, err = kept("rg-text", "b.log:HIT here and there\n" * 3000, "b.log")[0]
+    assert code == 0 and b"3000 of these lines could also be" in err, (code, err)
+    # Not twice, when two names mean the same line.
+    said = re.search(r"show (\w+)", run([NEPHRON, "pipe", "rg-text"], b"d/b.log:HIT\n" * 6000)[1].decode())[1]
+    assert run([NEPHRON, "show", said, "d", "b.log"], merged=False)[2].startswith(b"nephron: 6000 of these lines could")
+    # An option in a variable may have taken the numbers away.
+    lines = "a.log:HIT\n" * 9 + "b.log:HIT\n" * 6000
+    code, out, err = kept("rg+n+lines", lines, "a.log")[0]
+    assert (code, out) == (0, b"a.log:HIT\n" * 9) and b"9 of these lines could" in err, (code, out, err)
+    # Behind the name in quotes there may be a time.
+    late = '"d/m\\303\\251thode.c"-2-2026-12-28 10:11:12 done\n'
+    assert kept("git-grep+blocks", late + "--\n" + many.format("b.log"), "d", "d/m\u00e9thode.c") == [(0, late.encode(), b"")] * 2
+    # It takes no longer when there is much of it.
+    long = "a.log:1:HIT\n" + "".join(f"a.log-{n}-key:2:val\n" for n in range(2, 60000))
+    began = time.time()
+    assert kept("grep+n+lines", long, "a.log")[0][1] == long.encode() and time.time() - began < 3
+    # Only a line that can be of two files is said to be.
+    ugrep = "a.log:2:HIT\na.log-3-old:1:HIT\n"
+    code, out, err = kept("grep+n+lines", ugrep + many.format("b.log"), "a.log")[0]
+    assert (code, out) == (0, ugrep.encode()) and err.startswith(b"nephron: 1 of these lines could also be of another file."), (code, out, err)
+
+
+@test
+def the_part_of_a_file_has_what_the_program_says_of_it():
+    long = "".join(f"src/a.log:{n}:HIT {'x' * 60}\n" for n in range(1, 600))
+    stub("rg", f"printf '%s' '{long}'; echo 'rg: src/none.log: No such file or directory (os error 2)' >&2; exit 2")
+    code, out, err = run([NEPHRON, "rg", "-n", "HIT", "src/a.log", "src/none.log"], merged=False)
+    said = re.search(rb"show (\w+)", out)[1].decode()
+    assert code == 2 and b"none.log" in err
+    assert run([NEPHRON, "show", said, "src/none.log"])[1] == err
+    assert run([NEPHRON, "show", said, "src"])[1] == long.encode() + err
+    assert run([NEPHRON, "show", "abc\u00e9"])[0] == 2 and run([NEPHRON, "show", "abc\u00e9f"])[0] == 2
+
+
+@test
+def the_file_with_options_for_ripgrep_counts():
+    plain = "a.log:1:HIT\na.log:2:HIT\na.log-3-old:1:HIT other\na.log-3-old:2:HIT more\n" + "".join(f"logs/of/the/server.log:{n}:HIT\n" for n in range(1, 40))
+    stub("rg", f"printf '%s' '{plain}'")
+    config = os.path.join(ROOT, "ripgreprc")
+    for options, shorter in (("# mine\n--smart-case\n--glob=!dist\n", True), ("--no-context-separator\n", False), ("--context-separator=##\n", False), ("-A2\n", False), ("-N\n", False)):
+        open(config, "w").write(options)
+        out = run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config)[1].decode()
+        assert (out != plain) == shorter, (options, out)
+        piped = run([NEPHRON, "pipe", "rg+n"], plain.encode(), RIPGREP_CONFIG_PATH=config)[1].decode()
+        assert piped == out, (options, piped)
+    # What cannot be read again without waiting may say anything.
+    os.mkfifo(config + ".fifo")
+    assert run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config + ".fifo")[1].decode() == plain
+    assert run([NEPHRON, "rg", "-n", "HIT", "."], RIPGREP_CONFIG_PATH=config + ".none")[1].decode() != plain
+
+
+@test
 def what_was_just_cut_is_kept_whatever_the_clock_says():
     home = os.path.join(ROOT, "later")
     os.makedirs(home + "/out", mode=0o700)
@@ -472,6 +576,48 @@ def the_hook_changes_the_line_and_nothing_else():
 
 
 @test
+def a_star_that_finds_nothing_ends_the_line_where_the_profile_says_so():
+    stub("ls", 'echo "$@"')
+    home = tempfile.mkdtemp(dir=ROOT)
+    def lines(line):
+        given = json.dumps({"tool_name": "Bash", "permission_mode": "bypassPermissions", "tool_input": {"command": line}}).encode()
+        out = run([NEPHRON, "hook", "claude"], given, HOME=home)[1]
+        return json.loads(out)["hookSpecificOutput"]["updatedInput"]["command"] if out else line
+    assert "pipe ls" in lines("ls *.none; echo SURVIVED")
+    open(f"{home}/.bashrc", "w").write("HISTSIZE=9\nshopt -s failglob\n")
+    for line in ("ls *.none; echo SURVIVED", "ls *.none || echo SURVIVED", "ls a; ls *.none && echo a; echo SURVIVED",
+                 "V='*.none'; ls $V; echo SURVIVED", "if ls *.none; then echo a; else echo SURVIVED; fi", "ls *.none\necho next",
+                 "for f in a b; do ls $f*.none; echo SURVIVED; done; ls a", "ls *.none", "! ls *.none", "ls a* | head -1; echo next"):
+        before, after = (run(["bash", "-O", "failglob", "-c", x], cwd=home)[:2] for x in (line, lines(line)))
+        assert before == after, (line, lines(line), before, after)
+        assert b"SURVIVED" not in after[1], after
+    os.remove(os.path.join(BIN, "ls"))
+
+
+@test
+def the_file_bash_env_names_counts_and_no_file_is_waited_for():
+    home = tempfile.mkdtemp(dir=ROOT)
+    given = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls *.none; echo SURVIVED"}}).encode()
+    changed = lambda **more: run([NEPHRON, "hook", "claude"], given, HOME=home, **more)[1] != b""
+    open(f"{home}/rc", "w").write("shopt -s failglob\n")
+    open(f"{home}/calm", "w").write("HISTSIZE=9\n")
+    os.mkdir(f"{home}/\u00b5")
+    open(f"{home}/\u00b5/rc", "w").write("shopt -s fail\"glob\"\n")
+    for name in (f"{home}/rc", "$HOME/rc", "${HOME}/rc", "$(echo rc)", "`echo rc`", "~/rc", "~root/rc", "$0.rc", "${1}", "$HOME/\u00b5/rc", f"{home}/\u00b5/rc"):
+        assert not changed(BASH_ENV=name), name
+    assert changed(BASH_ENV="$HOME/calm") and changed(BASH_ENV="") and changed(BASH_ENV="~/calm") and changed(BASH_ENV="$HOME/\u00b5/none")
+    os.mkfifo(f"{home}/.bashrc")
+    os.symlink(".bashrc", f"{home}/.profile")
+    began = time.time()
+    assert not changed() and time.time() - began < 2
+    os.remove(f"{home}/.profile")
+    os.remove(f"{home}/.bashrc")
+    assert changed()
+    open(f"{home}/.bash_aliases", "w").write("#" * 1000001)
+    assert not changed()
+
+
+@test
 def the_hook_never_blocks():
     for junk in (b"", b"{", b"[]", b'{"tool_name":"Bash"}', b'{"tool_name":"Bash","tool_input":{"command":7}}', b'{"tool_name":"Read","tool_input":{}}', b"\xff\xfe"):
         for agent in ("claude", "codex"):
@@ -522,6 +668,12 @@ def codex_rules_are_not_bypassed():
         assert asked(rules, "git diff && ls -la") == f"{NEPHRON} git diff && {NEPHRON} ls -la"
     assert asked('G = "g" + "it"\nprefix_rule(pattern=[G, "log"], decision="forbidden")', "ls -la") is None
     assert asked('prefix_rule(pattern=["timeout"], decision="forbidden")', "timeout 3 git diff") is None
+    # What cannot be read may be a rule about anything, and nobody waits for it.
+    os.mkfifo(home + "/rules/more.rules")
+    began = time.time()
+    assert asked("", "ls -la") is None and time.time() - began < 2
+    os.remove(home + "/rules/more.rules")
+    assert asked("", "ls -la") is not None and asked("#" * 1000001, "ls -la") is None
 
 
 if __name__ == "__main__":

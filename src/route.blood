@@ -42,8 +42,70 @@ priv fn inner(args: Vec<str>, from: u64, fed: bool) -> Option<str> {
     key(rest, fed)
 }
 
-/// `rg` of `rg@src`.
-pub fn base(key: str) -> str { key[..key.find("@") ?? key.len()].clone() }
+/// `rg` of `rg@src` and of `rg+blocks@src`.
+pub fn base(key: str) -> str {
+    let end = key.find("@") ?? key.len()
+    key[..key[..end].find("+") ?? end].clone()
+}
+
+/// The lines a search was asked for besides its matches. From the lines alone it cannot be told: `a.log-3-old:1:x` is line 3
+/// of `a.log`, or line 1 of `a.log-3-old`.
+@derive(Copy)
+pub enum Around {
+    Nothing
+    /// The function a match is in, `a.py=3=def f():`, as `git grep -p` shows it.
+    Functions
+    /// `a.log-3-text`.
+    Lines
+    /// The same, and a `--` stands between two files for sure.
+    Blocks
+}
+
+/// Whether each line of a search comes with its number.
+@derive(Copy)
+pub enum Numbers {
+    No
+    Yes
+    /// The shell had yet to work out a word that may say so: `rg "$opts" x`.
+    Perhaps
+}
+
+/// `git grep` is only for nephron when it writes them.
+pub fn numbers(key: str) -> Numbers {
+    let from = base(key).len()
+    if base(key) == "git-grep" || key[from..].starts_with("+n") { .Yes } else if key[from..].starts_with("+maybe") { .Perhaps } else { .No }
+}
+
+pub fn around(key: str) -> Around {
+    let from = base(key).len()
+    let said = if key[from..].starts_with("+n") { key[from + 2..] } else if key[from..].starts_with("+maybe") { key[from + 6..] } else { key[from..] }
+    if said.starts_with("+functions") { .Functions } else if said.starts_with("+lines") { .Lines } else if said.starts_with("+blocks") { .Blocks } else { .Nothing }
+}
+
+/// A key without its place: what `nephron show` has to know of the command to find a part of its output.
+pub fn kind(key: str) -> str {
+    let mark = match around(key) { .Nothing => "", .Functions => "+functions", .Lines => "+lines", .Blocks => "+blocks" }
+    let numbers = match numbers(key) { .Yes if base(key) != "git-grep" => "+n", .Perhaps => "+maybe", _ => "" }
+    "${base(key)}$numbers$mark"
+}
+
+/// What a key says of `s`. `grep` may be another program with that name, and not all of them write the `--`.
+priv fn mark(name: str, s: Search) -> str {
+    if s.names { return "" }
+    let numbers = if name == "git-grep" { "" } else if s.numbers { "+n" } else if s.options { "+maybe" } else { "" }
+    let around = if s.around || s.options { if name == "grep" || s.none || s.options { "+lines" } else { "+blocks" } } else if s.functions { "+functions" } else { "" }
+    "$numbers$around"
+}
+
+/// Whether the options that `rg` finds in its own file, `text`, change nothing of what its lines look like: `--smart-case`, `--hidden`.
+pub fn configured(text: str) -> bool {
+    let args: Vec<str> = []
+    for line in text.lines() { if !line.trim().is_empty() && !line.trim().starts_with("#") { args.push(line.trim().clone()) } }
+    args.push("-e")
+    args.push("x")
+    let s = asked("rg", args)
+    !(s.other || s.numbers || s.unnumbered || s.around || s.names || s.none || s.places.len() > 0)
+}
 
 /// A command that runs, tests, checks or builds. Not a server, which never ends, nor one that answers a person.
 priv fn runner(name: str, args: Vec<str>) -> Option<str> {
@@ -113,10 +175,18 @@ struct Search {
     ahead: u64 = 0
     /// Words the shell has yet to work out, the pattern too: each may be an option, or a place.
     unsure: u64 = 0
+    /// One of them may be an option, and so ask for numbers, or for lines around the matches.
+    options: bool = false
     /// The lines come with their number: `-n`.
     numbers: bool = false
+    /// They do not: `rg -N`.
+    unnumbered: bool = false
     /// Lines around the matches too, which start with the name in another way: `-C 3`.
     around: bool = false
+    /// Perhaps none of them after all: `-A2 -A0`, or a number the shell has yet to work out. Then no `--` comes either.
+    none: bool = false
+    /// The function a match is in: `git grep -p`.
+    functions: bool = false
     /// `-l`, `--files`: names, and nothing else.
     names: bool = false
     /// `-H`: names, even of one file.
@@ -129,25 +199,24 @@ struct Search {
 priv fn search(name: str, args: Vec<str>, fed: bool) -> Option<str> {
     let s = asked(name, args)
     if s.other { return .None }
-    let text = "$name-text"
-    // `name-text` could be a name, and `text` hold a `:`.
-    if s.around && !s.numbers && !s.names { return .Some(text) }
-    if s.always || s.names { return .Some(name.clone()) }
+    let text = "$name-text${mark(name, s)}"
+    let named = "$name${mark(name, s)}"
+    if s.always || s.names { return .Some(named) }
     if s.places.len() == 0 {
         // `rg` looks through this folder, unless it is given something to read. `grep` reads, unless it is told to look.
-        return .Some(if if name == "rg" { fed } else { !s.recursive } { text } else { name.clone() })
+        return .Some(if if name == "rg" { fed } else { !s.recursive } { text } else { named })
     }
     // Of several files each is named, if they are several.
-    if s.places.len() > 1 { return .Some(if s.places.len() >= s.unsure + 2 { name.clone() } else { text }) }
+    if s.places.len() > 1 { return .Some(if s.places.len() >= s.unsure + 2 { named } else { text }) }
     // Of one file the name is left out. Is it one? A folder is, and what the shell makes of a `*` may be: every name tells.
     let only = s.places[0]
     if !only.contains("%") {
         // `grep x src` says no more than that it is a folder.
         if !s.recursive && name != "rg" { return .Some(text) }
-        if only == "." || only == ".." || only.ends_with("/") { return .Some(name.clone()) }
+        if only == "." || only == ".." || only.ends_with("/") { return .Some(named) }
         if program(only).contains(".") && !program(only).starts_with(".") { return .Some(text) }
     }
-    if only == "%" { return .Some(name.clone()) }
+    if only == "%" { return .Some(named) }
     let place = if only.ends_with("/") { only[..only.len() - 1].clone() } else { only.clone() }
     let stars: u64 = 0
     for i in 0..place.len() {
@@ -156,7 +225,7 @@ priv fn search(name: str, args: Vec<str>, fed: bool) -> Option<str> {
         // It has to stand in a key.
         if !std.text.is_ascii_alnum(c) && !nephron.text.among(c, "/._-+%") { return .Some(text) }
     }
-    .Some(if stars > 1 || place.len() > 200 || place.is_empty() { text } else { "$name@$place" })
+    .Some(if stars > 1 || place.len() > 200 || place.is_empty() { text } else { "$named@$place" })
 }
 
 /// `src` of `rg@src`.
@@ -202,6 +271,7 @@ priv const TAKES: Vec<str> = [
     "--regex-size-limit", "--colors",
 ]
 
+/// `(unknown)` alone may be an option too, `(unknown)text` not.
 priv fn unsure(word: str) -> bool { word.contains("(unknown)") }
 
 priv fn asked(name: str, args: Vec<str>) -> Search {
@@ -211,7 +281,6 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
     let given = false
     let listing = false
     let column = false
-    let unnumbered = false
     let words: Vec<str> = []
     let dashes: Option<u64> = .None
     let i: u64 = 0
@@ -220,6 +289,7 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
         i += 1
         if dashes is .Some(_) || !a.starts_with("-") || a == "-" {
             if unsure(a) { s.unsure += 1 }
+            if a == "(unknown)" && dashes is .None { s.options = true }
             words.push(a.clone())
             continue
         }
@@ -234,16 +304,18 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
                     'e' | 'f' => given = true,
                     'n' => {
                         s.numbers = true
-                        unnumbered = false
+                        s.unnumbered = false
                     },
                     'N' if rg => {
                         s.numbers = false
-                        unnumbered = true
+                        s.unnumbered = true
                     },
-                    'A' | 'B' | 'C' => s.around = true,
-                    // The function a match is in, or its name. Lines of context by number: `grep -3 x`.
-                    'W' | 'p' if name == "git grep" => s.around = true,
-                    x if !rg && nephron.text.is_digit(x) => s.around = true,
+                    'A' | 'B' | 'C' => s.lines(if at + 1 < a.len() { a[at + 1..].clone() } else if i < args.len() { args[i].clone() } else { "" }),
+                    // The function a match is in, or its first line.
+                    'W' if name == "git grep" => s.around = true,
+                    'p' if name == "git grep" => s.functions = true,
+                    // Lines of context by number: `grep -3 x`.
+                    x if !rg && nephron.text.is_digit(x) => if x == '0' && !nephron.text.is_digit(a.byte(at - 1)) { s.none = true } else { s.around = true },
                     'H' => s.always = true,
                     'l' => s.names = true,
                     'L' if !rg => s.names = true,
@@ -266,11 +338,11 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
         match option {
             "--line-number" => {
                 s.numbers = true
-                unnumbered = false
+                s.unnumbered = false
             },
             "--no-line-number" => {
                 s.numbers = false
-                unnumbered = true
+                s.unnumbered = true
             },
             "--column" => column = true,
             "--with-filename" => s.always = true,
@@ -279,7 +351,8 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
                 s.names = true
             },
             "--files-with-matches" | "--files-without-match" | "--name-only" => s.names = true,
-            "--function-context" | "--show-function" => s.around = true,
+            "--function-context" => s.around = true,
+            "--show-function" => s.functions = true,
             "--recursive" | "--dereference-recursive" => s.recursive = true,
             // `git grep --exclude` is short for `--exclude-standard`, and takes nothing.
             "--include" | "--exclude" | "--exclude-dir" | "--exclude-from" | "--directories" | "--devices" if name == "git grep" => s.other = true,
@@ -289,15 +362,26 @@ priv fn asked(name: str, args: Vec<str>) -> Search {
             },
             _ => if !takes && !PLAIN.contains(option) { s.other = true },
         }
-        if option is "--context" | "--after-context" | "--before-context" { s.around = true }
+        if option is "--context" | "--after-context" | "--before-context" { s.lines(if cut < a.len() { a[cut + 1..].clone() } else if i < args.len() { args[i].clone() } else { "" }) }
         if option == "--directories" { s.recursive = a == "--directories=recurse" || (cut == a.len() && i < args.len() && args[i] == "recurse") }
         if takes && cut == a.len() { i += 1 }
     }
-    if rg && column && !unnumbered { s.numbers = true }
+    if rg && column && !s.unnumbered { s.numbers = true }
     let first: u64 = if given || listing { 0 } else { 1 }
     for at in first..words.len() { s.places.push(words[at].clone()) }
     if dashes is .Some(at) { if at > first { s.ahead = at - first } }
     s
+}
+
+/// `count` lines around each match, as the command says it.
+priv fn Search.lines(mut s: Search, count: str) {
+    let known = nephron.text.all_digits(count)
+    if known && nephron.text.number(count, 0, count.len()) == 0 {
+        s.none = true
+        return
+    }
+    s.around = true
+    if !known { s.none = true }
 }
 
 /// `git grep` names every file, and in front of it the commit it was asked about: `main:src/a.ts:12:x`. That form, and
@@ -311,7 +395,7 @@ priv fn git_search(args: Vec<str>) -> Option<str> {
         for mark in ["~", "^", "@", ":"] { if place.contains(mark) { return .None } }
         if place.len() >= 7 && nephron.text.is_hex(place) { return .None }
     }
-    .Some("git-grep")
+    .Some("git-grep${mark("git-grep", s)}")
 }
 
 priv fn git(args: Vec<str>) -> Option<str> {
@@ -330,16 +414,40 @@ priv fn git(args: Vec<str>) -> Option<str> {
     // `-pz`, but not what `-S` or `-G` looks for.
     for a in rest { if a.starts_with("-") && !a.starts_with("--") && !a.starts_with("-S") && !a.starts_with("-G") && a.contains("z") { return .None } }
     match args[i] {
-        "diff" => .Some("git-diff"),
+        "diff" => .Some("git-diff${lock(rest)}"),
         // `git show main:src/a.ts` is the file itself.
-        "show" => if names_a_file(rest) { .None } else { .Some("git-show") },
+        "show" => if names_a_file(rest) { .None } else { .Some("git-show${lock(rest)}") },
         "status" => .Some("git-status"),
-        "log" => if asks(rest, ["--oneline"]) && !asks(rest, ["-p", "-u", "--patch", "--stat"]) { .None } else { .Some("git-log") },
+        "log" => if asks(rest, ["--oneline"]) && !asks(rest, ["-p", "-u", "--patch", "--stat"]) { .None } else { .Some("git-log${lock(rest)}") },
         "commit" | "pull" | "merge" | "cherry-pick" | "revert" | "am" | "rebase" => .Some("git-${args[i]}"),
-        "stash" => if rest.len() > 0 && rest[0] == "show" { .Some("git-stash") } else { .None },
+        "stash" => if rest.len() > 0 && rest[0] == "show" { .Some("git-stash${lock(rest)}") } else { .None },
         "ls-files" => .Some("git-ls-files"),
         _ => .None,
     }
+}
+
+/// Whether a command asks for the diff of files a program writes, as `Cargo.lock`.
+@derive(Copy)
+pub enum Generated {
+    Unasked
+    /// With a word that may stand for one, or for a folder or a commit. Then it was one if nothing else changed.
+    Perhaps
+    Asked
+}
+
+pub fn generated(key: str) -> Generated {
+    match place_of(key) { "lock" => .Asked, "maybe-lock" => .Perhaps, _ => .Unasked }
+}
+
+priv fn lock(args: Vec<str>) -> str {
+    let maybe = false
+    for a in args {
+        // All but these.
+        if a.starts_with(":!") || a.starts_with(":^") || a.starts_with(":(exclude") { continue }
+        if nephron.git.generated_as(a) || nephron.git.generated_like(a) { return "@lock" }
+        if unsure(a) || a.contains("%") || a.contains("*") || a.contains("?") || a.contains("[") { maybe = true }
+    }
+    if maybe { "@maybe-lock" } else { "" }
 }
 
 priv fn plain_setting(word: str) -> bool {
@@ -373,38 +481,59 @@ test "a format somebody asked for is left alone" {
 }
 
 test "one file has no name in front of its lines" {
-    for line in ["grep x a.log", "grep -n x a.log", "grep -e x a.log", "grep -A 3 x a.log", "grep -in -m5 x a.log", "grep x", "grep -A3 -- x a.log", "grep x (unknown)", "grep x src", "grep -r x a.log", "grep a.log -e x", "grep -R a.log -f p", "grep -r --binary x a.log", "grep (unknown) x a.log", "grep -r -d skip x", "grep -r --directories=read x", "grep --directories=skip recurse"] {
-        assert alone(line.split(" ")) is .Some("grep-text")
+    for line in ["grep x a.log", "grep -n x a.log", "grep -e x a.log", "grep -in -m5 x a.log", "grep x", "grep x (unknown)", "grep x src", "grep -r x a.log", "grep a.log -e x", "grep -R a.log -f p", "grep -r --binary x a.log", "grep (unknown) x a.log", "grep -r -d skip x", "grep -r --directories=read x", "grep --directories=skip recurse"] {
+        assert alone(line.split(" ")) is .Some("grep-text" | "grep-text+n" | "grep-text+maybe+lines")
     }
     for line in ["grep x a.log b.log", "grep -r x", "grep -rn x src/", "grep -H x a.log", "grep x %", "grep -e x a.log b.log", "grep --recursive x .", "grep -rl x a", "grep -d recurse x .", "grep (unknown) a.log b.log c.log"] {
-        assert alone(line.split(" ")) is .Some("grep")
+        assert alone(line.split(" ")) is .Some("grep" | "grep+n" | "grep+maybe+lines")
     }
-    assert alone(["rg", "-n", "x", "src/a.ts"]) is .Some("rg-text") && alone(["rg", "-g", "*.ts", "x", "a.md"]) is .Some("rg-text")
-    assert alone(["rg", "--type-add", "web:*.html", "x", "a.md"]) is .Some("rg-text") && alone(["rg", "x", "(unknown)"]) is .Some("rg-text")
+    assert alone(["rg", "-n", "x", "src/a.ts"]) is .Some("rg-text+n") && alone(["rg", "-g", "*.ts", "x", "a.md"]) is .Some("rg-text")
+    assert alone(["rg", "--type-add", "web:*.html", "x", "a.md"]) is .Some("rg-text") && alone(["rg", "x", "(unknown)"]) is .Some("rg-text+maybe+lines") && alone(["rg", "x", "--", "(unknown)"]) is .Some("rg-text")
     assert alone(["rg", "x"]) is .Some("rg") && alone(["rg", "x", "."]) is .Some("rg") && alone(["rg", "x", "../"]) is .Some("rg")
     assert alone(["rg", "x", "a.ts", "b.ts"]) is .Some("rg") && alone(["rg", "-tts", "x.y"]) is .Some("rg") && alone(["git", "grep", "-n", "x", "a.ts"]) is .Some("git-grep")
 }
 
 test "a name that may be a file or a folder is told to the filter" {
     assert alone(["rg", "x", "src"]) is .Some("rg@src") && alone(["rg", "x", ".github"]) is .Some("rg@.github") && alone(["rg", "x", "Makefile"]) is .Some("rg@Makefile")
-    assert alone(["grep", "-rn", "x", "/tmp/out"]) is .Some("grep@/tmp/out") && alone(["grep", "x", "logs/%.log"]) is .Some("grep@logs/%.log")
+    assert alone(["grep", "-rn", "x", "/tmp/out"]) is .Some("grep+n@/tmp/out") && alone(["grep", "x", "logs/%.log"]) is .Some("grep@logs/%.log")
     assert alone(["rg", "x", "%/src"]) is .Some("rg@%/src") && alone(["rg", "x", "a b"]) is .Some("rg-text") && alone(["rg", "x", "src/[id]"]) is .Some("rg-text")
-    assert alone(["rg", "x", "src/%/"]) is .Some("rg@src/%") && alone(["rg", "Makefile", "-ieerror"]) is .Some("rg@Makefile") && alone(["rg", "(unknown)", "src"]) is .Some("rg@src")
+    assert alone(["rg", "x", "src/%/"]) is .Some("rg@src/%") && alone(["rg", "Makefile", "-ieerror"]) is .Some("rg@Makefile") && alone(["rg", "(unknown)text", "src"]) is .Some("rg@src")
     assert within("src/a.ts", "src") && within("out", "out") && !within("srcs/a.ts", "src") && !within("lib/a.ts", "src")
     assert within("logs/a.log", "logs/%.log") && !within("logs/a.ts", "logs/%.log") && !within("src/a.ts", "%.log") && !within("logs", "logs/%.log")
     assert within("/home/ann/src/a.ts", "%/src") && within("lib/a/src/b.ts", "lib/%/src") && within("lib/a.ts", "lib/%")
 }
 
 test "a search that is given something to read has no names either" {
-    assert nephron.route.key(["rg", "x"], true) is .Some("rg-text") && nephron.route.key(["rg", "-n", "x", "-"], true) is .Some("rg@-")
+    assert nephron.route.key(["rg", "x"], true) is .Some("rg-text") && nephron.route.key(["rg", "-n", "x", "-"], true) is .Some("rg+n@-")
     assert nephron.route.key(["rg", "x", "src"], true) is .Some("rg@src") && nephron.route.key(["rg", "--files"], true) is .Some("rg") && nephron.route.key(["grep", "-r", "x"], true) is .Some("grep")
 }
 
 test "lines around a match need numbers to be told from it" {
-    assert alone(["rg", "-C", "2", "x", "src"]) is .Some("rg-text") && alone(["rg", "-nC", "2", "x", "src"]) is .Some("rg@src") && alone(["rg", "-C2", "-l", "x"]) is .Some("rg")
-    assert alone(["grep", "-rA5", "x", "."]) is .Some("grep-text") && alone(["grep", "-r5n", "x", "."]) is .Some("grep") && alone(["rg", "-A3", "-e", "-n", "."]) is .Some("rg-text")
-    assert alone(["git", "grep", "-p", "x"]) is .None && alone(["git", "grep", "-np", "x"]) is .Some("git-grep") && alone(["git", "grep", "--cont=3", "x"]) is .None
-    assert alone(["rg", "--column", "-C2", "x"]) is .Some("rg") && alone(["rg", "-N", "--column", "-C2", "x"]) is .Some("rg-text")
+    assert alone(["rg", "-C", "2", "x", "src"]) is .Some("rg+blocks@src") && alone(["rg", "-nC", "2", "x", "src"]) is .Some("rg+n+blocks@src") && alone(["rg", "-C2", "-l", "x"]) is .Some("rg")
+    assert alone(["grep", "-rA5", "x", "."]) is .Some("grep+lines") && alone(["grep", "-r5n", "x", "."]) is .Some("grep+n+lines") && alone(["rg", "-A3", "-e", "-n", "."]) is .Some("rg+blocks")
+    assert alone(["git", "grep", "-p", "x"]) is .None && alone(["git", "grep", "-np", "x"]) is .Some("git-grep+functions") && alone(["git", "grep", "--cont=3", "x"]) is .None
+    assert alone(["rg", "--column", "-C2", "x"]) is .Some("rg+n+blocks") && alone(["rg", "-N", "--column", "-C2", "x"]) is .Some("rg+blocks")
+}
+
+test "a word that may be an option may ask for numbers, and for lines around the matches" {
+    assert alone(["rg", "(unknown)", "x", "a.log", "b.log"]) is .Some("rg+maybe+lines") && alone(["rg", "-n", "(unknown)", "src"]) is .Some("rg+n+lines@src")
+    assert alone(["git", "grep", "-n", "(unknown)"]) is .Some("git-grep+lines") && alone(["rg", "-e", "(unknown)", "src"]) is .Some("rg@src")
+    assert configured("--smart-case\n") && !configured("-N\n") && !configured("--no-line-number")
+}
+
+test "the key says whether there are lines around a match, and whether they stand apart" {
+    for line in ["rg -n -C2 x", "rg -nA 3 x", "rg -n --context=10 x", "rg -n --before-context 1 x a.log b.log"] { assert alone(line.split(" ")) is .Some("rg+n+blocks") }
+    for line in ["rg -nC (unknown) x", "rg -n --context=0 -A2 x", "rg -n -A2 -A0 x"] { assert alone(line.split(" ")) is .Some("rg+n+lines") }
+    for line in ["rg -n -C0 x", "rg -n -A 0 x"] { assert alone(line.split(" ")) is .Some("rg+n") }
+    for line in ["git grep -n -3 x", "git grep -nW x", "git grep -n -10 x", "git grep -np -C1 x"] { assert alone(line.split(" ")) is .Some("git-grep+blocks") }
+    assert alone(["git", "grep", "-n0", "x"]) is .Some("git-grep") && alone(["rg", "-n", "x"]) is .Some("rg+n") && alone(["rg", "-C0", "x"]) is .Some("rg") && alone(["rg", "-nN", "x"]) is .Some("rg") && alone(["rg", "-lC2", "x"]) is .Some("rg")
+    assert kind("rg+n+blocks@a") == "rg+n+blocks" && kind("rg+n@a") == "rg+n" && numbers("rg+n@a") is .Yes && numbers("rg@a+n") is .No && numbers("rg+blocks") is .No && numbers("git-grep+blocks") is .Yes && numbers("rg+maybe+lines@a") is .Perhaps && around("rg+maybe+lines") is .Lines && kind("rg+maybe+lines@a") == "rg+maybe+lines" && around("grep+n+lines") is .Lines
+    assert base("rg+blocks@a+b") == "rg" && base("rg@a+b") == "rg" && place_of("rg+blocks@a+b") == "a+b" && kind("rg+blocks@a+b") == "rg+blocks" && kind("git-diff@lock") == "git-diff" && around("rg@a+lines") is .Nothing && around("git-grep+lines") is .Lines
+}
+
+test "the options that rg finds in a file of its own" {
+    for text in ["", "# mine\n--smart-case\n\n--hidden\n", "--glob\n!.git/*\n--max-columns=150\n-S"] { assert configured(text) }
+    for text in ["--no-context-separator", "--context-separator=##", "--heading", "-n", "--line-number\n--hidden", "-A2", "--context=1", "--field-match-separator=;", "--null", "-l", "src"] { assert !configured(text) }
 }
 
 test "a commit in front of the names, and an option nobody knows" {
@@ -413,6 +542,21 @@ test "a commit in front of the names, and an option nobody knows" {
     }
     for line in ["git grep -n x", "git grep -n x -- src", "git grep -in x src", "git grep -l x", "git grep -n -e a --and -e b"] { assert alone(line.split(" ")) is .Some("git-grep") }
     for line in ["rg -G *.tmp x a", "rg --glob-not y x a", "rg --in=files x", "rg --max-bytes 9 x a", "grep --colo x a b"] { assert alone(line.split(" ")) is .None }
+}
+
+test "a lock file somebody asks for" {
+    for line in ["git diff Cargo.lock", "git diff main -- a/pnpm-lock.yaml", "git log -p -- %.lock", "git stash show -p -- *.lock", "git diff -- :(icase)cargo.lock", "git log -p -- PACKAGE*.json", "git diff -- :(icase)car?o.lock", "git diff -- :(icase,glob)Ca*.lock a.ts"] {
+        let .Some(key) = alone(line.split(" ")) else { assert false; return }
+        assert generated(key) is .Asked
+    }
+    for line in ["git diff (unknown)", "git show (unknown)", "git diff (unknown) -- src", "git diff %", "git diff (unknown) v1.2", "git diff (unknown) origin/main", "git diff -- (unknown)", "git diff (unknown) a.ts", "git show v1 -- src (unknown)", "git diff -- src/?.ts"] {
+        let .Some(key) = alone(line.split(" ")) else { assert false; return }
+        assert generated(key) is .Perhaps
+    }
+    for line in ["git diff", "git diff -- src", "git diff main -- . :!Cargo.lock", "git log -p"] {
+        let .Some(key) = alone(line.split(" ")) else { assert false; return }
+        assert generated(key) is .Unasked
+    }
 }
 
 test "what runs something else is looked through" {
