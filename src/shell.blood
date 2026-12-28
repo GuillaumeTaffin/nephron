@@ -678,8 +678,8 @@ priv struct Edit {
 priv fn keeps(cmd: Command, key: str) -> bool {
     if cmd.redirected || cmd.stdin_redirected || cmd.stderr_apart || cmd.heredoc || cmd.pipes || cmd.words.is_empty() { return false }
     for w in cmd.words { if !w.known { return false } }
-    // Each line of these says all by itself. The lines of a diff, a history or a test run belong together.
-    let whole = match nephron.route.base(key) { "rg" | "rg-text" | "grep" | "grep-text" | "git-grep" | "ls" | "find" | "fd" | "git-ls-files" => false, _ => true }
+    // Each line of these says all by itself. The lines of a diff, a history or a test run belong together, and those around a match.
+    let whole = !(nephron.route.around(key) is .Nothing) || match nephron.route.base(key) { "rg" | "rg-text" | "grep" | "grep-text" | "git-grep" | "ls" | "find" | "fd" | "git-ls-files" => false, _ => true }
     let args = cmd.words
     match args[0].value {
         "head" | "tail" => {
