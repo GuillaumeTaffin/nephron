@@ -498,7 +498,9 @@ pub fn generated_as(word: str) -> bool {
 /// Whether a path with a `*` or another sign in it, `%` for what the shell knows, is about these files: `*.lock`, `package*.json`.
 /// Not `*.js`, which is about a great many others.
 pub fn generated_like(path: str) -> bool {
-    let parts = path.split("/")
+    // `:(icase)car?o.lock` says how to read what follows.
+    let bare = if path.starts_with(":(") { path[(path.find(")") ?? 0) + 1..].clone() } else { path.clone() }
+    let parts = bare.split("/")
     let name = parts[parts.len() - 1].lower()
     let from = name.len()
     let to: u64 = 0

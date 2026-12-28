@@ -204,23 +204,29 @@ priv fn plain(words: Vec<str>, known: Vec<bool>) -> Vec<str> {
             if !(std.text.is_ascii_alnum(c) || c == '-' || c == '=' || c == '.' || c == '/' || c == '_') { break }
             start.push(words[i][at..at + 1])
         }
-        out.push(if start.starts_with("-") { "$start(unknown)" } else { "(unknown)" })
+        // Only what the shell puts at the start of a word can make an option of it.
+        let bare = words[i].replace("\"", "").replace("'", "")
+        let open = bare.is_empty() || nephron.text.among(bare.byte(0), "$$`*?[{~")
+        out.push(if start.starts_with("-") { "$start(unknown)" } else if open { "(unknown)" } else { "(unknown)text" })
     }
     out
 }
 
-/// `src/{a,b}.ts` is `src/a.ts` and `src/b.ts`.
+/// `src/{a,b}.ts` is `src/a.ts` and `src/b.ts`. One of them may have a `*`.
 priv fn several(word: str) -> Option<Vec<str>> {
     let from = word.find("{") ?? return .None
     let to = word.find("}") ?? return .None
     if to < from || !word[from..to].contains(",") { return .None }
     for i in 0..word.len() {
         let c = word.byte(i)
-        if i == from || i == to || std.text.is_ascii_alnum(c) || nephron.text.among(c, "/._-+") { continue }
+        if i == from || i == to || std.text.is_ascii_alnum(c) || nephron.text.among(c, "/._-+*?") { continue }
         if c != ',' || i < from || i > to { return .None }
     }
     let out: Vec<str> = []
-    for one in word[from + 1..to].clone().split(",") { out.push("${word[..from]}$one${word[to + 1..]}") }
+    for one in word[from + 1..to].clone().split(",") {
+        let whole = "${word[..from]}$one${word[to + 1..]}"
+        out.push(if whole.contains("*") || whole.contains("?") { starred(whole) ?? return .None } else { whole })
+    }
     .Some(out)
 }
 
@@ -306,8 +312,9 @@ test "what another program reads is left alone" {
 }
 
 test "braces are the names they stand for" {
+    assert several("{Cargo.lock,*.ts}") == .Some(["Cargo.lock", "%.ts"]) && several("{a,b}/*.ts") == .Some(["a/%.ts", "b/%.ts"])
     assert several("src/{a,b}.ts") == .Some(["src/a.ts", "src/b.ts"]) && several("{Cargo.lock,a.ts}") == .Some(["Cargo.lock", "a.ts"])
-    for word in ["a.ts", "{a}", "a-{1..9}", "{a,b}/*.ts", "{a,$$x}", "}a,b{", "{a,{b,c}}"] { assert several(word) is .None }
+    for word in ["a.ts", "{a}", "a-{1..9}", "{a,$$x}", "}a,b{", "{a,{b,c}}"] { assert several(word) is .None }
     assert for_claude("git diff -- {Cargo.lock,a.ts}", "nephron", .Open, 90000, 0) == .Some("set -o pipefail; git diff -- {Cargo.lock,a.ts} 2>&1 | nephron pipe git-diff@lock")
 }
 
