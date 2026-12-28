@@ -27,11 +27,9 @@ pub fn listed(d: [u8]) -> Option<nephron.shape.Shaped> {
     if listing(d, l) { shape(d, l) } else { .None }
 }
 
-/// Names a shell would read otherwise inside braces.
+/// Not names a shell would read otherwise inside braces, or break in two.
 priv fn foldable(name: [u8]) -> bool {
-    for b in name {
-        if b == ',' || b == '{' || b == '}' || b == '$' || b == '*' || b == '?' || b == '[' || b == '\\' { return false }
-    }
+    for b in name { if b <= ' ' || b == 127 || nephron.text.among(b, ",{}$*?[]\\&|;<>()\"'`!#~^") { return false } }
     name.len() > 0
 }
 
@@ -186,6 +184,13 @@ priv fn text_of(d: [u8]) -> str {
 
 test "files of one folder share a line" {
     assert text_of("src/a.ts\nlib/x.ts\nsrc/b.ts\nREADME.md\nsrc/deep/c.ts\n") == "src/{a.ts,b.ts}\nlib/x.ts\nREADME.md\nsrc/deep/c.ts\n"
+}
+
+test "a name the shell would not read as one stays on its own line" {
+    let d = "a/x&y.ts\na/x>y.ts\na/one.ts\na/x|y.ts\na/two.ts\na/x!.ts\na/x`y.ts\na/x]y.ts\n"
+    assert text_of(d) == "a/x&y.ts\na/x>y.ts\na/{one.ts,two.ts}\na/x|y.ts\na/x!.ts\na/x`y.ts\na/x]y.ts\n"
+    let l = nephron.text.Lines.of("b c/1\nb c/2\nb/(1)\nb/(2)\nb/~3\nb/4 5\n")
+    assert nephron.text.is(folded("b c/1\nb c/2\nb/(1)\nb/(2)\nb/~3\nb/4 5\n", l).text.view_of(), "b c/1\nb c/2\nb/(1)\nb/(2)\nb/~3\nb/4 5\n")
 }
 
 test "a list too long to name is counted by folder" {
