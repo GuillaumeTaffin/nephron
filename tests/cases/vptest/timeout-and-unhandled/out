@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/lamp.test.ts (2 tests | 1 failed) 312ms
+   × sees the lamp of the pier 310ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+     Errors  1 error
+   Start at  15:15:12
+   Duration  438ms (tests 92%, transform 5%, import 2%, worker 1%)
+

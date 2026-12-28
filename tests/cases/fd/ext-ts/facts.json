@@ -1,0 +1,17 @@
+{
+ "must": [
+  "apps/web/src/hooks/useMediaQuery.ts",
+  "apps/web/src/hooks/useTheme.ts",
+  "apps/web/src/hooks/useTurnDiffSummaries.ts",
+  "packages/shared/src/Net.test.ts",
+  "packages/shared/src/Net.ts",
+  "packages/shared/src/git.ts",
+  "packages/shared/src/logging.ts",
+  "packages/shared/src/model.test.ts",
+  "packages/shared/src/model.ts",
+  "packages/shared/src/shell.test.ts",
+  "packages/shared/src/shell.ts"
+ ],
+ "nice": [],
+ "note": "11 paths; must = every one"
+}

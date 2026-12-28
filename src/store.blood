@@ -1,0 +1,211 @@
+/// The full outputs, kept for `nephron show`: for the user alone (0600), for a few days, up to a size. They can
+/// hold secrets. When no folder can be written, nothing is kept and nephron says so.
+namespace nephron.store
+
+pub const KEPT_DAYS: i64 = 3
+pub const KEPT_BYTES: u64 = 67108864
+pub const KEPT_FILES: u64 = 400
+const OWNER_ONLY: u32 = 384
+const OWNER_FOLDER: u32 = 448
+
+/// The folders nephron may use, best first. Under a sandbox the home folder is often read-only, and the
+/// temporary one is not.
+pub fn places() -> Vec<str> needs { std.sys.Env, nephron.sys.Os } {
+    let out: Vec<str> = []
+    if std.sys.Env.var_non_empty("NEPHRON_HOME") is .Some(dir) {
+        out.push(dir)
+        return out
+    }
+    if std.sys.Env.var_non_empty("XDG_STATE_HOME") is .Some(dir) { out.push("$dir/nephron") }
+    else if std.sys.Env.var_non_empty("HOME") is .Some(dir) { out.push("$dir/.local/state/nephron") }
+    let temp = std.sys.Env.var_non_empty("TMPDIR") ?? "/tmp"
+    out.push("$temp/nephron-${nephron.sys.Posix.getuid()}")
+    out
+}
+
+/// Makes `dir` for the user alone, or checks that it is so.
+pub fn ours(dir: str) -> bool needs { std.sys.Fs, nephron.sys.Os } {
+    try {
+        std.sys.Fs.create_dir_mode(dir, OWNER_FOLDER)?
+        return nephron.sys.make_private(dir, OWNER_FOLDER)
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind is .NotFound {
+                let parent = std.path.parent(dir) catch { NotFound { .. } => return false }
+                try {
+                    std.sys.Fs.make_dir_all(parent)?
+                    std.sys.Fs.create_dir_mode(dir, OWNER_FOLDER)?
+                    return nephron.sys.make_private(dir, OWNER_FOLDER)
+                } catch { std.sys.IoError { .. } => return false }
+            }
+        },
+    }
+    // One the user made, or opened to others: it is theirs, and what goes in is for them alone.
+    let st = std.sys.CStat { words: [0; 18] }
+    if std.os.lstat_code(dir, mut st) == 0 && std.sys.stat_uid(st) == nephron.sys.Posix.getuid() && (std.sys.stat_mode(st) >> 12) == 4 && (std.sys.stat_mode(st) & 63) != 0 {
+        nephron.sys.make_private(dir, OWNER_FOLDER)
+    }
+    trusted(dir, true)
+}
+
+/// Whether anything can be kept here at all.
+pub fn works() -> bool needs { std.sys.Env, std.sys.Fs, nephron.sys.Os } {
+    for place in places() { if ours(place) && ours("$place/out") { return true } }
+    false
+}
+
+/// Whether `path` is a folder, or a plain file, that belongs to the user and that nobody else can write. The
+/// temporary folder is shared: what somebody else put there, and any link, is refused.
+pub fn trusted(path: str, folder: bool) -> bool needs { nephron.sys.Os } {
+    let st = std.sys.CStat { words: [0; 18] }
+    if std.os.lstat_code(path, mut st) != 0 || std.sys.stat_uid(st) != nephron.sys.Posix.getuid() { return false }
+    let mode = std.sys.stat_mode(st)
+    // The kind of file is in the high bits: 4 is a folder, 8 a plain file.
+    mode >> 12 == (if folder { 4u16 } else { 8u16 }) && (mode & 18) == 0
+}
+
+/// Whether anything has that name, a dead link too.
+pub fn there(path: str) -> bool needs { std.sys.Fs } {
+    try { std.sys.Fs.lstat(path)?; true } catch { std.sys.IoError { kind, .. } => !(kind is .NotFound) }
+}
+
+/// The two outputs of a command, as they were.
+pub struct Record {
+    out: std.bytes.Bytes
+    err: std.bytes.Bytes
+}
+
+/// The length of a name, known before there is one.
+pub const ID_LEN: u64 = 5
+const LETTERS: str = "abcdefghjkmnpqrstuvwxyz23456789"
+
+/// Keeps a record, whole or not at all, under a new short name. Nothing when no folder takes it.
+pub fn keep(out: [u8], err: [u8]) -> Option<str> needs { std.sys.Process, std.sys.Fs, std.sys.Env, std.sys.Clock, nephron.sys.Os } {
+    // One file for both, with their sizes first: neither can go missing alone.
+    let whole = std.bytes.Bytes.with_capacity(out.len() + err.len() + 48)
+    whole.push_str("nephron1 ${out.len()} ${err.len()}\n")
+    whole.push_bytes(out)
+    whole.push_bytes(err)
+    for place in places() {
+        let dir = "$place/out"
+        if !ours(place) || !ours(dir) { continue }
+        let seed = std.perf.now_ns() ^ (std.sys.Clock.wall().ns.to_u64() << 7) ^ (std.sys.Process.pid().to_u64() << 40)
+        for turn in 0u64..8 {
+            let id = name_of(seed.wrapping_add(turn * 7919))
+            if write_new("$dir/$id", whole.view_of()) {
+                tidy(dir, id)
+                return .Some(id)
+            }
+        }
+    }
+    .None
+}
+
+/// The record `id`, if it is still there and whole.
+pub fn find(id: str) -> Option<Record> needs { std.sys.Fs, std.sys.Env, std.sys.Clock, nephron.sys.Os } {
+    if id.len() != ID_LEN { return .None }
+    for i in 0..id.len() { if !LETTERS.contains(id[i..i + 1]) { return .None } }
+    for place in places() {
+        let path = "$place/out/$id"
+        if !trusted(place, true) || !trusted("$place/out", true) || !trusted(path, false) { continue }
+        let bytes = try {
+            if old(std.sys.Fs.stat(path)?.modified.ns, std.sys.Clock.wall().ns) { continue }
+            std.sys.Fs.read(path)?
+        } catch { std.sys.IoError { .. } => continue }
+        if unpack(bytes) is .Some(r) { return .Some(Record { out: r.out.clone(), err: r.err.clone() }) }
+    }
+    .None
+}
+
+priv fn unpack(d: [u8]) -> Option<Record> {
+    let end: u64 = 0
+    while end < d.len() && end < 64 && d[end] != '\n' { end += 1 }
+    let head = std.text.from_utf8_lossy(d[0..end]).split(" ")
+    if head.len() != 3 || head[0] != "nephron1" { return .None }
+    let out = std.num.parse_u64(head[1]) ?? u64.MAX
+    let err = std.num.parse_u64(head[2]) ?? u64.MAX
+    let from = end + 1
+    if from > d.len() || out > d.len() - from || err != d.len() - from - out { return .None }
+    let r = Record { out: std.bytes.Bytes.with_capacity(out), err: std.bytes.Bytes.with_capacity(err) }
+    r.out.push_bytes(d[from..from + out])
+    r.err.push_bytes(d[from + out..d.len()])
+    .Some(r)
+}
+
+priv fn old(at: i64, now: i64) -> bool { now - at > KEPT_DAYS * 86400000000000 }
+
+test "a record is read back whole, or not at all" {
+    let .Some(r) = unpack("nephron1 3 2\nabcde") else { assert false; return }
+    assert std.text.from_utf8_lossy(r.out.view_of()) == "abc" && std.text.from_utf8_lossy(r.err.view_of()) == "de"
+    let .Some(empty) = unpack("nephron1 0 0\n") else { assert false; return }
+    assert empty.out.len() == 0 && empty.err.len() == 0
+    for broken in ["nephron1 3 2\nabcd", "nephron1 3 2\nabcdef", "nephron1 3 2", "", "nephron1 x 2\nabc", "nephron1 99999999999999999999999 1\na"] {
+        assert unpack(broken) is .None
+    }
+}
+
+/// A short name made of letters and digits that do not look alike.
+priv fn name_of(seed: u64) -> str {
+    let mixed = (seed ^ (seed >> 29)).wrapping_mul(0xbf58476d1ce4e5b9)
+    mixed = mixed ^ (mixed >> 32)
+    let out = ""
+    for _ in 0..ID_LEN {
+        out.push(LETTERS[mixed % 31..mixed % 31 + 1])
+        mixed = mixed / 31
+    }
+    out
+}
+
+/// Whatever the umask: the user can read it back, and nobody else.
+priv fn write_new(path: str, bytes: [u8]) -> bool needs { std.sys.Fs, nephron.sys.Posix } {
+    try {
+        let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(path), .CreateNew, OWNER_ONLY)?
+        let done = try { std.sys.Fs.write_all(fd, bytes)?; true } catch { std.sys.IoError { .. } => false }
+        // Some file systems only say here that there was no room.
+        done = (try { std.sys.Fs.close(move fd)?; done } catch { std.sys.IoError { .. } => false }) && nephron.sys.make_private(path, OWNER_ONLY)
+        if !done { std.sys.Fs.remove(path)? }
+        done
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+struct Kept {
+    path: str
+    at: i64
+    size: u64
+}
+
+/// Drops what is too old, then the oldest until the rest fits. `newest` stays, whatever its size and whatever the
+/// clock says: nephron is about to promise it.
+pub fn tidy(dir: str, newest: str) needs { std.sys.Fs, std.sys.Clock } {
+    let kept: Vec<Kept> = []
+    let total: u64 = 0
+    let left: u64 = 0
+    let now = std.sys.Clock.wall().ns
+    let entries = std.sys.Fs.list(dir) catch { std.sys.IoError { .. } => return }
+    for e in entries {
+        let path = "$dir/${e.name}"
+        let st = std.sys.Fs.stat(path) catch { std.sys.IoError { .. } => continue }
+        let own = e.name == newest
+        if !own && old(st.modified.ns, now) {
+            drop(path)
+            continue
+        }
+        total += st.len
+        left += 1
+        if !own { kept.push(Kept { path, at: st.modified.ns, size: st.len }) }
+    }
+    if total <= KEPT_BYTES && left <= KEPT_FILES { return }
+    kept.sort_by { a, b => a.at.cmp(b.at) }
+    for i in 0..kept.len() {
+        if total <= KEPT_BYTES && left <= KEPT_FILES { return }
+        drop(kept[i].path)
+        total -= kept[i].size
+        left -= 1
+    }
+}
+
+priv fn drop(path: str) needs { std.sys.Fs } {
+    let _ = (try std.sys.Fs.remove(path)).ok()
+}

@@ -1,0 +1,9 @@
+{
+ "must": [
+  "README.md"
+ ],
+ "nice": [
+  "Unstaged changes after reset"
+ ],
+ "note": "the file has changes that are no longer in a commit"
+}

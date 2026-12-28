@@ -1,0 +1,44 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/harbour[39m
+
+ [32m✓[39m packages/port/src/events.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m packages/port/src/log.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m packages/port/src/tide.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m packages/port/src/plan.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 238[2mms[22m[39m
+ [32m✓[39m packages/port/src/pilot.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/merge.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 618[2mms[22m[39m
+   [32m✓[39m two plans made from the same one [2m(10)[22m
+     [33m[2m✓[22m[39m lose no change of one side, whatever the other leaves alone[33m 608[2mms[22m[39m
+ [32m✓[39m packages/port/src/shift.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 291[2mms[22m[39m
+ [32m✓[39m packages/port/src/queue.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/invoice.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/manifest.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m packages/port/src/notice.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m packages/port/src/weather.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/clock.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m packages/port/src/course.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/client/src/port.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m packages/port/src/signal.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m packages/port/src/berth.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/ship.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/tariff.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m packages/port/src/position.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/tug.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/draught.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m packages/port/src/moves.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/container.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/callsign.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/client/src/chart.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m packages/client/src/link.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/client/src/retry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m packages/port/src/imo.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 885[2mms[22m[39m
+   [33m[2m✓[22m[39m finds one check digit for each six digits[33m 878[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m29 passed[39m[22m[90m (29)[39m
+[2m      Tests [22m [1m[32m300 passed[39m[22m[90m (300)[39m
+[2m   Start at [22m 15:14:06
+[2m   Duration [22m 2.66s[2m (tests 69%, import 14%, transform 13%, worker 4%)[22m
+
+[2m    Isolate [22m [33m29 workers spawned[39m[2m · ~112ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~971ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+

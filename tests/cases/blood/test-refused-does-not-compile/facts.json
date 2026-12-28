@@ -1,0 +1,17 @@
+{
+ "must": [
+  "refused=3",
+  "counts words",
+  "counts lines",
+  "an empty text has nothing",
+  "type_mismatch",
+  "expected `i64`, found `str`",
+  "src/tally.blood:22:34",
+  [
+   "passed=1 failed=0",
+   "passed=1"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 2: 3 tests did not run, as the code does not compile"
+}

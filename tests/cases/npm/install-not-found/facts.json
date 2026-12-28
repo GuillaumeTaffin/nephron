@@ -1,0 +1,8 @@
+{
+ "must": [
+  "E404",
+  "@nobody-here/not-a-package-42"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

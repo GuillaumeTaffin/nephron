@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /work/harbour
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  15:15:00
+   Duration  224ms (tests 41%, transform 32%, import 24%, worker 3%)
+

@@ -1,0 +1,70 @@
+
+Running 3 tests using 2 workers
+
+[1/3] e2e/berths.e2e.ts:29:1 › a ship is shown at its berth, moves to another, and is gone when it sails
+[2/3] e2e/berths.e2e.ts:45:1 › an open order leads to its ship, and is answered while the page is open
+e2e/berths.e2e.ts:29:1 › a ship is shown at its berth, moves to another, and is gone when it sails
+
+
+e2e/berths.e2e.ts:45:1 › an open order leads to its ship, and is answered while the page is open
+
+
+e2e/berths.e2e.ts:29:1 › a ship is shown at its berth, moves to another, and is gone when it sails
+
+
+e2e/berths.e2e.ts:45:1 › an open order leads to its ship, and is answered while the page is open
+
+
+[3/3] e2e/berths.e2e.ts:69:1 › the page says so when the port does not answer
+
+
+
+
+
+
+
+
+
+
+  1) e2e/berths.e2e.ts:45:1 › an open order leads to its ship, and is answered while the page is open 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Alma', exact: true }).getByRole('list', { name: 'Orders', exact: true }).getByRole('listitem').filter({ hasText: 'pilot, at buoy 9: open' })
+    Expected: visible
+    Timeout: 2000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Alma', exact: true }).getByRole('list', { name: 'Orders', exact: true }).getByRole('listitem').filter({ hasText: 'pilot, at buoy 9: open' }) with timeout 2000ms
+      - waiting for getByRole('region', { name: 'Alma', exact: true }).getByRole('list', { name: 'Orders', exact: true }).getByRole('listitem').filter({ hasText: 'pilot, at buoy 9: open' })
+
+
+      24 | const says = async (panel: Locator, answer: string): Promise<void> => {
+      25 |   const orders = panel.getByRole("list", { name: "Orders", exact: true });
+    > 26 |   await expect(orders.getByRole("listitem").filter({ hasText: answer })).toBeVisible();
+         |                                                                          ^
+      27 | };
+      28 |
+      29 | test("a ship is shown at its berth, moves to another, and is gone when it sails", async ({
+        at says (/work/harbour/e2e/berths.e2e.ts:26:74)
+        at /work/harbour/e2e/berths.e2e.ts:62:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/berths.e2e.ts-an-open-orde-2ccce-ered-while-the-page-is-open/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/berths.e2e.ts-an-open-orde-2ccce-ered-while-the-page-is-open/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/berths.e2e.ts-an-open-orde-2ccce-ered-while-the-page-is-open/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/berths.e2e.ts-an-open-orde-2ccce-ered-while-the-page-is-open/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    e2e/berths.e2e.ts:45:1 › an open order leads to its ship, and is answered while the page is open 
+  2 passed (3.9s)

@@ -1,0 +1,10 @@
+{
+ "must": [
+  "28",
+  "README.md",
+  "NOPE.md",
+  "No such file or directory"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

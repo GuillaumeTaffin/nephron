@@ -1,0 +1,11 @@
+{
+ "must": [
+  "Cannot find module './notices.ts'",
+  "packages/port/src/notice.test.ts",
+  "1 failed"
+ ],
+ "nice": [
+  "notice.test.ts:2:1"
+ ],
+ "note": "exit 1"
+}

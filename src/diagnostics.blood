@@ -1,0 +1,464 @@
+/// Errors and warnings of `tsc`, oxlint, `vp` and `blood lint`: when there are many, the same message is said
+/// once, with every place it stands for.
+namespace nephron.diagnostics
+
+struct Diag {
+    path: str
+    /// `12:5`
+    place: str
+    /// `error TS2322`, `x eslint(no-console)`, `advice lint[unmarked_copy]`
+    kind: str
+    text: str
+    /// What a lint of Blood is about: `(web.Cell)`.
+    about: str
+    /// The lines of the output it covers.
+    from: u64
+    to: u64
+    /// Lines of source around it, which the grouped form leaves out.
+    source: u64
+}
+
+/// Fewer than this are left as they are: the lines of source around them spare a look in the file.
+const MANY: u64 = 4
+
+pub fn shape(d: [u8], room: u64, mut cuts: Vec<str>) -> std.bytes.Bytes {
+    let l = nephron.text.Lines.of(d)
+    let all: Vec<Diag> = []
+    let i: u64 = 0
+    while i < l.len() {
+        if read(d, l, i) is .Some(one) {
+            i = one.to
+            all.push(move one)
+        } else {
+            i += 1
+        }
+    }
+    let out = std.bytes.Bytes.with_capacity(d.len())
+    let start = out.len()
+    let source: u64 = 0
+    let size: u64 = 0
+    for one in all {
+        source += one.source
+        for at in one.from..one.to { size += l.get(d, at).len() + 1 }
+    }
+    // The places are what matters; the source is worth its room only while there is room.
+    if all.len() < MANY || (source > 0 && d.len() <= room / 2) || (source == 0 && size < 1200) {
+        out.push_bytes(d)
+        return out
+    }
+    let next: u64 = 0
+    let missing = Missing { clipped: 0, left: 0 }
+    i = 0
+    // Only messages that follow each other are put together: a line between two may say that another
+    // project starts here.
+    let done: u64 = 0
+    while i < l.len() {
+        if next < all.len() && all[next].from == i {
+            if next == done {
+                done += 1
+                while done < all.len() && apart(d, l, all[done - 1].to, all[done].from) { done += 1 }
+                // What stands in front of them takes no more than half of their room: errors come last.
+                let used = out.len() - start
+                let least = room / 2
+                let left = if d.len() <= room { u64.MAX } else if room > used + 1000 + least { room - used - 1000 } else { least }
+                let more = grouped(all, next, done, mut out, left)
+                missing = Missing { clipped: missing.clipped + more.clipped, left: missing.left + more.left }
+            }
+            i = all[next].to
+            // The blank line that parted it from the next one.
+            if i < l.len() && l.get(d, i).len() == 0 && next + 1 < all.len() && all[next + 1].from == i + 1 { i += 1 }
+            next += 1
+            continue
+        }
+        out.push_bytes(l.get(d, i))
+        out.push_byte('\n')
+        i += 1
+    }
+    if source > 0 { cuts.push("the source lines around ${all.len()} messages") }
+    if missing.clipped > 0 { cuts.push("the end of ${nephron.text.count(missing.clipped, "long message", "long messages")}") }
+    if missing.left > 0 { cuts.push("${nephron.text.count(missing.left, "message", "messages")} that are only counted") }
+    out
+}
+
+// Nothing but blank lines from `from` to `to`.
+priv fn apart(d: [u8], l: nephron.text.Lines, from: u64, to: u64) -> bool {
+    for i in from..to { if l.get(d, i).len() > 0 { return false } }
+    true
+}
+
+struct Group {
+    kind: str
+    text: str
+    members: Vec<u64>
+}
+
+/// A message longer than this is cut, when all of them together are too long.
+const LONG_TEXT: u64 = 240
+
+@derive(Copy)
+struct Missing {
+    /// Long messages that lost their end.
+    clipped: u64
+    /// Messages that are only counted.
+    left: u64
+}
+
+/// Writes every message from `from` to `to` once, and tells what is not in it.
+priv fn grouped(all: Vec<Diag>, from: u64, to: u64, mut out: std.bytes.Bytes, room: u64) -> Missing {
+    let groups: Vec<Group> = []
+    let known: Map<str, u64> = Map.new()
+    let missing = Missing { clipped: 0, left: 0 }
+    for i in from..to {
+        let one = all[i]
+        // The lints of Blood name what they are about in their words, and again beside each place.
+        let text = if one.about.len() > 2 && one.about.starts_with("(") && one.about.ends_with(")") { one.text.replace("`${one.about[1..one.about.len() - 1]}`", "`(it)`") } else { one.text.clone() }
+        let key = "${one.kind}\n$text"
+        let g = (try known.get(key)).ok() ?? groups.len()
+        if g == groups.len() {
+            known.insert(key, g)
+            groups.push(Group { kind: one.kind.clone(), text: one.text.clone(), members: [i] })
+        } else {
+            groups[g].text = text
+            groups[g].members.push(i)
+        }
+    }
+    let words: u64 = 0
+    for g in groups { words += g.text.len() }
+    let longest = if words > room / 2 { LONG_TEXT } else { u64.MAX }
+    let start = out.len()
+    // Past the room, the messages are counted by kind.
+    let kinds: Vec<str> = []
+    let counts: Vec<u64> = []
+    // One message of each kind is always told: the only one may be what the others come from.
+    let told: Vec<str> = []
+    for g in groups {
+        let new = !told.contains(g.kind) && told.len() < 40
+        if new { told.push(g.kind.clone()) }
+        if out.len() - start > room && !new {
+            missing.left += g.members.len()
+            let at: u64 = 0
+            while at < kinds.len() && kinds[at] != g.kind { at += 1 }
+            if at == kinds.len() {
+                kinds.push(g.kind.clone())
+                counts.push(0)
+            }
+            counts[at] += g.members.len()
+            continue
+        }
+        let first = all[g.members[0]]
+        let text = std.bytes.Bytes.new()
+        nephron.text.push_cut(mut text, g.text, longest)
+        if g.text.len() > longest { missing.clipped += 1 }
+        let said = std.text.from_utf8_lossy(text.view_of())
+        if g.members.len() == 1 {
+            out.push_str("${first.path}:${first.place} ${g.kind}")
+            if first.about.len() > 0 { out.push_str(" ${first.about}") }
+            out.push_str(": $said\n")
+            continue
+        }
+        out.push_str("${g.kind}: $said (${g.members.len()} times)\n")
+        let path = ""
+        let untold: u64 = 0
+        for m in g.members {
+            let one = all[m]
+            if out.len() - start > room && path != "" {
+                untold += 1
+                continue
+            }
+            if one.path != path {
+                out.push_str(if path == "" { "  " } else { "\n  " })
+                out.push_str(one.path)
+                path = one.path.clone()
+            }
+            out.push_str(" ${one.place}")
+            if one.about.len() > 0 { out.push_str(" ${one.about}") }
+        }
+        if untold > 0 { out.push_str("\n  and $untold more") }
+        out.push_byte('\n')
+        missing.left += untold
+    }
+    for i in 0..kinds.len() { out.push_str("${kinds[i]}: ${counts[i]} more\n") }
+    missing
+}
+
+priv fn lossy(b: [u8]) -> str { std.text.from_utf8_lossy(b) }
+
+/// The message that starts at line `i`, in any of the forms known here.
+priv fn read(d: [u8], l: nephron.text.Lines, i: u64) -> Option<Diag> {
+    let line = l.get(d, i)
+    if line.len() < 8 { return .None }
+    if boxed(d, l, i) is .Some(one) { return .Some(one) }
+    plain(d, l, i)
+}
+
+/// oxlint: `x eslint(no-console): Unexpected console statement.`, then the place in a frame of source lines.
+priv fn boxed(d: [u8], l: nephron.text.Lines, i: u64) -> Option<Diag> {
+    let line = l.get(d, i)
+    let from = nephron.text.indent(line)
+    let mark = line[from..line.len()]
+    let skip: u64 = if nephron.text.starts(mark, "x ") || nephron.text.starts(mark, "! ") { 2 } else if nephron.text.starts(mark, "× ") || nephron.text.starts(mark, "⚠ ") { if nephron.text.starts(mark, "× ") { 3 } else { 4 } } else { return .None }
+    let said = mark[skip..mark.len()]
+    let colon = nephron.text.find(said, "): ") ?? 0
+    if colon == 0 || nephron.text.find(said[0..colon], " ") is .Some(_) { return .None }
+    let text = lossy(said[colon + 3..said.len()])
+    // A long message goes on over some lines before the frame.
+    let at = i + 1
+    while at < l.len() && at < i + 12 && framed(l.get(d, at)) is .None {
+        let more = l.get(d, at)
+        if more.len() == 0 || boxed_start(more) { return .None }
+        text.push(" ")
+        text.push(lossy(std.bytes.trim_ascii(more)))
+        at += 1
+    }
+    let .Some(place) = framed(l.get(d, at)) else { return .None }
+    let start = at
+    at += 1
+    while at < l.len() && !frame_end(l.get(d, at)) {
+        if !in_frame(l.get(d, at)) { return .None }
+        at += 1
+    }
+    if at >= l.len() { return .None }
+    at += 1
+    let source = at - start
+    while at < l.len() && l.get(d, at).len() > 0 && !boxed_start(l.get(d, at)) && nephron.text.indent(l.get(d, at)) >= 2 {
+        text.push(" ")
+        text.push(lossy(std.bytes.trim_ascii(l.get(d, at))))
+        at += 1
+    }
+    let .Some(split) = split_place(place) else { return .None }
+    let severity = if nephron.text.starts(mark, "x ") || nephron.text.starts(mark, "× ") { "error" } else { "warning" }
+    .Some(Diag { path: split.path, place: split.place, kind: "$severity ${lossy(said[0..colon + 1])}", text, about: "", from: i, to: at, source })
+}
+
+priv fn boxed_start(line: [u8]) -> bool {
+    let t = line[nephron.text.indent(line)..line.len()]
+    (nephron.text.starts(t, "x ") || nephron.text.starts(t, "! ") || nephron.text.starts(t, "× ") || nephron.text.starts(t, "⚠ ")) && nephron.text.has(t, "): ")
+}
+
+/// `,-[src/a.ts:9:3]` or `╭─[ src/a.ts:9:3 ]`: what is between the brackets.
+priv fn framed(line: [u8]) -> Option<str> {
+    let t = std.bytes.trim_ascii(line)
+    if !(nephron.text.starts(t, ",-[") || nephron.text.starts(t, "╭─[")) || !nephron.text.ends(t, "]") { return .None }
+    let open = std.bytes.find_byte(t, 0, t.len(), '[')
+    .Some(lossy(std.bytes.trim_ascii(t[open + 1..t.len() - 1])))
+}
+
+/// ` 12 | const a = 1`, `   : ^^^`: a line of source, or what points at it.
+priv fn in_frame(line: [u8]) -> bool {
+    let t = std.bytes.trim_ascii(line)
+    if nephron.text.starts(t, ":") || nephron.text.starts(t, "|") || nephron.text.starts(t, "·") || nephron.text.starts(t, "│") || nephron.text.starts(t, "┆") { return true }
+    let n = nephron.text.digits(t, 0)
+    let rest = t[n..t.len()]
+    n > 0 && (nephron.text.starts(rest, " |") || nephron.text.starts(rest, " │"))
+}
+
+priv fn frame_end(line: [u8]) -> bool {
+    let t = std.bytes.trim_ascii(line)
+    nephron.text.starts(t, "`---") || nephron.text.starts(t, "╰──") || nephron.text.ends(t, "──╯")
+}
+
+struct Placed {
+    path: str
+    place: str
+}
+
+/// `src/a.ts:9:3` in its two parts.
+priv fn split_place(text: str) -> Option<Placed> {
+    let parts = text.split(":")
+    if parts.len() < 3 { return .None }
+    let col = parts[parts.len() - 1]
+    let row = parts[parts.len() - 2]
+    if !number(col) || !number(row) { return .None }
+    let path = text[0..text.len() - col.len() - row.len() - 2]
+    if path.len() == 0 { return .None }
+    .Some(Placed { path: path.clone(), place: "$row:$col" })
+}
+
+priv fn number(text: str) -> bool {
+    for i in 0..text.len() { if !nephron.text.is_digit(text.byte(i)) { return false } }
+    text.len() > 0
+}
+
+/// `src/a.ts(9,3): error TS2322: …`, `src/a.ts:9:3 - error TS2322: …`, `src/a.ts:9:3: error eslint(x): …`,
+/// `src/a.blood:9:3: advice lint[x] (a.B): …`.
+priv fn plain(d: [u8], l: nephron.text.Lines, i: u64) -> Option<Diag> {
+    let line = l.get(d, i)
+    if line[0] == ' ' { return .None }
+    let paren = nephron.text.find(line, "): ") ?? line.len()
+    let open = std.bytes.find_byte(line, 0, line.len(), '(')
+    let where_ends: u64 = 0
+    let path = ""
+    let place = ""
+    let rest: u64 = 0
+    if open > 0 && open < paren && paren < line.len() && pair(line[open + 1..paren]) {
+        path = lossy(line[0..open])
+        place = lossy(line[open + 1..paren]).replace(",", ":")
+        rest = paren + 3
+    } else {
+        // `path:9:3: ` or `path:9:3 - `
+        let at: u64 = 0
+        loop {
+            let .Some(colon) = nephron.text.find(line, ":", at) else { return .None }
+            let row = nephron.text.digits(line, colon + 1)
+            if row > colon + 1 && row < line.len() && line[row] == ':' {
+                let col = nephron.text.digits(line, row + 1)
+                if col > row + 1 && col < line.len() {
+                    path = lossy(line[0..colon])
+                    place = lossy(line[colon + 1..col])
+                    where_ends = col
+                    break
+                }
+            }
+            at = colon + 1
+            continue
+        }
+        let tail = line[where_ends..line.len()]
+        if nephron.text.starts(tail, ": ") { rest = where_ends + 2 } else if nephron.text.starts(tail, " - ") { rest = where_ends + 3 } else { return .None }
+    }
+    if path.contains(" ") || path.len() == 0 { return .None }
+    let said = line[rest..line.len()]
+    let severity = if nephron.text.starts(said, "error ") { "error" } else if nephron.text.starts(said, "warning ") { "warning" } else if nephron.text.starts(said, "advice ") { "advice" } else { return .None }
+    let after = severity.len() + 1
+    // `TS2322: text`, `eslint(eqeqeq): text`, `lint[x] (a.B): text`
+    let .Some(colon) = nephron.text.find(said, ": ", after) else { return .None }
+    let code = lossy(said[after..colon])
+    let about = ""
+    if nephron.text.starts(said[after..said.len()], "lint[") {
+        let space = std.bytes.find_byte(said, after, colon, ' ')
+        if space < colon {
+            code = lossy(said[after..space])
+            about = lossy(said[space + 1..colon])
+        }
+    }
+    if code.contains(" ") { return .None }
+    let text = lossy(said[colon + 2..said.len()])
+    let to = i + 1
+    let source: u64 = 0
+    // `tsc` goes on with indented lines, and with `--pretty` it shows the source after a blank line.
+    while to < l.len() && l.get(d, to).len() > 2 && l.get(d, to)[0] == ' ' && l.get(d, to)[1] == ' ' && nephron.text.find(l.get(d, to), "-->") is .None {
+        text.push(" ")
+        text.push(lossy(std.bytes.trim_ascii(l.get(d, to))))
+        to += 1
+    }
+    let shown = source_end(d, l, to + 1)
+    if l.get(d, to).len() == 0 && shown > to + 1 {
+        source += shown - to - 1
+        to = shown
+        // Where else to look, in the same form, two spaces in.
+        while to + 1 < l.len() && l.get(d, to).len() == 0 && nephron.text.starts(l.get(d, to + 1), "  ") && nephron.text.has(l.get(d, to + 1), " - ") {
+            to += 1
+            while to < l.len() && nephron.text.starts(l.get(d, to), "  ") {
+                source += 1
+                to += 1
+            }
+        }
+    }
+    .Some(Diag { path, place, kind: "$severity $code", text, about, from: i, to, source })
+}
+
+/// `9,3`
+priv fn pair(t: [u8]) -> bool {
+    let a = nephron.text.digits(t, 0)
+    a > 0 && a < t.len() && t[a] == ',' && a + 1 < t.len() && nephron.text.digits(t, a + 1) == t.len()
+}
+
+/// Where the source `tsc` shows from line `at` on ends: `26     state = after(state)`, each line with one of `~~~`
+/// under it, and `...` for lines left out.
+priv fn source_end(d: [u8], l: nephron.text.Lines, at: u64) -> u64 {
+    let end = at
+    loop {
+        let line = l.get(d, end)
+        let n = nephron.text.digits(line, 0)
+        if n > 0 && (n == line.len() || line[n] == ' ') && wavy(l.get(d, end + 1)) {
+            end += 2
+        } else if end > at && nephron.text.is(std.bytes.trim_ascii(line), "...") {
+            end += 1
+        } else {
+            return end
+        }
+    }
+    end
+}
+
+priv fn wavy(line: [u8]) -> bool {
+    for b in line { if b != ' ' && b != '~' { return false } }
+    nephron.text.has(line, "~")
+}
+
+priv fn text_of(d: [u8], room: u64) -> str {
+    let cuts: Vec<str> = []
+    std.text.from_utf8_lossy(shape(d, room, mut cuts).view_of())
+}
+
+test "messages of two projects stay apart" {
+    let d = "Checking app\n"
+    for n in 1..=9u64 { d.push("src/index.ts($n,1): error TS2304: Cannot find name 'a'. It was moved to another module, in the last release.\n") }
+    d.push("Checking worker\n")
+    for n in 1..=9u64 { d.push("src/index.ts($n,1): error TS2304: Cannot find name 'a'. It was moved to another module, in the last release.\n") }
+    let out = text_of(d, 9000)
+    assert out.split("(9 times)").len() == 3 && out.contains("9:1\nChecking worker\nerror TS2304")
+}
+
+test "what stands behind the source of a message is not source" {
+    let d = ""
+    for n in 1..=5u64 { d.push("src/a.ts:$n:1 - error TS2304: Cannot find name 'bad'.\n\n$n bad\n  ~~~\nnpm error code ELIFECYCLE\n\n") }
+    let out = text_of(d, 100)
+    assert out.split("npm error code ELIFECYCLE").len() == 6 && !out.contains("~~~")
+}
+
+test "few messages stay as they are" {
+    let d = "a.ts(1,2): error TS1: x\nb.ts(1,2): error TS1: x\n"
+    assert text_of(d, 10) == d
+}
+
+test "the same message is said once with all its places" {
+    let d = ""
+    for n in 1..=20u64 { d.push("src/a.ts($n,2): error TS2322: Type 'string' is not assignable to type 'number'.\n") }
+    d.push("src/b.ts(1,2): error TS2322: Type 'string' is not assignable to type 'number'.\n")
+    d.push("src/b.ts(3,4): error TS2304: Cannot find name 'x'.\n  Did you mean 'y'?\n")
+    d.push("Found 22 errors.\n")
+    let out = text_of(d, 9000)
+    assert out.starts_with("error TS2322: Type 'string' is not assignable to type 'number'. (21 times)\n  src/a.ts 1:2 2:2 3:2")
+    assert out.contains("20:2\n  src/b.ts 1:2\nsrc/b.ts:3:4 error TS2304: Cannot find name 'x'. Did you mean 'y'?\nFound 22 errors.\n")
+}
+
+test "a frame of oxlint is one message" {
+    let d = "x eslint(no-console): Unexpected console statement.\n   ,-[packages/domain/src/zz.ts:2:1]\n 1 | export const a = 1;\n 2 | console.log(a);\n   : ^^^^^^^^^^^\n   `----\n  help: Delete this console statement.\n\nrest\n"
+    let l = nephron.text.Lines.of(d)
+    let .Some(one) = read(d, l, 0) else { assert false; return }
+    assert one.path == "packages/domain/src/zz.ts" && one.place == "2:1" && one.kind == "error eslint(no-console)"
+    assert one.text == "Unexpected console statement. help: Delete this console statement." && one.to == 7 && one.source == 5
+}
+
+test "what stands in front of the errors takes no room from them" {
+    let errors = ""
+    for n in 1..=5u64 { errors.push("src/a$n.ts:$n:5 - error TS230$n: Something number $n is not right here.\n\n$n     const a = b;\n           ~\n\n") }
+    for before in [130u64, 300] {
+        let out = text_of("${"[build] compiling module.ts -> dist/module.js (ok, 12ms)\n\n".repeat(before)}$errors", 9000)
+        for n in 1..=5u64 { assert out.contains("src/a$n.ts:$n:5 error TS230$n: Something number $n is not right here.\n") }
+    }
+}
+
+test "a damaged name of what a lint is about" {
+    let d = ""
+    for i in 1..5u64 { d.push("a.blood:$i:1: advice lint[unmarked_copy] ${if i == 2 { "\u{e9}" } else { "(" }}web.Secret): `struct` holds only values that copy, and is not declared as one\n") }
+    assert text_of(d, 9000).contains("web.Secret)")
+}
+
+test "the only error of its kind is told, however many others there are" {
+    let d = "[build] compiling module.ts\n".repeat(400)
+    for n in 1..=90u64 { d.push("src/file$n.ts($n,2): error TS2322: Type 'string$n' is not assignable to type 'number'.\n") }
+    d.push("src/critical.ts(62,2): error TS2307: Cannot find module 'react'.\n")
+    let out = text_of(d, 9000)
+    assert out.contains("src/critical.ts:62:2 error TS2307: Cannot find module 'react'.\n") && out.contains("error TS2322: ") && out.contains(" more\n")
+}
+
+test "past the room, the kinds and their counts stay" {
+    let d = ""
+    for n in 1..=400u64 { d.push("src/file$n.ts($n,2): error TS2322: Type 'string' is not assignable to type 'number'.\n") }
+    let cuts: Vec<str> = []
+    let out = shape(d, 3000, mut cuts)
+    assert out.len() < 2300 && std.text.from_utf8_lossy(out.view_of()).contains("(400 times)")
+    assert std.text.from_utf8_lossy(out.view_of()).contains("\n  and ")
+    assert cuts.len() == 1 && cuts[0].ends_with(" messages that are only counted")
+}

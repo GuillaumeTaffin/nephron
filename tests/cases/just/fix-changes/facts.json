@@ -1,0 +1,10 @@
+{
+ "must": [
+  "Found no warnings, lint errors, or type errors"
+ ],
+ "nice": [
+  "Formatting completed",
+  "121 files"
+ ],
+ "note": "it does not say which files it changed"
+}

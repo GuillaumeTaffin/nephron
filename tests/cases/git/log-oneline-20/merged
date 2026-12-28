@@ -1,0 +1,20 @@
+bfde293 Use GitHubCliLive as default test layer
+64edd34 Normalize remote URL matching and migrate GitHubCli tests
+72e9fbc Avoid fork PR head branch collisions when creating worktrees
+747e224 Validate GitHub CLI JSON with Effect Schema decoders
+5c205aa Fix PR thread upstream tracking for fork branches
+7b5859c Inline branch picker filtering and drop PR-only shortcut
+bba705e Preserve fork PR upstreams when preparing local and worktree threads
+2c1e67c Handle branch selection across main and secondary worktrees
+8705f34 Refine branch picker behavior and gate /checkout-pr by thread type
+c91da1e Add pull-request thread setup for local and worktree modes
+d0657ef Use Effect UUID generator as randomUUID fallback
+4a41553 fix(web): polyfill crypto.randomUUID for non-secure HTTP contexts
+ee4bc21 Fix UI Overflow when Github Action is 'Commit, Create & Push PR'
+7cf135a Treat retryable Codex errors as runtime warnings
+6fbdc0c fix(web): disable add project button for empty path
+faf01bd fmt
+d9470ec Render collapsed plan preview directly as markdown
+a9372eb Defer proposed plan rendering until expand in ChatView
+db18cd7 fix: keep suppressProjectClickAfterDragRef true on drag cancel to prevent unintended toggle
+d085aa5 Improve project drag collision detection in sidebar

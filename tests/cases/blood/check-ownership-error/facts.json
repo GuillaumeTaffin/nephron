@@ -1,0 +1,9 @@
+{
+ "must": [
+  "use_after_move",
+  "use of moved value `v`",
+  "src/tally.blood:31:59"
+ ],
+ "nice": [],
+ "note": "exit 1, stderr"
+}

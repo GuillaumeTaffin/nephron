@@ -1,0 +1,16 @@
+{
+ "must": [
+  "Could not resolve './crew.ts'",
+  "packages/desk/src/call.tsx",
+  [
+   "packages/desk/src/call.tsx:1:22",
+   "1:22"
+  ],
+  "UNRESOLVED_IMPORT"
+ ],
+ "nice": [
+  "packages/desk/src/berths.tsx",
+  "recipe `build` failed"
+ ],
+ "note": "exit 1; the frames are all of the bundler"
+}

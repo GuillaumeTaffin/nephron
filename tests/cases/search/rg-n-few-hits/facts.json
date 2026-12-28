@@ -1,0 +1,82 @@
+{
+ "must": [
+  "apps/web/src/lib/turnDiffTree.ts",
+  "apps/web/src/components/Sidebar.tsx",
+  "apps/web/src/components/DiffPanel.tsx",
+  "apps/web/src/session-logic.ts",
+  [
+   "43:  return a.name.localeCompare(b.name, undefined, SORT_LOCALE_OPTIONS);",
+   "43: return a.name.localeCompare(b.name, undefined, SORT_LOCALE_OPTIONS);",
+   "43:return a.name.localeCompare(b.name, undefined, SORT_LOCALE_OPTIONS);",
+   "43  return a.name.localeCompare(b.name, undefined, SORT_LOCALE_OPTIONS);"
+  ],
+  [
+   "475:          return b.id.localeCompare(a.id);",
+   "475: return b.id.localeCompare(a.id);",
+   "475:return b.id.localeCompare(a.id);",
+   "475  return b.id.localeCompare(a.id);"
+  ],
+  [
+   "1272:                      return b.id.localeCompare(a.id);",
+   "1272: return b.id.localeCompare(a.id);",
+   "1272:return b.id.localeCompare(a.id);",
+   "1272  return b.id.localeCompare(a.id);"
+  ],
+  [
+   "193:        return right.completedAt.localeCompare(left.completedAt);",
+   "193: return right.completedAt.localeCompare(left.completedAt);",
+   "193:return right.completedAt.localeCompare(left.completedAt);",
+   "193  return right.completedAt.localeCompare(left.completedAt);"
+  ],
+  [
+   "285:      resolveFileDiffPath(left).localeCompare(resolveFileDiffPath(right), undefined, {",
+   "285: resolveFileDiffPath(left).localeCompare(resolveFileDiffPath(right), undefined, {",
+   "285:resolveFileDiffPath(left).localeCompare(resolveFileDiffPath(right), undefined, {",
+   "285  resolveFileDiffPath(left).localeCompare(resolveFileDiffPath(right), undefined, {"
+  ],
+  [
+   "210:    left.createdAt.localeCompare(right.createdAt),",
+   "210: left.createdAt.localeCompare(right.createdAt),",
+   "210:left.createdAt.localeCompare(right.createdAt),",
+   "210  left.createdAt.localeCompare(right.createdAt),"
+  ],
+  [
+   "298:    left.createdAt.localeCompare(right.createdAt),",
+   "298: left.createdAt.localeCompare(right.createdAt),",
+   "298:left.createdAt.localeCompare(right.createdAt),",
+   "298  left.createdAt.localeCompare(right.createdAt),"
+  ],
+  [
+   "372:          left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),",
+   "372: left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),",
+   "372:left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),",
+   "372  left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),"
+  ],
+  [
+   "389:        left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),",
+   "389: left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),",
+   "389:left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),",
+   "389  left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),"
+  ],
+  [
+   "564:  return left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);",
+   "564: return left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);",
+   "564:return left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);",
+   "564  return left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);"
+  ],
+  [
+   "599:    a.createdAt.localeCompare(b.createdAt),",
+   "599: a.createdAt.localeCompare(b.createdAt),",
+   "599:a.createdAt.localeCompare(b.createdAt),",
+   "599  a.createdAt.localeCompare(b.createdAt),"
+  ],
+  [
+   "606:  const sorted = [...summaries].toSorted((a, b) => a.completedAt.localeCompare(b.completedAt));",
+   "606: const sorted = [...summaries].toSorted((a, b) => a.completedAt.localeCompare(b.completedAt));",
+   "606:const sorted = [...summaries].toSorted((a, b) => a.completedAt.localeCompare(b.completedAt));",
+   "606  const sorted = [...summaries].toSorted((a, b) => a.completedAt.localeCompare(b.completedAt));"
+  ]
+ ],
+ "nice": [],
+ "note": "12 hits in 4 files; must = every file and every hit."
+}

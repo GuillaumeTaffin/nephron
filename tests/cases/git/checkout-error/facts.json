@@ -1,0 +1,8 @@
+{
+ "must": [
+  "feature/none",
+  "did not match"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

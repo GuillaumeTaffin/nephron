@@ -1,0 +1,10 @@
+vault:
+total 12
+drwxrwxr-x 2 adaex adaex 4096 Dec 28 04:16 open
+d--------- 2 adaex adaex 4096 Dec 28 04:16 private
+-rw-rw-r-- 1 adaex adaex    2 Dec 28 04:16 readme.txt
+ls: cannot open directory 'vault/private': Permission denied
+
+vault/open:
+total 4
+-rw-rw-r-- 1 adaex adaex 2 Dec 28 04:16 a.txt

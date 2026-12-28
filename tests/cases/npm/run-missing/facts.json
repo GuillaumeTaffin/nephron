@@ -1,0 +1,10 @@
+{
+ "must": [
+  "tset",
+  [
+   "Missing script"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

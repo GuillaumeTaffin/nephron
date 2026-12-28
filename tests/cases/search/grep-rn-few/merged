@@ -1,0 +1,19 @@
+lib/request.js:480:      'etag': res.get('ETag'),
+lib/response.js:162:  var etagFn = app.get('etag fn')
+lib/response.js:163:  var generateETag = !this.get('ETag') && typeof etagFn === 'function'
+lib/response.js:188:  var etag;
+lib/response.js:190:    if ((etag = etagFn(chunk, encoding))) {
+lib/response.js:191:      this.set('ETag', etag);
+lib/response.js:403:  // wire application etag option to send
+lib/response.js:404:  opts.etag = this.app.enabled('etag');
+lib/utils.js:17:var etag = require('etag');
+lib/utils.js:40:exports.etag = createETagGenerator({ weak: false })
+lib/utils.js:51:exports.wetag = createETagGenerator({ weak: true })
+lib/utils.js:123: * Compile "etag" value to function.
+lib/utils.js:140:      fn = exports.wetag;
+lib/utils.js:145:      fn = exports.etag;
+lib/utils.js:148:      throw new TypeError('unknown value for etag function: ' + val);
+lib/utils.js:255:    return etag(buf, options)
+lib/application.js:95:  this.set('etag', 'weak');
+lib/application.js:364:    case 'etag':
+lib/application.js:365:      this.set('etag fn', compileETag(val));

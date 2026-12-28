@@ -1,0 +1,32 @@
+{
+ "must": [
+  "docs:",
+  "release.md",
+  "packages/contracts:",
+  "package.json",
+  "src",
+  "tsconfig.json",
+  "packages/shared:",
+  "packages/shared/src:",
+  "Net.test.ts",
+  "Net.ts",
+  "git.ts",
+  "logging.ts",
+  "model.test.ts",
+  "model.ts",
+  "shell.test.ts",
+  "shell.ts",
+  "scripts:",
+  "build-desktop-artifact.ts",
+  "dev-runner.test.ts",
+  "dev-runner.ts",
+  "lib",
+  "merge-mac-update-manifests.test.ts",
+  "merge-mac-update-manifests.ts",
+  "release-smoke.ts",
+  "sync-vscode-icons.mjs",
+  "update-release-package-versions.ts"
+ ],
+ "nice": [],
+ "note": "31 lines of entries; must = every name. "
+}

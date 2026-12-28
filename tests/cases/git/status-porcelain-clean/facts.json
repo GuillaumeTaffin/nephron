@@ -1,0 +1,5 @@
+{
+ "must": [],
+ "nice": [],
+ "note": "no output means clean; a script may test for the empty string, so nothing may be added"
+}

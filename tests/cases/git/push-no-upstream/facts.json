@@ -1,0 +1,11 @@
+{
+ "must": [
+  "feature/new",
+  "no upstream branch",
+  [
+   "git push --set-upstream origin feature/new"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 128"
+}

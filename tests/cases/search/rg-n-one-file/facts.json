@@ -1,0 +1,24 @@
+{
+ "must": [
+  [
+   "5:export function sanitizeBranchFragment(raw: string): string {",
+   "5: export function sanitizeBranchFragment(raw: string): string {",
+   "5:export function sanitizeBranchFragment(raw: string): string {",
+   "5  export function sanitizeBranchFragment(raw: string): string {"
+  ],
+  [
+   "27:export function sanitizeFeatureBranchName(raw: string): string {",
+   "27: export function sanitizeFeatureBranchName(raw: string): string {",
+   "27:export function sanitizeFeatureBranchName(raw: string): string {",
+   "27  export function sanitizeFeatureBranchName(raw: string): string {"
+  ],
+  [
+   "41:export function resolveAutoFeatureBranchName(",
+   "41: export function resolveAutoFeatureBranchName(",
+   "41:export function resolveAutoFeatureBranchName(",
+   "41  export function resolveAutoFeatureBranchName("
+  ]
+ ],
+ "nice": [],
+ "note": "3 hits in 1 files; must = every file and every hit."
+}

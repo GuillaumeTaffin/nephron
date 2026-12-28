@@ -1,0 +1,4 @@
+  feature/discount e8f2169 feat: prices in dollars by default
+  feature/readme   d74dddb [origin/feature/readme: gone] docs: how to run the tests
+* main             5840b47 [origin/main: behind 2] Merge branch 'feature/readme'
+  spike/old-idea   85eed93 feat(tax): rate of country 5

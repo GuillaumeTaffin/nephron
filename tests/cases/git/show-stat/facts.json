@@ -1,0 +1,14 @@
+{
+ "must": [
+  "bab1bf8",
+  "perf: debounce composer draft localStorage writes",
+  "apps/web/src/composerDraftStore.test.ts",
+  "apps/web/src/composerDraftStore.ts",
+  [
+   "2 files changed, 187 insertions(+), 3 deletions(-)",
+   "2 files"
+  ]
+ ],
+ "nice": [],
+ "note": "2 files; must = every file and the totals. "
+}

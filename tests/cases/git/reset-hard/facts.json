@@ -1,0 +1,8 @@
+{
+ "must": [
+  "36e8d5a",
+  "fix: refuse a quantity below zero"
+ ],
+ "nice": [],
+ "note": ""
+}

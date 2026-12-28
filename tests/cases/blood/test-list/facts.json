@@ -1,0 +1,12 @@
+{
+ "must": [
+  "a share is in percent",
+  "an empty text has nothing",
+  "counts lines",
+  "counts words"
+ ],
+ "nice": [
+  "listed=4"
+ ],
+ "note": ""
+}

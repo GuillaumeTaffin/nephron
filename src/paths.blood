@@ -1,0 +1,222 @@
+/// Lists of paths, one on each line: `rg -l`, `rg -c`, `find`, `fd`, `git ls-files`.
+/// Files of one folder go on one line, as a shell would expand it: `src/{a.ts,b.ts}`.
+namespace nephron.paths
+
+/// True when every line is a path, and there are enough of them to fold. A name with braces of its own would
+/// look like two names.
+pub fn listing(d: [u8], l: nephron.text.Lines) -> bool {
+    if l.len() < 4 { return false }
+    let folders: u64 = 0
+    for i in 0..l.len() {
+        let p = l.get(d, i)
+        if p.len() == 0 || p.len() > 400 { return false }
+        // `src/a.ts:12`, as `rg -c` writes it.
+        let end = p.len()
+        while end > 0 && nephron.text.is_digit(p[end - 1]) { end -= 1 }
+        if end == p.len() || end == 0 || p[end - 1] != ':' { end = p.len() } else { end -= 1 }
+        for b in p[0..end] {
+            if b <= ' ' || b == ':' || b == '(' || b == '"' || b == '\'' || b == '=' || b == ';' || b == '{' || b == '}' { return false }
+        }
+        if std.bytes.find_byte(p, 0, p.len(), '/') < p.len() { folders += 1 }
+    }
+    folders * 2 > l.len()
+}
+
+pub fn listed(d: [u8]) -> Option<nephron.shape.Shaped> {
+    let l = nephron.text.Lines.of(d)
+    if listing(d, l) { shape(d, l) } else { .None }
+}
+
+/// Names a shell would read otherwise inside braces.
+priv fn foldable(name: [u8]) -> bool {
+    for b in name {
+        if b == ',' || b == '{' || b == '}' || b == '$' || b == '*' || b == '?' || b == '[' || b == '\\' { return false }
+    }
+    name.len() > 0
+}
+
+priv fn folder(p: [u8]) -> u64 {
+    let at = p.len()
+    while at > 0 && p[at - 1] != '/' { at -= 1 }
+    at
+}
+
+/// A line gets no longer than this, so that a folder of many files stays readable.
+const WIDTH: u64 = 400
+
+pub fn shape(d: [u8], l: nephron.text.Lines) -> Option<nephron.shape.Shaped> {
+    let all = folded(d, l)
+    .Some(if nephron.shape.whole(d, all.text.len()) { all } else { counted(d, l) })
+}
+
+/// Too many to name: how many there are in each folder, as deep as there is room.
+pub fn counted(d: [u8], l: nephron.text.Lines) -> nephron.shape.Shaped {
+    let out = nephron.shape.Shaped.new(nephron.shape.CUT_ROOM)
+    let depth: u64 = 10
+    loop {
+        let known: Map<str, u64> = Map.new()
+        let names: Vec<str> = []
+        let counts: Vec<u64> = []
+        for i in 0..l.len() {
+            let name = exact(above(l.get(d, i), depth))
+            let g = (try known.get(name)).ok() ?? names.len()
+            if g == names.len() {
+                known.insert(name.clone(), g)
+                names.push(name)
+                counts.push(0)
+            }
+            counts[g] += 1
+        }
+        out.text.clear()
+        let unnamed: u64 = 0
+        for g in 0..names.len() {
+            if depth == 1 && out.text.len() > nephron.shape.CUT_ROOM {
+                unnamed += counts[g]
+                continue
+            }
+            out.text.push_str("${if names[g] == "" { "./" } else { names[g] }}: ${nephron.text.count(counts[g], "file", "files")}\n")
+            if depth > 1 && out.text.len() > nephron.shape.CUT_ROOM { break }
+        }
+        if unnamed > 0 { out.text.push_str("in other folders: ${nephron.text.count(unnamed, "file", "files")}\n") }
+        if depth == 1 || out.text.len() <= nephron.shape.CUT_ROOM { break }
+        depth -= 1
+        continue
+    }
+    out.cuts.push("the names of ${l.len()} files, counted for each folder")
+    out
+}
+
+/// The folder of `p`, no more than `depth` names of it.
+priv fn above(p: [u8], depth: u64) -> [u8] from { p } {
+    let seen: u64 = 0
+    let end: u64 = 0
+    for at in 0..p.len() {
+        if p[at] != '/' { continue }
+        end = at + 1
+        if at > 0 { seen += 1 }
+        if seen == depth { break }
+    }
+    p[0..end]
+}
+
+/// `p` as text. Two names never become one: bytes that are not UTF-8 are written as `\xfe`.
+pub fn exact(p: [u8]) -> str {
+    if std.bytes.is_valid_utf8(p) { return std.text.from_utf8_lossy(p) }
+    let digits = "0123456789abcdef"
+    let out = ""
+    for b in p {
+        if b < 128 {
+            out.push(std.text.from_utf8_lossy([b]))
+        } else {
+            let high = (b / 16).to_u64()
+            let low = (b % 16).to_u64()
+            out.push("\\x${digits[high..high + 1]}${digits[low..low + 1]}")
+        }
+    }
+    out
+}
+
+/// Every path, one line for each folder.
+pub fn folded(d: [u8], l: nephron.text.Lines) -> nephron.shape.Shaped {
+    // The order of the folders is the one they first appear in. Neighbours only would be simpler,
+    // but `rg` and `fd` search in parallel and mix the folders.
+    let groups: Vec<Vec<u64>> = []
+    let known: Map<str, u64> = Map.new()
+    for i in 0..l.len() {
+        let p = l.get(d, i)
+        let cut = folder(p)
+        if !foldable(p[cut..p.len()]) || !foldable_folder(p[0..cut]) {
+            groups.push([i])
+            continue
+        }
+        let name = exact(p[0..cut])
+        if (try known.get(name)).ok() is .Some(g) {
+            groups[g].push(i)
+        } else {
+            known.insert(name, groups.len())
+            groups.push([i])
+        }
+    }
+    let out = nephron.shape.Shaped.new(d.len() / 2 + 64)
+    for g in groups {
+        let first = l.get(d, g[0])
+        let cut = folder(first)
+        if g.len() == 1 {
+            out.text.push_bytes(first)
+            out.text.push_byte('\n')
+            continue
+        }
+        let open = false
+        let width: u64 = 0
+        for at in 0..g.len() {
+            let p = l.get(d, g[at])
+            if open && width + p.len() - cut > WIDTH {
+                out.text.push_str("}\n")
+                open = false
+            }
+            if open {
+                out.text.push_byte(',')
+            } else {
+                // Braces around one name alone would stay as they are in a shell: the next one has to fit too.
+                if at + 1 == g.len() || p.len() + 1 + l.get(d, g[at + 1]).len() - cut > WIDTH {
+                    out.text.push_bytes(p)
+                    out.text.push_byte('\n')
+                    continue
+                }
+                out.text.push_bytes(first[0..cut])
+                out.text.push_byte('{')
+                open = true
+                width = cut
+            }
+            out.text.push_bytes(p[cut..p.len()])
+            width += p.len() - cut + 1
+        }
+        if open { out.text.push_str("}\n") }
+    }
+    out
+}
+
+priv fn foldable_folder(f: [u8]) -> bool { f.len() == 0 || foldable(f) }
+
+priv fn text_of(d: [u8]) -> str {
+    let l = nephron.text.Lines.of(d)
+    if !listing(d, l) { return "(not a list)" }
+    if shape(d, l) is .Some(s) { std.text.from_utf8_lossy(s.text.view_of()) } else { "(raw)" }
+}
+
+test "files of one folder share a line" {
+    assert text_of("src/a.ts\nlib/x.ts\nsrc/b.ts\nREADME.md\nsrc/deep/c.ts\n") == "src/{a.ts,b.ts}\nlib/x.ts\nREADME.md\nsrc/deep/c.ts\n"
+}
+
+test "a list too long to name is counted by folder" {
+    let d = ""
+    for f in 0..80u64 { for n in 0..80u64 { d.push("packages/module$f/src/some/generated/file-number-$n.ts\n") } }
+    let .Some(s) = listed(d) else { assert false; return }
+    let text = std.text.from_utf8_lossy(s.text.view_of())
+    assert text.starts_with("packages/module0/src/some/generated/: 80 files\n") && s.text.len() <= nephron.shape.CUT_ROOM
+    assert s.cuts.len() == 1 && s.cuts[0].starts_with("the names of 6400 files")
+}
+
+test "braces hold two names or more" {
+    let long = "src/${"0".repeat(300)}"
+    assert text_of("${long}1\n${long}2\nsrc/a\nsrc/b\n") == "${long}1\nsrc/{${"0".repeat(300)}2,a,b}\n"
+}
+
+test "counts stay with their file" {
+    assert text_of("src/a.ts:3\nsrc/b.ts:12\nlib/c.ts:1\nsrc/d.ts:4\n") == "src/{a.ts:3,b.ts:12,d.ts:4}\nlib/c.ts:1\n"
+    assert text_of("src/a.ts:3:x\nsrc/b.ts:12:y\nlib/c.ts:1:z\nsrc/d.ts:4:w\n") == "(not a list)"
+}
+
+test "odd names stay on their own line" {
+    assert text_of("src/a,b.ts\nsrc/c.ts\nsrc/d.ts\nsrc/e.ts\n") == "src/a,b.ts\nsrc/{c.ts,d.ts,e.ts}\n"
+    // `src/{a,b}` could be one file.
+    assert text_of("src/{a,b}\nsrc/c.ts\nsrc/d.ts\nsrc/e.ts\n") == "(not a list)"
+    let raw = b"src-\xfe/a\nsrc-\xff/b\nsrc-\xfe/c\nsrc-\xff/d\n"
+    let l = nephron.text.Lines.of(raw)
+    assert std.bytes.eq(folded(raw, l).text.view_of(), b"src-\xfe/{a,c}\nsrc-\xff/{b,d}\n")
+}
+
+test "text is not a list" {
+    assert text_of("src/a.ts\nsrc/b.ts\nsrc/c.ts\nhello world\n") == "(not a list)"
+    assert text_of("a\nb\nc\nd\n") == "(not a list)"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@harbour/port",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "marked": "18.4.4"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  }
+}

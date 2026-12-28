@@ -1,0 +1,76 @@
+{
+ "must": [
+  [
+   "src/command.rs:16",
+   "src/command.rs: 16",
+   "src/command.rs 16"
+  ],
+  [
+   "src/metric.rs:10",
+   "src/metric.rs: 10",
+   "src/metric.rs 10"
+  ],
+  [
+   "src/export/csv.rs:6",
+   "src/export/csv.rs: 6",
+   "src/export/csv.rs 6"
+  ],
+  [
+   "src/parameter/range_step.rs:5",
+   "src/parameter/range_step.rs: 5",
+   "src/parameter/range_step.rs 5"
+  ],
+  [
+   "src/benchmark/mod.rs:4",
+   "src/benchmark/mod.rs: 4",
+   "src/benchmark/mod.rs 4"
+  ],
+  [
+   "src/options.rs:2",
+   "src/options.rs: 2",
+   "src/options.rs 2"
+  ],
+  [
+   "src/export/tests.rs:2",
+   "src/export/tests.rs: 2",
+   "src/export/tests.rs 2"
+  ],
+  [
+   "src/output/report.rs:2",
+   "src/output/report.rs: 2",
+   "src/output/report.rs 2"
+  ],
+  [
+   "src/benchmark/executor.rs:2",
+   "src/benchmark/executor.rs: 2",
+   "src/benchmark/executor.rs 2"
+  ],
+  [
+   "src/main.rs:1",
+   "src/main.rs: 1",
+   "src/main.rs 1"
+  ],
+  [
+   "src/export/orgmode.rs:1",
+   "src/export/orgmode.rs: 1",
+   "src/export/orgmode.rs 1"
+  ],
+  [
+   "src/export/mod.rs:1",
+   "src/export/mod.rs: 1",
+   "src/export/mod.rs 1"
+  ],
+  [
+   "src/output/progress_bar.rs:1",
+   "src/output/progress_bar.rs: 1",
+   "src/output/progress_bar.rs 1"
+  ],
+  [
+   "src/timer/windows_timer.rs:1",
+   "src/timer/windows_timer.rs: 1",
+   "src/timer/windows_timer.rs 1"
+  ]
+ ],
+ "nice": [],
+ "note": "41 files, 14 with a hit; must = the files with a hit and their counts. files with 0 are noise"
+}

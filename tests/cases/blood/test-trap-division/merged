@@ -1,0 +1,14 @@
+query-v2 test scope=workspace
+tally.a share of nothing (depth 0, Direct) native
+  fail cases=1: blood trap: division_by_zero in tally:tally.share at src/tally.blood:25
+backtrace:
+  #0 tally_tally.share (0x562d94929efa)
+  #1 tally_tally.a_share_of_nothing (0x562d94929967)
+  #2 entry.report (0x562d94929fb9)
+  #3 main (0x562d9492a368)
+  #4 0x76bfdb22a600
+  #5 0x76bfdb22a717
+  #6 _start (0x562d949260a4)
+
+  rerun: blood test 'tally.a share of nothing' --engine native
+listed=0 picked=5 executed=5 passed=4 failed=1 skipped=0 refused=0

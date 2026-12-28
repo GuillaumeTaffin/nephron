@@ -1,0 +1,8 @@
+{
+ "must": [
+  "main",
+  "nothing to commit"
+ ],
+ "nice": [],
+ "note": "exit 1: no commit was made"
+}

@@ -1,0 +1,9 @@
+{
+ "must": [
+  "package.json",
+  "src",
+  "tsconfig.json"
+ ],
+ "nice": [],
+ "note": "3 lines of entries; must = every name. "
+}

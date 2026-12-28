@@ -1,0 +1,9 @@
+{
+ "must": [
+  "unknown_field",
+  "no `wrods` field on tally.Count: did you mean `words`? it has `words`, `lines`",
+  "src/main.blood:4:59"
+ ],
+ "nice": [],
+ "note": "exit 1, stderr"
+}

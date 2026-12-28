@@ -1,0 +1,18 @@
+{
+ "must": [
+  "shop.e2e.ts:12:3",
+  "adds a mug",
+  "getByText('1 in the cart')",
+  "shop.e2e.ts:14:51",
+  "1 failed",
+  "2 passed",
+  [
+   "element(s) not found"
+  ]
+ ],
+ "nice": [
+  "Timeout: 1500ms",
+  "error-context.md"
+ ],
+ "note": "exit 1; all on stdout"
+}

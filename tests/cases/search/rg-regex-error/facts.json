@@ -1,0 +1,9 @@
+{
+ "must": [
+  "regex parse error",
+  "foo(bar",
+  "unclosed group"
+ ],
+ "nice": [],
+ "note": "exit 2, all on stderr"
+}

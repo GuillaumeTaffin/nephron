@@ -1,0 +1,22 @@
+{
+ "must": [
+  "bfde293",
+  "Use GitHubCliLive as default test layer",
+  "64edd34",
+  "Normalize remote URL matching and migrate GitHubCli tests",
+  "72e9fbc",
+  "Avoid fork PR head branch collisions when creating worktrees",
+  "747e224",
+  "Validate GitHub CLI JSON with Effect Schema decoders",
+  "5c205aa",
+  "Fix PR thread upstream tracking for fork branches"
+ ],
+ "nice": [
+  "- Wire `it.layer` to `GitHubCliLive` in `GitHubCli.test.ts`",
+  "- Treat remotes that only differ by trailing slash after `.git` as the same remote",
+  "- create a unique local branch name for cross-repo PR worktrees (`pr/<number>-<head>`)",
+  "- Replace manual JSON parsing with shared schema-based decoding helpers",
+  "- Restore/set upstream tracking when preparing local and reused PR worktrees"
+ ],
+ "note": "5 commits; must = short hash and subject of each. "
+}

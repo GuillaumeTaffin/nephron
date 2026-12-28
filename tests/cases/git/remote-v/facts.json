@@ -1,0 +1,8 @@
+{
+ "must": [
+  "origin",
+  "../shop.git"
+ ],
+ "nice": [],
+ "note": ""
+}

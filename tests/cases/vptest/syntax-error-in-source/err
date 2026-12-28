@@ -1,0 +1,56 @@
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 12 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/clock.test.ts [ packages/port/src/clock.test.ts ]
+ FAIL  packages/port/src/invoice.test.ts [ packages/port/src/invoice.test.ts ]
+ FAIL  packages/port/src/merge.test.ts [ packages/port/src/merge.test.ts ]
+ FAIL  packages/port/src/moves.test.ts [ packages/port/src/moves.test.ts ]
+ FAIL  packages/port/src/pilot.test.ts [ packages/port/src/pilot.test.ts ]
+ FAIL  packages/port/src/plan.test.ts [ packages/port/src/plan.test.ts ]
+ FAIL  packages/port/src/queue.test.ts [ packages/port/src/queue.test.ts ]
+ FAIL  packages/port/src/tariff.test.ts [ packages/port/src/tariff.test.ts ]
+ FAIL  packages/port/src/weather.test.ts [ packages/port/src/weather.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Unexpected token
+    ╭─[ packages/port/src/clock.ts:43:25 ]
+    │
+ 43 │ export const broken = (
+    │                         │ 
+    │                         ╰─ 
+────╯
+
+  Plugin: vite:oxc
+  File: /work/harbour/packages/port/src/clock.ts
+ ❯ transformWithOxc node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:9881:19
+ ❯ TransformPluginContext.transform node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:9956:26
+ ❯ TransformPluginContext.<anonymous> node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:40629:27
+ ❯ EnvironmentPluginContainer.transform node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:11410:51
+ ❯ loadAndTransform node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:24156:26
+ ❯ fetchModule node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:42534:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/port/src/log.test.ts [ packages/port/src/log.test.ts ]
+ FAIL  packages/port/src/shift.test.ts [ packages/port/src/shift.test.ts ]
+ FAIL  packages/port/src/tide.test.ts [ packages/port/src/tide.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Unexpected token
+    ╭─[ packages/port/src/clock.ts:43:25 ]
+    │
+ 43 │ export const broken = (
+    │                         │ 
+    │                         ╰─ 
+────╯
+
+  Plugin: vite:oxc
+  File: /work/harbour/packages/port/src/clock.ts
+ ❯ transformWithOxc node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:9881:19
+ ❯ TransformPluginContext.transform node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:9956:26
+ ❯ TransformPluginContext.<anonymous> node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:40629:27
+ ❯ EnvironmentPluginContainer.transform node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:11410:51
+ ❯ loadAndTransform node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:24156:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

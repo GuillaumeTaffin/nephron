@@ -1,0 +1,6 @@
+3:export const MINIMUM_CODEX_CLI_VERSION = "0.37.0";
+4-
+5-interface ParsedSemver {
+6-  readonly major: number;
+7-  readonly minor: number;
+8-  readonly patch: number;

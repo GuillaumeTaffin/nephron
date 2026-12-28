@@ -1,0 +1,33 @@
+[check] rejected type_mismatch: expected `i64`, found `bool` (lights.is_gap) at modules/lights/text.blood:12:5 (expr 0)
+  --> modules/lights/text.blood:12:5
+   |
+12 |     match c {
+13 |         32 | 160 | 183 | 8239 => true
+14 |         _ => c >= 9 && c <= 13
+15 |     }
+[check] rejected type_mismatch: expected `bool`, found `i64` (lights.bounds) at modules/lights/text.blood:31:26 (expr 12)
+  --> modules/lights/text.blood:31:26
+   |
+31 |     while start < end && is_gap(chars[start]) { start += 1 }
+[check] rejected type_mismatch: expected `bool`, found `i64` (lights.after_gaps) at modules/lights/text.blood:39:31 (expr 10)
+  --> modules/lights/text.blood:39:31
+   |
+39 |     while at < chars.len() && is_gap(chars[at]) { at += 1 }
+[check] rejected type_mismatch: expected `bool`, found `i64` (lights.word_end) at modules/lights/text.blood:47:12 (expr 11)
+  --> modules/lights/text.blood:47:12
+   |
+47 |         if is_gap(chars[at]) { break }
+[check] rejected invalid_operator: found `i64` (lights.last_word) at modules/lights/text.blood:71:21 (expr 9)
+  --> modules/lights/text.blood:71:21
+   |
+71 |     while at > 0 && !is_gap(chars[at - 1]) { at -= 1 }
+[check] rejected type_mismatch: expected `bool`, found `i64` (lights.is_stop) at modules/lights/text.blood:77:5 (expr 3)
+  --> modules/lights/text.blood:77:5
+   |
+77 |     is_gap(c) || c == ',' || c == ';' || c == '\u{2014}'
+[check] rejected type_mismatch: expected `bool`, found `i64` (lights.a gap is a space, a tab or a dot in the middle, but no letter) at modules/lights/text_tests.blood:4:12 (expr 5)
+ --> modules/lights/text_tests.blood:4:12
+  |
+4 |     assert is_gap(' ') && is_gap('\t') && is_gap(160) && is_gap(183) && !is_gap('F')
+error: 7 definition(s) refused
+error: recipe `check` failed on line 12 with exit code 1

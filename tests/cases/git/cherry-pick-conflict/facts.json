@@ -1,0 +1,13 @@
+{
+ "must": [
+  "CONFLICT",
+  "src/price.ts",
+  "6c616e2",
+  "could not apply"
+ ],
+ "nice": [
+  "git cherry-pick --continue",
+  "git cherry-pick --abort"
+ ],
+ "note": "exit 1"
+}

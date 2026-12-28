@@ -1,0 +1,17 @@
+{
+ "must": [
+  "Iso W 4s 12m 8M",
+  "Is W 4s 12m 8M",
+  "assert failed",
+  "lights.a colour is always written",
+  "modules/lights/light_tests.blood:49",
+  [
+   "passed=57 failed=1",
+   "failed=1"
+  ]
+ ],
+ "nice": [
+  "blood test "
+ ],
+ "note": "exit 1, all on stderr; the rerun line is nice"
+}

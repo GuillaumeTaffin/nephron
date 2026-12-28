@@ -1,0 +1,5 @@
+Listing tests:
+  shop.e2e.ts:9:3 › the shop › has a title
+  shop.e2e.ts:12:3 › the shop › adds a mug
+  shop.e2e.ts:16:3 › the shop › shows the mugs
+Total: 3 tests in 1 file

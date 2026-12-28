@@ -1,0 +1,9 @@
+{
+ "must": [
+  "syntax_error",
+  "expected an unescaped identifier",
+  "src/tally.blood:31:16"
+ ],
+ "nice": [],
+ "note": "exit 1, stderr"
+}

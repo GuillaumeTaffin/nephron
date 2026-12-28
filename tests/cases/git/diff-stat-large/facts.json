@@ -1,0 +1,45 @@
+{
+ "must": [
+  "packages/ai/openai/src/Generated.ts",
+  "packages/ai/openrouter/src/Generated.ts",
+  "packages/effect/src/Array.ts",
+  "packages/effect/src/Option.ts",
+  [
+   ".../ai/openai-compat/src/OpenAiLanguageModel.ts",
+   "OpenAiLanguageModel.ts"
+  ],
+  [
+   ".../ai/openrouter/src/OpenRouterLanguageModel.ts",
+   "OpenRouterLanguageModel.ts"
+  ],
+  "packages/effect/src/Cause.ts",
+  "packages/effect/src/Result.ts",
+  "packages/effect/dtslint/Array.tst.ts",
+  "packages/ai/openai-compat/src/OpenAiClient.ts",
+  "packages/effect/src/Types.ts",
+  "packages/effect/src/Exit.ts",
+  "packages/effect/SCHEMA.md",
+  [
+   ".../test/OpenAiCompatLanguageModel.test.ts",
+   "OpenAiCompatLanguageModel.test.ts"
+  ],
+  "packages/effect/test/Option.test.ts",
+  [
+   ".../ai/openai-compat/src/OpenAiStructuredOutput.ts",
+   "OpenAiStructuredOutput.ts"
+  ],
+  "packages/effect/src/index.ts",
+  [
+   ".../ai/openai-compat/test/OpenAiClient.test.ts",
+   "OpenAiClient.test.ts"
+  ],
+  ".specs/openrouter-make-response.md",
+  "packages/effect/test/PartitionedSemaphore.test.ts",
+  [
+   "192 files changed, 33624 insertions(+), 8958 deletions(-)",
+   "192 files"
+  ]
+ ],
+ "nice": [],
+ "note": "192 files; must = the 20 files that changed most and the totals. "
+}

@@ -1,0 +1,27 @@
+{
+ "must": [
+  [
+   "packages/nope': No such file or directory",
+   "packages/nope: No such file or directory"
+  ],
+  "apps/desktop:",
+  "package.json",
+  "resources",
+  "scripts",
+  "src",
+  "tsconfig.json",
+  "tsdown.config.ts",
+  "turbo.jsonc",
+  "packages/shared/src:",
+  "Net.test.ts",
+  "Net.ts",
+  "git.ts",
+  "logging.ts",
+  "model.test.ts",
+  "model.ts",
+  "shell.test.ts",
+  "shell.ts"
+ ],
+ "nice": [],
+ "note": "17 lines of entries; must = every name. exit 2, and two good listings"
+}

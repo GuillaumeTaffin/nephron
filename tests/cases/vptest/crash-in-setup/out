@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/crane/src/fake.test.ts (50 tests | 50 skipped) 6ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  31 passed | 50 skipped (81)
+   Start at  15:14:31
+   Duration  410ms (import 57%, transform 35%, tests 5%, worker 3%)
+

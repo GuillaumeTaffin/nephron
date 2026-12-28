@@ -1,0 +1,8 @@
+{
+ "must": [
+  "docker",
+  "command not found"
+ ],
+ "nice": [],
+ "note": "exit 127"
+}

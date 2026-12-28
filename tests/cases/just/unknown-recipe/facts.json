@@ -1,0 +1,11 @@
+{
+ "must": [
+  "does not contain recipe `tset`",
+  [
+   "Did you mean `test`",
+   "`test`"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

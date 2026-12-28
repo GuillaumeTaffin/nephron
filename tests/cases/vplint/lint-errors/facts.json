@@ -1,0 +1,77 @@
+{
+ "must": [
+  "packages/port/src/anchor.ts",
+  [
+   "packages/port/src/anchor.ts:3:9",
+   "packages/port/src/anchor.ts(3,9)",
+   "3:9"
+  ],
+  "no-unused-vars",
+  "Variable 'spare' is declared but never used. Unused variables should start with a '_'.",
+  [
+   "packages/port/src/anchor.ts:2:22",
+   "packages/port/src/anchor.ts(2,22)",
+   "2:22"
+  ],
+  "no-restricted-globals",
+  "Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README.",
+  [
+   "packages/port/src/anchor.ts:1:29",
+   "packages/port/src/anchor.ts(1,29)",
+   "1:29"
+  ],
+  "no-explicit-any",
+  "Unexpected `any`. Specify a different type.",
+  [
+   "packages/port/src/anchor.ts:2:13",
+   "packages/port/src/anchor.ts(2,13)",
+   "2:13"
+  ],
+  "eqeqeq",
+  "Expected === and instead saw ==",
+  "no-console",
+  "Unexpected console statement.",
+  [
+   "packages/port/src/anchor.ts:2:35",
+   "packages/port/src/anchor.ts(2,35)",
+   "2:35"
+  ],
+  "no-non-null-assertion",
+  "Forbidden non-null assertion.",
+  [
+   "packages/port/src/anchor.ts:4:3",
+   "packages/port/src/anchor.ts(4,3)",
+   "4:3"
+  ],
+  "no-debugger",
+  "`debugger` statement is not allowed",
+  "TS2584",
+  "Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.",
+  "TS6133",
+  "'spare' is declared but its value is never read.",
+  "no-unsafe-call",
+  "Unsafe call of a(n) `error` type typed value.",
+  [
+   "packages/port/src/anchor.ts:2:30",
+   "packages/port/src/anchor.ts(2,30)",
+   "2:30"
+  ],
+  "no-unsafe-member-access",
+  "Unsafe member access .warn on an `error` typed value.",
+  [
+   "packages/port/src/anchor.ts:5:3",
+   "packages/port/src/anchor.ts(5,3)",
+   "5:3"
+  ],
+  "no-unsafe-return",
+  "Unsafe return of a value of type `any`.",
+  [
+   "packages/port/src/anchor.ts:5:16",
+   "packages/port/src/anchor.ts(5,16)",
+   "5:16"
+  ],
+  "Unsafe member access .links on an `any` value."
+ ],
+ "nice": [],
+ "note": "13 findings. seen as an agent, oxlint writes one line for each finding"
+}

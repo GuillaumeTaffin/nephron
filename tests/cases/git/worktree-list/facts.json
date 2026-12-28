@@ -1,0 +1,16 @@
+{
+ "must": [
+  "/work/g/w/shop-discount",
+  "/work/g/w/shop-look",
+  "feature/discount",
+  "main",
+  "detached",
+  "locked"
+ ],
+ "nice": [
+  "5840b47",
+  "e8f2169",
+  "85eed93"
+ ],
+ "note": ""
+}

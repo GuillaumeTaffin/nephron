@@ -1,0 +1,14 @@
+{
+ "must": [
+  "packages/port/src/callsign.ts",
+  "packages/port/src/merge.ts",
+  "packages/port/src/notice.ts",
+  [
+   "3 files"
+  ]
+ ],
+ "nice": [
+  "Run without `--check` to fix"
+ ],
+ "note": "exit 1"
+}

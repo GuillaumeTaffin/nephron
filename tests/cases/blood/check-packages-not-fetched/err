@@ -1,0 +1,1 @@
+error: package.lock: official dependency html is not cached (missing or invalid workspace receipt); run blood pkg fetch

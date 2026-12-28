@@ -1,0 +1,8 @@
+{
+ "must": [
+  "packages/nope",
+  "error opening dir"
+ ],
+ "nice": [],
+ "note": "exit 2"
+}

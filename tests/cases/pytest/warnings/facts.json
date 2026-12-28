@@ -1,0 +1,10 @@
+{
+ "must": [
+  "6 passed",
+  "1 warning",
+  "old_name is gone in 2.0, use dough",
+  "tests/test_old.py:3"
+ ],
+ "nice": [],
+ "note": "exit 0"
+}

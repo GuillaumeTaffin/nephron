@@ -1,0 +1,11 @@
+{
+ "must": [
+  "vitest",
+  "tools",
+  "sql",
+  "platform-node",
+  "platform-node-shared"
+ ],
+ "nice": [],
+ "note": "5 lines of entries; must = every name. "
+}

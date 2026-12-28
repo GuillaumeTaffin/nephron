@@ -1,0 +1,10 @@
+{
+ "must": [
+  "300 passed",
+  [
+   "29 passed"
+  ]
+ ],
+ "nice": [],
+ "note": "colour codes though it is no terminal; the green files are noise, slow tests nice"
+}

@@ -1,0 +1,10 @@
+packages/shared/src/model.ts:43:export function resolveModelSlug(
+packages/shared/src/model.ts:57:export function resolveModelSlugForProvider(
+packages/shared/src/model.ts:61:  return resolveModelSlug(model, provider);
+packages/shared/src/model.test.ts:10:  resolveModelSlug,
+packages/shared/src/model.test.ts:37:describe("resolveModelSlug", () => {
+packages/shared/src/model.test.ts:39:    expect(resolveModelSlug(undefined)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);
+packages/shared/src/model.test.ts:40:    expect(resolveModelSlug(null)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);
+packages/shared/src/model.test.ts:44:    expect(resolveModelSlug("gpt-4.1")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);
+packages/shared/src/model.test.ts:45:    expect(resolveModelSlug("custom/internal-model")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);
+packages/shared/src/model.test.ts:50:      expect(resolveModelSlug(model.slug)).toBe(model.slug);

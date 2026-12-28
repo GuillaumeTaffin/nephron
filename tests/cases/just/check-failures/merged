@@ -1,0 +1,82 @@
+FAIL  format (0.4 s). To fix: just fix
+
+Checking formatting...
+
+packages/port/src/merge.ts (0ms)
+
+Format issues found in above 1 files. Run without `--check` to fix.
+Finished in 44ms on 151 files using 3 threads.
+
+FAIL  lint and types (1.6 s). To fix: just fix, and by hand what is left: the help line below an error says how
+
+error: Lint or type issues found
+x eslint(no-debugger): `debugger` statement is not allowed
+    ,-[packages/port/src/callsign.ts:49:1]
+ 48 |   flags.find(([start]) => start.test(sign.toUpperCase()))?.[1] ?? null;
+ 49 | debugger;
+    : ^^^^^^^^^
+    `----
+  help: Remove the debugger statement
+
+Found 1 error and 0 warnings in 116 files (800ms, 3 threads)
+
+ok    build of the page (2.0 s)
+FAIL  unused code (2.1 s). To fix: take it out, or use it
+
+Unused files (2)
+packages/crane/src/contract.ts
+packages/server/src/desk.ts   
+Unused dependencies (5)
+@harbour/crane    packages/server/package.json:11:6
+@harbour/gauge    packages/server/package.json:13:6
+@harbour/notices  packages/server/package.json:14:6
+@harbour/radio    packages/server/package.json:17:6
+@harbour/roster   packages/server/package.json:18:6
+Unused devDependencies (5)
+@harbour/testing       packages/crane/package.json:12:6 
+@effect/platform-node  packages/events/package.json:13:6
+@harbour/testing       packages/events/package.json:14:6
+@harbour/testing       packages/server/package.json:22:6
+vite-plus              packages/server/package.json:24:6
+Unused exports (1)
+pause  packages/port/src/shift.ts:30:14
+Unused exported types (1)
+Crew  type  packages/port/src/shift.ts:31:13
+
+FAIL  tests (5.2 s). To fix: just test <file> runs one file
+
+RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/notice.test.ts (12 tests | 1 failed) 48ms
+   ❯ the board at the gate (9)
+     × has room for 64 letters 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > has room for 64 letters
+AssertionError: expected 'Fog over the outer roads: ferries to …' to be 'Fog over the outer roads: ferries to …' // Object.is equality
+
+Expected: "Fog over the outer roads: ferries to Föhr sail every second hour"
+Received: "Fog over the outer roads: ferries to Föhr sail every…"
+
+ ❯ packages/port/src/notice.test.ts:8:33
+      6|     const ferries = "Fog over the outer roads: ferries to Föhr sail ev…
+      7|     expect(ferries).toHaveLength(64);
+      8|     expect(headlineOf(ferries)).toBe(ferries);
+       |                                 ^
+      9|     expect(headlineOf(`${ferries} today`)).toBe(`${ferries}…`);
+     10|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 40 passed (41)
+      Tests  1 failed | 425 passed (426)
+   Start at  15:17:02
+   Duration  4.18s (tests 46%, import 36%, transform 14%, worker 4%)
+
+    Isolate  41 workers spawned · ~135ms startup each (spawn + environment, per file)
+             at least ~1.71s faster with isolate: false — reuses workers across files instead of one per file
+
+4 of 5 failed.
+error: recipe `check` failed on line 8 with exit code 1

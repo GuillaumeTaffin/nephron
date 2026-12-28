@@ -1,0 +1,21 @@
+{
+ "must": [
+  "package.json",
+  "packages/ai/anthropic/package.json",
+  "packages/ai/openai/package.json",
+  "pnpm-lock.yaml",
+  "\"@effect/language-service\": \"^0.72.0\",",
+  "\"version\": \"0.1.0\",",
+  "\"description\": \"An Anthropic integration for Effect\",",
+  "\"description\": \"An OpenAI integration for Effect\",",
+  "specifier: ^0.72.0",
+  "version: 0.72.0"
+ ],
+ "nice": [
+  "\"@effect/language-service\": \"^0.73.1\",",
+  "\"version\": \"3.0.0\",",
+  "\"version\": \"3.0.0\",",
+  "specifier: ^0.73.1"
+ ],
+ "note": "4 files, 156 changed lines; must = every changed file and the first two added lines of each (or a removed one); more is wanted, what is cut must be said to be cut. mostly a lock file: of the package.json files every name, of the lock file that it changed"
+}

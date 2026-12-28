@@ -1,0 +1,10 @@
+{
+ "must": [
+  "No test files found",
+  "packages/port/src/anchor.test.ts"
+ ],
+ "nice": [
+  "packages/**/*.test.ts"
+ ],
+ "note": "exit 1"
+}

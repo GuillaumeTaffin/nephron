@@ -1,0 +1,8 @@
+{
+ "must": [
+  "packages/shared/src/models.ts",
+  "No such file or directory"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

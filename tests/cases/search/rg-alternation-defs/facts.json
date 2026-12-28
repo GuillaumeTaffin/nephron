@@ -1,0 +1,56 @@
+{
+ "must": [
+  "packages/contracts/src/orchestration.ts",
+  "packages/contracts/src/git.ts",
+  "packages/contracts/src/provider.ts",
+  "packages/shared/src/model.ts",
+  "packages/shared/src/Net.ts",
+  "packages/shared/src/git.ts",
+  "packages/shared/src/logging.ts",
+  "packages/shared/src/shell.ts",
+  [
+   "18:export const ORCHESTRATION_WS_METHODS = {",
+   "18: export const ORCHESTRATION_WS_METHODS = {",
+   "18:export const ORCHESTRATION_WS_METHODS = {",
+   "18  export const ORCHESTRATION_WS_METHODS = {"
+  ],
+  [
+   "26:export const ORCHESTRATION_WS_CHANNELS = {",
+   "26: export const ORCHESTRATION_WS_CHANNELS = {",
+   "26:export const ORCHESTRATION_WS_CHANNELS = {",
+   "26  export const ORCHESTRATION_WS_CHANNELS = {"
+  ],
+  [
+   "30:export const ProviderKind = Schema.Literal(\"codex\");",
+   "30: export const ProviderKind = Schema.Literal(\"codex\");",
+   "30:export const ProviderKind = Schema.Literal(\"codex\");",
+   "30  export const ProviderKind = Schema.Literal(\"codex\");"
+  ],
+  [
+   "8:export const GitStackedAction = Schema.Literals([\"commit\", \"commit_push\", \"commit_push_pr\"]);",
+   "8: export const GitStackedAction = Schema.Literals([\"commit\", \"commit_push\", \"commit_push_pr\"]);",
+   "8:export const GitStackedAction = Schema.Literals([\"commit\", \"commit_push\", \"commit_push_pr\"]);",
+   "8  export const GitStackedAction = Schema.Literals([\"commit\", \"commit_push\", \"commit_push_pr\"]);"
+  ],
+  [
+   "35:export const ProviderSession = Schema.Struct({",
+   "35: export const ProviderSession = Schema.Struct({",
+   "35:export const ProviderSession = Schema.Struct({",
+   "35  export const ProviderSession = Schema.Struct({"
+  ],
+  [
+   "17:export function getModelOptions(provider: ProviderKind = \"codex\") {",
+   "17: export function getModelOptions(provider: ProviderKind = \"codex\") {",
+   "17:export function getModelOptions(provider: ProviderKind = \"codex\") {",
+   "17  export function getModelOptions(provider: ProviderKind = \"codex\") {"
+  ],
+  [
+   "5:export class NetError extends Data.TaggedError(\"NetError\")<{",
+   "5: export class NetError extends Data.TaggedError(\"NetError\")<{",
+   "5:export class NetError extends Data.TaggedError(\"NetError\")<{",
+   "5  export class NetError extends Data.TaggedError(\"NetError\")<{"
+  ]
+ ],
+ "nice": [],
+ "note": "215 hits in 8 files; must = too many hits to need them all: the 12 files with most hits, the first hit of 5 of them, and the first 3 hits; what is cut must be said to be cut."
+}

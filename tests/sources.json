@@ -1,0 +1,102 @@
+{
+ "express": {
+  "url": "https://github.com/expressjs/express",
+  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "licence": "MIT",
+  "notice": "tests/licences/express.txt"
+ },
+ "flask": {
+  "url": "https://github.com/pallets/flask",
+  "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "licence": "BSD-3-Clause",
+  "notice": "tests/licences/flask.txt"
+ },
+ "commander.js": {
+  "url": "https://github.com/tj/commander.js",
+  "commit": "6d7d1143f1a681dae2116f216cf255212a6208f8",
+  "licence": "MIT",
+  "notice": "tests/licences/commander.js.txt"
+ },
+ "hyperfine": {
+  "url": "https://github.com/sharkdp/hyperfine",
+  "commit": "c5161524980522320c7d3425e714cc0965a869a5",
+  "licence": "MIT",
+  "notice": "tests/licences/hyperfine.txt"
+ },
+ "t3code": {
+  "url": "https://github.com/pingdotgg/t3code",
+  "commit": "de21f4dcd74037dc48d255e06ec27fd58187367b",
+  "licence": "MIT",
+  "notice": "tests/licences/t3code.txt",
+  "changed": "authors, time zones and names of people in the messages of the history are changed, so the hashes are not those of the project; the files are as they were"
+ },
+ "effect-smol": {
+  "url": "https://github.com/Effect-TS/effect-smol",
+  "commit": "630e1d693bc6719da9be9095dfd45dbf2b7657ce",
+  "licence": "MIT",
+  "notice": "tests/licences/effect-smol.txt",
+  "changed": "authors, time zones and names of people in the messages of the history are changed, so the hashes are not those of the project; the files are as they were"
+ },
+ "uuid": {
+  "url": "https://github.com/uuidjs/uuid",
+  "version": "8.3.2, from the npm registry (commit ed3240154759b748f6a3b7d545f3b10759ee4ba7)",
+  "licence": "MIT",
+  "notice": "tests/licences/uuid.txt",
+  "changed": "nothing: one built file, dist/umd/uuidv5.min.js, shown by cat/minified-js"
+ },
+ "shop": {
+  "made": "a small TypeScript repository made for these tests",
+  "by": "bench/lab/folders/shop.sh"
+ },
+ "own": {
+  "made": "small folders of photos, logs, events and a server log made for these tests",
+  "by": "bench/lab/folders/own.sh"
+ },
+ "kiosk": {
+  "made": "a small npm package (node:test, oxlint, tsc), made for these tests; one contact address in its lock file is replaced",
+  "by": "bench/lab/builds/own/kiosk/"
+ },
+ "plain": {
+  "made": "an empty folder outside any repository",
+  "by": "bench/lab/folders/states.py"
+ },
+ "empty": {
+  "made": "an empty folder; curl asks example.com, 127.0.0.1 and the npm registry",
+  "by": "bench/lab/folders/states.py"
+ },
+ "harbour": {
+  "made": "a pnpm workspace with 14 projects (vite-plus, effect, React, Playwright, just), made for these tests; the radio sentence in its tests is the example of the AIVDM guide of gpsd.gitlab.io",
+  "by": "bench/lab/builds/harbour/"
+ },
+ "lamps": {
+  "made": "a Blood workspace with three modules, made for these tests, and seven packages of Blood beside it (source \"blood\")",
+  "by": "bench/lab/builds/lamps/"
+ },
+ "play": {
+  "made": "a small Playwright folder with three tests, made for these tests",
+  "by": "bench/lab/builds/own/play/"
+ },
+ "tally": {
+  "made": "a small Blood package, made for these tests",
+  "by": "bench/lab/builds/own/tally/"
+ },
+ "meter": {
+  "made": "a tiny Rust crate without dependencies, made for these tests",
+  "by": "bench/lab/builds/own/meter/"
+ },
+ "bakery": {
+  "made": "a tiny Python package with pytest tests, made for these tests",
+  "by": "bench/lab/builds/own/bakery/"
+ },
+ "shell": {
+  "made": "an empty folder and the commands of the case themselves",
+  "by": "bench/lab/builds/states.py"
+ },
+ "blood": {
+  "url": "https://github.com/anomalyco/blood",
+  "commit": "427981f4d5a53da52eaa1f70b75170bd23c2de46",
+  "licence": "MIT",
+  "notice": "tests/licences/blood.txt",
+  "changed": "only the folders pkg/csv, kmeans, noise, color, tar, zip and fuzzy, without their tests, in vendor/ of lamps"
+ }
+}

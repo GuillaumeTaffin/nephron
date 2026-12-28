@@ -1,0 +1,21 @@
+✗ Build failed in 173ms
+error during build:
+  Build failed with 1 error:
+  
+  [builtin:vite-transform] Unexpected token
+      ╭─[ packages/desk/src/call.tsx:30:25 ]
+      │
+   30 │ export const empty = <p>;
+      │                         ─┬  
+      │                          ╰── 
+  ────╯
+  
+      at aggregateBindingErrorsIntoJsError (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/error-CU4ae_tH.mjs:142:18)
+      at unwrapBindingResult (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/error-CU4ae_tH.mjs:110:128)
+      at #build (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/rolldown/shared/rolldown-Da3cIcrJ.mjs:120:26)
+      at async buildEnvironment (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:41234:66)
+      at async Object.build (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:41674:19)
+      at async Object.buildApp (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/chunks/node.js:41671:153)
+      at async CAC.<anonymous> (file:///work/harbour/node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/cli.js:1045:3) {
+    errors: [Getter/Setter]
+  }

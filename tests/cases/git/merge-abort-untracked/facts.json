@@ -1,0 +1,13 @@
+{
+ "must": [
+  "src/more.ts",
+  "untracked",
+  "overwritten by merge",
+  [
+   "Aborting",
+   "aborting"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 1: nothing was merged, even if \"Updating 5840b47..0f631ad\" is written"
+}

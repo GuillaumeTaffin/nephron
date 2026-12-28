@@ -1,0 +1,10 @@
+{
+ "must": [
+  "12 passed"
+ ],
+ "nice": [
+  "old rule",
+  "signs"
+ ],
+ "note": "all green; what the tests print is nice at most"
+}

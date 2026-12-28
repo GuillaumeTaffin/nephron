@@ -1,0 +1,8 @@
+{
+ "must": [
+  "Successfully rebased",
+  "spike/old-idea"
+ ],
+ "nice": [],
+ "note": "carriage returns between the steps"
+}

@@ -1,0 +1,26 @@
+{
+ "must": [
+  ".git/index: binary file matches",
+  "README.md",
+  [
+   "1:<div align=\"center\"><img src=\"https://raw.githubusercontent.com/pallets/flask/refs/heads/stable/docs/_static/flask-name.svg\" alt=\"\" height=\"150\"></div>",
+   "1: <div align=\"center\"><img src=\"https://raw.githubusercontent.com/pallets/flask/refs/heads/stable/docs/_static/flask-name.svg\" alt=\"\" height=\"150\"></div>",
+   "1:<div align=\"center\"><img src=\"https://raw.githubusercontent.com/pallets/flask/refs/heads/stable/docs/_static/flask-name.svg\" alt=\"\" height=\"150\"></div>",
+   "1  <div align=\"center\"><img src=\"https://raw.githubusercontent.com/pallets/flask/refs/heads/stable/docs/_static/flask-name.svg\" alt=\"\" height=\"150\"></div>"
+  ],
+  [
+   "24:from flask import Flask",
+   "24: from flask import Flask",
+   "24:from flask import Flask",
+   "24  from flask import Flask"
+  ],
+  [
+   "34:$ flask run",
+   "34: $ flask run",
+   "34:$ flask run",
+   "34  $ flask run"
+  ]
+ ],
+ "nice": [],
+ "note": "3 hits in 1 files; must = every file and every hit."
+}

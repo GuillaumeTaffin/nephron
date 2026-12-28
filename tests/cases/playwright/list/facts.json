@@ -1,0 +1,12 @@
+{
+ "must": [
+  "shop.e2e.ts:9:3",
+  "shop.e2e.ts:12:3",
+  "shop.e2e.ts:16:3",
+  "has a title",
+  "adds a mug",
+  "shows the mugs"
+ ],
+ "nice": [],
+ "note": ""
+}

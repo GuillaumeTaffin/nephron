@@ -1,0 +1,36 @@
+{
+ "must": [
+  "bfde293",
+  "Use GitHubCliLive as default test layer",
+  "64edd34",
+  "Normalize remote URL matching and migrate GitHubCli tests",
+  "72e9fbc",
+  "Avoid fork PR head branch collisions when creating worktrees",
+  "747e224",
+  "Validate GitHub CLI JSON with Effect Schema decoders",
+  "apps/server/src/git/Layers/GitHubCli.test.ts",
+  "apps/server/src/git/Layers/GitCore.test.ts",
+  "apps/server/src/git/Layers/GitCore.ts",
+  "apps/server/src/git/Layers/GitManager.test.ts",
+  "apps/server/src/git/Layers/GitManager.ts",
+  "apps/server/src/git/Layers/GitHubCli.ts",
+  [
+   "1 file changed, 5 insertions(+), 5 deletions(-)",
+   "1 file"
+  ],
+  [
+   "3 files changed, 113 insertions(+), 88 deletions(-)",
+   "3 files"
+  ],
+  [
+   "2 files changed, 164 insertions(+), 14 deletions(-)",
+   "2 files"
+  ],
+  [
+   "1 file changed, 104 insertions(+), 155 deletions(-)",
+   "1 file"
+  ]
+ ],
+ "nice": [],
+ "note": "7 files; must = every file and the totals. "
+}

@@ -1,0 +1,1 @@
+pnpm exec effect-tsgo vp check --no-fmt

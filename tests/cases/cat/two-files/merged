@@ -1,0 +1,16 @@
+{
+  "$schema": "https://tstyche.org/schemas/config.json",
+  "testFileMatch": [
+    "packages/*/dtslint/**/*.tst.*"
+  ],
+  "tsconfig": "ignore"
+}
+packages:
+  - scratchpad
+  - scripts
+  - packages/*
+  - packages/ai/*
+  - packages/atom/*
+  - packages/sql/*
+  - packages/tools/*
+  - examples/*

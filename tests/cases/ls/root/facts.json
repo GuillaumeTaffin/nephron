@@ -1,0 +1,24 @@
+{
+ "must": [
+  "AGENTS.md",
+  "CLAUDE.md",
+  "CONTRIBUTING.md",
+  "KEYBINDINGS.md",
+  "LICENSE",
+  "README.md",
+  "REMOTE.md",
+  "TODO.md",
+  "apps",
+  "assets",
+  "bun.lock",
+  "docs",
+  "package.json",
+  "packages",
+  "scripts",
+  "tsconfig.base.json",
+  "turbo.json",
+  "vitest.config.ts"
+ ],
+ "nice": [],
+ "note": "18 lines of entries; must = every name. "
+}

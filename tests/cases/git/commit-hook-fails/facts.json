@@ -1,0 +1,10 @@
+{
+ "must": [
+  "src/price.ts:9:3",
+  "Unexpected console statement",
+  "no-console",
+  "the commit is refused"
+ ],
+ "nice": [],
+ "note": "exit 1, no commit; the words are those of the hook, git adds none"
+}

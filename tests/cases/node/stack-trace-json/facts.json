@@ -1,0 +1,11 @@
+{
+ "must": [
+  "Expected property name or '}' in JSON at position 2",
+  "src/main.js:5:15"
+ ],
+ "nice": [
+  "src/main.js:8:16",
+  "{ name: 1 }"
+ ],
+ "note": ""
+}

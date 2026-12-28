@@ -1,0 +1,14 @@
+{
+ "must": [
+  "main",
+  "origin/main",
+  "5840b47..",
+  "feature/shipping",
+  [
+   "[new branch]",
+   "new branch"
+  ]
+ ],
+ "nice": [],
+ "note": "all on stderr"
+}

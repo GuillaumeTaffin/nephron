@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /work/harbour
+
+
+ Test Files  1 passed | 24 skipped (25)
+      Tests  10 passed | 270 skipped (280)
+   Start at  15:14:55
+   Duration  1.71s (tests 45%, transform 25%, import 22%, worker 7%)
+
+    Isolate  25 workers spawned · ~124ms startup each (spawn + environment, per file)
+             at least ~910ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,10 @@
+{
+ "must": [
+  "5840b47",
+  "Merge branch 'feature/readme'",
+  "fd1d3fd",
+  "d74dddb"
+ ],
+ "nice": [],
+ "note": "a merge without a conflict shows no diff"
+}

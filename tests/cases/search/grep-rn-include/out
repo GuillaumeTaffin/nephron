@@ -1,0 +1,378 @@
+tests/test_json_tag.py:27:def test_dump_load_unchanged(data):
+tests/test_json_tag.py:32:def test_duplicate_tag():
+tests/test_json_tag.py:43:def test_custom_tag():
+tests/test_json_tag.py:66:def test_tag_interface():
+tests/test_json_tag.py:73:def test_tag_order():
+tests/conftest.py:55:def test_apps(monkeypatch):
+tests/test_subclassing.py:6:def test_suppressed_exception_logging():
+tests/test_signals.py:4:def test_template_rendered(app, client):
+tests/test_signals.py:25:def test_before_render_template():
+tests/test_signals.py:50:def test_request_signals():
+tests/test_signals.py:95:def test_request_exception_signal():
+tests/test_signals.py:115:def test_appcontext_signals(app, client):
+tests/test_signals.py:139:def test_flash_signal(app):
+tests/test_signals.py:163:def test_appcontext_tearing_down_signal(app, client):
+tests/test_logging.py:36:def test_logger(app):
+tests/test_logging.py:42:def test_logger_debug(app):
+tests/test_logging.py:48:def test_existing_handler(app):
+tests/test_logging.py:54:def test_wsgi_errors_stream(app, client):
+tests/test_logging.py:70:def test_has_level_handler():
+tests/test_logging.py:86:def test_log_view_exception(app, client):
+tests/test_async.py:82:def test_async_route(path, async_app):
+tests/test_async.py:91:def test_async_error_handler(path, async_app):
+tests/test_async.py:97:def test_async_before_after_request():
+tests/test_templating.py:11:def test_context_processing(app, client):
+tests/test_templating.py:24:def test_original_win(app, client):
+tests/test_templating.py:33:def test_simple_stream(app, client):
+tests/test_templating.py:42:def test_request_less_rendering(app, app_ctx):
+tests/test_templating.py:53:def test_standard_context(app, client):
+tests/test_templating.py:71:def test_escaping(app, client):
+tests/test_templating.py:91:def test_no_escaping(app, client):
+tests/test_templating.py:113:def test_escaping_without_template_filename(app, client, req_ctx):
+tests/test_templating.py:118:def test_macros(app, req_ctx):
+tests/test_templating.py:123:def test_template_filter(app):
+tests/test_templating.py:157:def test_add_template_filter(app):
+tests/test_templating.py:167:def test_template_filter_with_name(app):
+tests/test_templating.py:177:def test_add_template_filter_with_name(app):
+tests/test_templating.py:187:def test_template_filter_with_template(app, client):
+tests/test_templating.py:200:def test_add_template_filter_with_template(app, client):
+tests/test_templating.py:214:def test_template_filter_with_name_and_template(app, client):
+tests/test_templating.py:227:def test_add_template_filter_with_name_and_template(app, client):
+tests/test_templating.py:241:def test_template_test(app):
+tests/test_templating.py:275:def test_add_template_test(app):
+tests/test_templating.py:285:def test_template_test_with_name(app):
+tests/test_templating.py:295:def test_add_template_test_with_name(app):
+tests/test_templating.py:305:def test_template_test_with_template(app, client):
+tests/test_templating.py:318:def test_add_template_test_with_template(app, client):
+tests/test_templating.py:332:def test_template_test_with_name_and_template(app, client):
+tests/test_templating.py:345:def test_add_template_test_with_name_and_template(app, client):
+tests/test_templating.py:359:def test_add_template_global(app, app_ctx):
+tests/test_templating.py:405:def test_custom_template_loader(client):
+tests/test_templating.py:423:def test_iterable_loader(app, client):
+tests/test_templating.py:443:def test_templates_auto_reload(app):
+tests/test_templating.py:475:def test_templates_auto_reload_debug_run(app, monkeypatch):
+tests/test_templating.py:488:def test_template_loader_debugging(test_apps, monkeypatch):
+tests/test_templating.py:524:def test_custom_jinja_env():
+tests/test_basic.py:34:def test_options_work(app, client):
+tests/test_basic.py:44:def test_options_on_multiple_rules(app, client):
+tests/test_basic.py:58:def test_method_route(app, client, method):
+tests/test_basic.py:71:def test_method_route_no_methods(app):
+tests/test_basic.py:76:def test_provide_automatic_options_attr_disable(
+tests/test_basic.py:90:def test_provide_automatic_options_attr_enable(
+tests/test_basic.py:107:def test_provide_automatic_options_arg_disable(
+tests/test_basic.py:120:def test_provide_automatic_options_method_disable(
+tests/test_basic.py:133:def test_request_dispatching(app, client):
+tests/test_basic.py:156:def test_disallow_string_for_allowed_methods(app):
+tests/test_basic.py:161:def test_url_mapping(app, client):
+tests/test_basic.py:197:def test_werkzeug_routing(app, client):
+tests/test_basic.py:218:def test_endpoint_decorator(app, client):
+tests/test_basic.py:238:def test_session_accessed(app: flask.Flask, client: FlaskClient) -> None:
+tests/test_basic.py:280:def test_session_path(app, client):
+tests/test_basic.py:292:def test_session_using_application_root(app, client):
+tests/test_basic.py:314:def test_session_using_session_settings(app, client):
+tests/test_basic.py:357:def test_session_using_samesite_attribute(app, client):
+tests/test_basic.py:384:def test_missing_session(app):
+tests/test_basic.py:397:def test_session_secret_key_fallbacks(app, client) -> None:
+tests/test_basic.py:425:def test_session_expiration(app, client):
+tests/test_basic.py:457:def test_session_stored_last(app, client):
+tests/test_basic.py:471:def test_session_special_types(app, client):
+tests/test_basic.py:502:def test_session_cookie_setting(app):
+tests/test_basic.py:543:def test_session_vary_cookie(app, client):
+tests/test_basic.py:604:def test_session_refresh_vary(app, client):
+tests/test_basic.py:621:def test_flashes(app, req_ctx):
+tests/test_basic.py:630:def test_extended_flashing(app):
+tests/test_basic.py:655:    def test_with_categories():
+tests/test_basic.py:666:    def test_filter():
+tests/test_basic.py:674:    def test_filters():
+tests/test_basic.py:685:    def test_filters2():
+tests/test_basic.py:711:def test_request_processing(app, client):
+tests/test_basic.py:736:def test_request_preprocessing_early_return(app, client):
+tests/test_basic.py:763:def test_after_request_processing(app, client):
+tests/test_basic.py:778:def test_teardown_request_handler(app, client):
+tests/test_basic.py:796:def test_teardown_request_handler_debug_mode(app, client):
+tests/test_basic.py:814:def test_teardown_request_handler_error(app, client):
+tests/test_basic.py:852:def test_before_after_request_order(app, client):
+tests/test_basic.py:890:def test_error_handling(app, client):
+tests/test_basic.py:928:def test_error_handling_processing(app, client):
+tests/test_basic.py:949:def test_baseexception_error_handling(app, client):
+tests/test_basic.py:960:def test_before_request_and_routing_errors(app, client):
+tests/test_basic.py:974:def test_user_error_handling(app, client):
+tests/test_basic.py:990:def test_http_error_subclass_handling(app, client):
+tests/test_basic.py:1022:def test_errorhandler_precedence(app, client):
+tests/test_basic.py:1059:def test_trap_bad_request_key_error(app, client, debug, trap, expect_key, expect_abort):
+tests/test_basic.py:1089:def test_trapping_of_all_http_exceptions(app, client):
+tests/test_basic.py:1100:def test_error_handler_after_processor_error(app, client):
+tests/test_basic.py:1129:def test_enctype_debug_helper(app, client):
+tests/test_basic.py:1144:def test_response_types(app, client):
+tests/test_basic.py:1238:def test_response_type_errors():
+tests/test_basic.py:1287:def test_make_response(app, req_ctx):
+tests/test_basic.py:1309:def test_make_response_with_response_instance(app, req_ctx):
+tests/test_basic.py:1331:def test_jsonify_no_prettyprint(app, compact):
+tests/test_basic.py:1339:def test_jsonify_mimetype(app, req_ctx):
+tests/test_basic.py:1346:def test_json_dump_dataclass(app, req_ctx):
+tests/test_basic.py:1355:def test_jsonify_args_and_kwargs_check(app, req_ctx):
+tests/test_basic.py:1361:def test_url_generation(app, req_ctx):
+tests/test_basic.py:1373:def test_build_error_handler(app):
+tests/test_basic.py:1399:def test_build_error_handler_reraise(app):
+tests/test_basic.py:1410:def test_url_for_passes_special_values_to_build_error_handler(app):
+tests/test_basic.py:1425:def test_static_files(app, client):
+tests/test_basic.py:1435:def test_static_url_path():
+tests/test_basic.py:1446:def test_static_url_path_with_ending_slash():
+tests/test_basic.py:1457:def test_static_url_empty_path(app):
+tests/test_basic.py:1464:def test_static_url_empty_path_default(app):
+tests/test_basic.py:1471:def test_static_folder_with_pathlib_path(app):
+tests/test_basic.py:1480:def test_static_folder_with_ending_slash():
+tests/test_basic.py:1491:def test_static_route_with_host_matching():
+tests/test_basic.py:1513:def test_request_locals():
+tests/test_basic.py:1529:def test_server_name_matching(
+tests/test_basic.py:1565:def test_server_name_subdomain():
+tests/test_basic.py:1611:def test_exception_propagation(app, client, key):
+tests/test_basic.py:1631:def test_werkzeug_passthrough_errors(
+tests/test_basic.py:1645:def test_url_processors(app, client):
+tests/test_basic.py:1674:def test_inject_blueprint_url_defaults(app):
+tests/test_basic.py:1698:def test_nonascii_pathinfo(app, client):
+tests/test_basic.py:1707:def test_no_setup_after_first_request(app, client):
+tests/test_basic.py:1722:def test_routing_redirect_debugging(monkeypatch, app, client):
+tests/test_basic.py:1742:def test_route_decorator_custom_endpoint(app, client):
+tests/test_basic.py:1767:def test_get_method_on_g(app_ctx):
+tests/test_basic.py:1775:def test_g_iteration_protocol(app_ctx):
+tests/test_basic.py:1783:def test_subdomain_basic_support():
+tests/test_basic.py:1793:    def test_index():
+tests/test_basic.py:1803:def test_subdomain_matching():
+tests/test_basic.py:1816:def test_subdomain_matching_with_ports():
+tests/test_basic.py:1830:def test_subdomain_matching_other_name(matching):
+tests/test_basic.py:1853:def test_multi_route_rules(app, client):
+tests/test_basic.py:1865:def test_multi_route_class_views(app, client):
+tests/test_basic.py:1881:def test_run_defaults(monkeypatch, app):
+tests/test_basic.py:1893:def test_run_server_port(monkeypatch, app):
+tests/test_basic.py:1919:def test_run_from_config(
+tests/test_basic.py:1931:def test_max_cookie_size(app, client, recwarn):
+tests/test_basic.py:1962:def test_app_freed_on_zero_refcount():
+tests/test_json.py:15:def test_bad_request_debug_message(app, client, debug):
+tests/test_json.py:30:def test_json_bad_requests(app, client):
+tests/test_json.py:39:def test_json_custom_mimetypes(app, client):
+tests/test_json.py:51:def test_json_as_unicode(test_value, expected, app, app_ctx):
+tests/test_json.py:57:def test_json_dump_to_file(app, app_ctx):
+tests/test_json.py:70:def test_jsonify_basic_types(test_value, app, client):
+tests/test_json.py:78:def test_jsonify_dicts(app, client):
+tests/test_json.py:105:def test_jsonify_arrays(app, client):
+tests/test_json.py:136:def test_jsonify_datetime(app, client, value):
+tests/test_json.py:167:def test_jsonify_aware_datetimes(tz):
+tests/test_json.py:176:def test_jsonify_uuid_types(app, client):
+tests/test_json.py:191:def test_json_decimal():
+tests/test_json.py:196:def test_json_attr(app, client):
+tests/test_json.py:210:def test_tojson_filter(app, req_ctx):
+tests/test_json.py:223:def test_json_customization(app, client):
+tests/test_json.py:270:def test_json_key_sorting(app, client):
+tests/test_json.py:340:def test_html_method():
+tests/test_cli.py:40:def test_cli_name(test_apps):
+tests/test_cli.py:47:def test_find_best_app(test_apps):
+tests/test_cli.py:160:def test_prepare_import(request, value, path, result):
+tests/test_cli.py:194:def test_locate_app(test_apps, iname, aname, result):
+tests/test_cli.py:216:def test_locate_app_raises(test_apps, iname, aname):
+tests/test_cli.py:221:def test_locate_app_suppress_raise(test_apps):
+tests/test_cli.py:230:def test_get_version(test_apps, capsys):
+tests/test_cli.py:246:def test_scriptinfo(test_apps, monkeypatch):
+tests/test_cli.py:288:def test_app_cli_has_app_context(app, runner):
+tests/test_cli.py:306:def test_with_appcontext(runner):
+tests/test_cli.py:319:def test_appgroup_app_context(runner):
+tests/test_cli.py:347:def test_flaskgroup_app_context(runner):
+tests/test_cli.py:365:def test_flaskgroup_debug(runner, set_debug_flag):
+tests/test_cli.py:384:def test_flaskgroup_nested(app, runner):
+tests/test_cli.py:397:def test_no_command_echo_loading_error():
+tests/test_cli.py:412:def test_help_echo_loading_error():
+tests/test_cli.py:427:def test_help_echo_exception():
+tests/test_cli.py:468:    def test_simple(self, invoke):
+tests/test_cli.py:473:    def test_sort(self, app, invoke):
+tests/test_cli.py:488:    def test_all_methods(self, invoke):
+tests/test_cli.py:495:    def test_no_routes(self, runner):
+tests/test_cli.py:502:    def test_subdomain(self, runner):
+tests/test_cli.py:511:    def test_host(self, runner):
+tests/test_cli.py:536:def test_load_dotenv(monkeypatch):
+tests/test_cli.py:559:def test_dotenv_path(monkeypatch):
+tests/test_cli.py:568:def test_dotenv_optional(monkeypatch):
+tests/test_cli.py:577:def test_disable_dotenv_from_env(monkeypatch, runner):
+tests/test_cli.py:585:def test_run_cert_path():
+tests/test_cli.py:603:def test_run_cert_adhoc(monkeypatch):
+tests/test_cli.py:620:def test_run_cert_import(monkeypatch):
+tests/test_cli.py:642:def test_run_cert_no_ssl(monkeypatch):
+tests/test_cli.py:649:def test_cli_blueprints(app):
+tests/test_cli.py:692:def test_cli_empty(app):
+tests/test_cli.py:701:def test_run_exclude_patterns():
+tests/test_regression.py:4:def test_aborting(app):
+tests/test_testing.py:15:def test_environ_defaults_from_config(app, client):
+tests/test_testing.py:30:def test_environ_defaults(app, client, app_ctx, req_ctx):
+tests/test_testing.py:42:def test_environ_base_default(app, client):
+tests/test_testing.py:57:def test_environ_base_modified(app, client):
+tests/test_testing.py:73:def test_client_open_environ(app, client, request):
+tests/test_testing.py:89:def test_specify_url_scheme(app, client):
+tests/test_testing.py:101:def test_path_is_url(app):
+tests/test_testing.py:109:def test_environbuilder_json_dumps(app):
+tests/test_testing.py:116:def test_blueprint_with_subdomain():
+tests/test_testing.py:140:def test_redirect_session(app, client, app_ctx):
+tests/test_testing.py:157:def test_session_transactions(app, client):
+tests/test_testing.py:174:def test_session_transaction_ipv6(app):
+tests/test_testing.py:188:def test_session_transactions_no_null_sessions():
+tests/test_testing.py:198:def test_session_transactions_keep_context(app, client, req_ctx):
+tests/test_testing.py:206:def test_session_transaction_needs_cookies(app):
+tests/test_testing.py:214:def test_test_client_context_binding(app, client):
+tests/test_testing.py:243:def test_reuse_client(client):
+tests/test_testing.py:253:def test_full_url_request(app, client):
+tests/test_testing.py:265:def test_json_request_and_response(app, client):
+tests/test_testing.py:284:def test_client_json_no_app_context(app, client):
+tests/test_testing.py:304:def test_subdomain():
+tests/test_testing.py:323:def test_nosubdomain(app, client):
+tests/test_testing.py:340:def test_cli_runner_class(app):
+tests/test_testing.py:352:def test_cli_invoke(app):
+tests/test_testing.py:366:def test_cli_custom_obj(app):
+tests/test_testing.py:384:def test_client_pop_all_preserved(app, req_ctx, client):
+tests/test_reqctx.py:15:def test_teardown_on_pop(app):
+tests/test_reqctx.py:29:def test_teardown_with_previous_exception(app):
+tests/test_reqctx.py:46:def test_teardown_with_handled_exception(app):
+tests/test_reqctx.py:62:def test_proper_test_request_context(app):
+tests/test_reqctx.py:106:def test_context_binding(app):
+tests/test_reqctx.py:122:def test_context_test(app):
+tests/test_reqctx.py:134:def test_manual_context_binding(app):
+tests/test_reqctx.py:147:def test_copy_context_thread(
+tests/test_reqctx.py:177:def test_session_error_pops_context():
+tests/test_reqctx.py:201:def test_session_dynamic_cookie_name():
+tests/test_views.py:17:def test_basic_view(app):
+tests/test_views.py:28:def test_method_based_view(app):
+tests/test_views.py:41:def test_view_patching(app):
+tests/test_views.py:62:def test_view_inheritance(app, client):
+tests/test_views.py:80:def test_view_decorators(app, client):
+tests/test_views.py:101:def test_view_provide_automatic_options_attr_disable(
+tests/test_views.py:117:def test_view_provide_automatic_options_attr_enable(
+tests/test_views.py:136:def test_provide_automatic_options_method_disable(
+tests/test_views.py:152:def test_implicit_head(app, client):
+tests/test_views.py:166:def test_explicit_head(app, client):
+tests/test_views.py:182:def test_endpoint_override(app):
+tests/test_views.py:200:def test_methods_var_inheritance(app, client):
+tests/test_views.py:218:def test_multiple_inheritance(app, client):
+tests/test_views.py:237:def test_remove_method_from_parent(app, client):
+tests/test_views.py:256:def test_init_once(app, client):
+tests/test_request.py:9:def test_max_content_length(app: Flask, client: FlaskClient) -> None:
+tests/test_request.py:25:def test_limit_config(app: Flask):
+tests/test_request.py:57:def test_trusted_hosts_config(app: Flask) -> None:
+tests/test_blueprints.py:7:def test_blueprint_specific_error_handling(app, client):
+tests/test_blueprints.py:45:def test_blueprint_specific_user_error_handling(app, client):
+tests/test_blueprints.py:79:def test_blueprint_app_error_handling(app, client):
+tests/test_blueprints.py:119:def test_blueprint_prefix_slash(app, client, prefix, rule, url):
+tests/test_blueprints.py:130:def test_blueprint_url_defaults(app, client):
+tests/test_blueprints.py:150:def test_blueprint_url_processors(app, client):
+tests/test_blueprints.py:175:def test_templates_and_static(test_apps):
+tests/test_blueprints.py:221:def test_default_static_max_age(app: flask.Flask) -> None:
+tests/test_blueprints.py:235:def test_templates_list(test_apps):
+tests/test_blueprints.py:242:def test_dotted_name_not_allowed(app, client):
+tests/test_blueprints.py:247:def test_empty_name_not_allowed(app, client):
+tests/test_blueprints.py:252:def test_dotted_names_from_app(app, client):
+tests/test_blueprints.py:269:def test_empty_url_defaults(app, client):
+tests/test_blueprints.py:283:def test_route_decorator_custom_endpoint(app, client):
+tests/test_blueprints.py:315:def test_route_decorator_custom_endpoint_with_dots(app, client):
+tests/test_blueprints.py:333:def test_endpoint_decorator(app, client):
+tests/test_blueprints.py:350:def test_template_filter(app):
+tests/test_blueprints.py:387:def test_add_template_filter(app):
+tests/test_blueprints.py:400:def test_template_filter_with_name(app):
+tests/test_blueprints.py:413:def test_add_template_filter_with_name(app):
+tests/test_blueprints.py:426:def test_template_filter_with_template(app, client):
+tests/test_blueprints.py:443:def test_template_filter_after_route_with_template(app, client):
+tests/test_blueprints.py:459:def test_add_template_filter_with_template(app, client):
+tests/test_blueprints.py:476:def test_template_filter_with_name_and_template(app, client):
+tests/test_blueprints.py:493:def test_add_template_filter_with_name_and_template(app, client):
+tests/test_blueprints.py:510:def test_template_test(app):
+tests/test_blueprints.py:547:def test_add_template_test(app):
+tests/test_blueprints.py:560:def test_template_test_with_name(app):
+tests/test_blueprints.py:573:def test_add_template_test_with_name(app):
+tests/test_blueprints.py:586:def test_template_test_with_template(app, client):
+tests/test_blueprints.py:603:def test_template_test_after_route_with_template(app, client):
+tests/test_blueprints.py:619:def test_add_template_test_with_template(app, client):
+tests/test_blueprints.py:636:def test_template_test_with_name_and_template(app, client):
+tests/test_blueprints.py:653:def test_add_template_test_with_name_and_template(app, client):
+tests/test_blueprints.py:670:def test_context_processing(app, client):
+tests/test_blueprints.py:711:def test_template_global(app):
+tests/test_blueprints.py:765:def test_request_processing(app, client):
+tests/test_blueprints.py:796:def test_app_request_processing(app, client):
+tests/test_blueprints.py:835:def test_app_url_processors(app, client):
+tests/test_blueprints.py:862:def test_nested_blueprint(app, client):
+tests/test_blueprints.py:911:def test_nested_callback_order(app, client):
+tests/test_blueprints.py:1000:def test_nesting_url_prefixes(
+tests/test_blueprints.py:1022:def test_nesting_subdomains(app, client) -> None:
+tests/test_blueprints.py:1041:def test_child_and_parent_subdomain(app, client) -> None:
+tests/test_blueprints.py:1063:def test_unique_blueprint_names(app, client) -> None:
+tests/test_blueprints.py:1080:def test_self_registration(app, client) -> None:
+tests/test_blueprints.py:1086:def test_blueprint_renaming(app, client) -> None:
+tests/test_converters.py:8:def test_custom_converters(app, client):
+tests/test_converters.py:29:def test_context_available(app, client):
+tests/test_config.py:20:def test_config_from_pyfile():
+tests/test_config.py:26:def test_config_from_object():
+tests/test_config.py:32:def test_config_from_file_json():
+tests/test_config.py:39:def test_config_from_file_toml():
+tests/test_config.py:48:def test_from_prefixed_env(monkeypatch):
+tests/test_config.py:69:def test_from_prefixed_env_custom_prefix(monkeypatch):
+tests/test_config.py:79:def test_from_prefixed_env_nested(monkeypatch):
+tests/test_config.py:110:def test_config_from_mapping():
+tests/test_config.py:132:def test_config_from_class():
+tests/test_config.py:144:def test_config_from_envvar(monkeypatch):
+tests/test_config.py:161:def test_config_from_envvar_missing(monkeypatch):
+tests/test_config.py:174:def test_config_missing():
+tests/test_config.py:186:def test_config_missing_file():
+tests/test_config.py:198:def test_custom_config_class():
+tests/test_config.py:211:def test_session_lifetime():
+tests/test_config.py:217:def test_get_namespace():
+tests/test_config.py:244:def test_from_pyfile_weird_encoding(tmp_path, encoding):
+tests/test_user_error_handler.py:10:def test_error_handler_no_match(app, client):
+tests/test_user_error_handler.py:61:def test_error_handler_subclass(app):
+tests/test_user_error_handler.py:100:def test_error_handler_http_subclass(app):
+tests/test_user_error_handler.py:136:def test_error_handler_blueprint(app):
+tests/test_user_error_handler.py:163:def test_default_error_handler():
+tests/test_user_error_handler.py:253:    def test_handle_class_or_code(self, app, client, to_handle):
+tests/test_user_error_handler.py:269:    def test_handle_generic_http(self, app, client):
+tests/test_user_error_handler.py:283:    def test_handle_generic(self, app, client):
+tests/test_helpers.py:34:    def test_send_file(self, app, req_ctx):
+tests/test_helpers.py:44:    def test_static_file(self, app, req_ctx):
+tests/test_helpers.py:84:    def test_send_from_directory(self, app, req_ctx):
+tests/test_helpers.py:95:    def test_url_for_with_anchor(self, app, req_ctx):
+tests/test_helpers.py:102:    def test_url_for_with_scheme(self, app, req_ctx):
+tests/test_helpers.py:112:    def test_url_for_with_scheme_not_external(self, app, req_ctx):
+tests/test_helpers.py:123:    def test_url_for_with_alternating_schemes(self, app, req_ctx):
+tests/test_helpers.py:135:    def test_url_with_method(self, app, req_ctx):
+tests/test_helpers.py:156:    def test_url_for_with_self(self, app, req_ctx):
+tests/test_helpers.py:164:def test_redirect_no_app():
+tests/test_helpers.py:170:def test_redirect_with_app(app):
+tests/test_helpers.py:180:def test_abort_no_app():
+tests/test_helpers.py:188:def test_app_aborter_class():
+tests/test_helpers.py:199:def test_abort_with_app(app):
+tests/test_helpers.py:220:    def test_name_with_import_error(self, modules_tmp_path):
+tests/test_helpers.py:229:    def test_streaming_with_context(self, app, client):
+tests/test_helpers.py:242:    def test_streaming_with_context_as_decorator(self, app, client):
+tests/test_helpers.py:256:    def test_streaming_with_context_and_custom_close(self, app, client):
+tests/test_helpers.py:287:    def test_stream_keeps_session(self, app, client):
+tests/test_helpers.py:301:    def test_async_view(self, app, client):
+tests/test_helpers.py:338:    def test_get_debug_flag(self, monkeypatch, debug, expect):
+tests/test_helpers.py:342:    def test_make_response(self):
+tests/test_helpers.py:356:def test_open_resource(mode):
+tests/test_helpers.py:364:def test_open_resource_exceptions(mode):
+tests/test_helpers.py:372:def test_open_resource_with_encoding(tmp_path, encoding):
+tests/test_instance_config.py:8:def test_explicit_instance_paths(modules_tmp_path):
+tests/test_instance_config.py:16:def test_uninstalled_module_paths(modules_tmp_path, purge_module):
+tests/test_instance_config.py:30:def test_uninstalled_package_paths(modules_tmp_path, purge_module):
+tests/test_instance_config.py:46:def test_uninstalled_namespace_paths(tmp_path, monkeypatch, purge_module):
+tests/test_instance_config.py:65:def test_installed_module_paths(
+tests/test_instance_config.py:80:def test_installed_package_paths(
+tests/test_instance_config.py:99:def test_prefix_package_paths(
+tests/test_appctx.py:8:def test_basic_url_generation(app):
+tests/test_appctx.py:21:def test_url_generation_requires_server_name(app):
+tests/test_appctx.py:27:def test_url_generation_without_context_fails():
+tests/test_appctx.py:32:def test_request_context_means_app_context(app):
+tests/test_appctx.py:38:def test_app_context_provides_current_app(app):
+tests/test_appctx.py:44:def test_app_tearing_down(app):
+tests/test_appctx.py:57:def test_app_tearing_down_with_previous_exception(app):
+tests/test_appctx.py:75:def test_app_tearing_down_with_handled_exception_by_except_block(app):
+tests/test_appctx.py:91:def test_app_tearing_down_with_handled_exception_by_app_handler(app, client):
+tests/test_appctx.py:114:def test_app_tearing_down_with_unhandled_exception(app, client):
+tests/test_appctx.py:137:def test_app_ctx_globals_methods(app, app_ctx):
+tests/test_appctx.py:160:def test_custom_app_ctx_globals_class(app):
+tests/test_appctx.py:170:def test_context_refcounts(app, client):
+tests/test_appctx.py:195:def test_clean_pop(app):
+tests/test_appctx.py:214:def test_robust_teardown(app: flask.Flask, client: FlaskClient) -> None:
+tests/test_session_interface.py:6:def test_open_session_with_endpoint():

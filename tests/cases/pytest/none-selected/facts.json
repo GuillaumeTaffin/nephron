@@ -1,0 +1,7 @@
+{
+ "must": [
+  "5 deselected"
+ ],
+ "nice": [],
+ "note": "exit 5: nothing ran"
+}

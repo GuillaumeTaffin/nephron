@@ -1,0 +1,7 @@
+{
+ "must": [
+  "dist/tally"
+ ],
+ "nice": [],
+ "note": ""
+}

@@ -1,0 +1,18 @@
+{
+ "must": [
+  "* main",
+  "behind 2",
+  "feature/readme",
+  [
+   "gone"
+  ],
+  "feature/discount",
+  "spike/old-idea",
+  "e8f2169",
+  "d74dddb",
+  "5840b47",
+  "85eed93"
+ ],
+ "nice": [],
+ "note": "the remote of feature/readme is gone"
+}

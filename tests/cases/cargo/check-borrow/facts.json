@@ -1,0 +1,15 @@
+{
+ "must": [
+  "E0596",
+  "cannot borrow `*v` as mutable",
+  "src/lib.rs:32:29",
+  "E0382",
+  "borrow of moved value: `s`",
+  "src/lib.rs:33:58"
+ ],
+ "nice": [
+  "value moved here",
+  "&mut Vec<i32>"
+ ],
+ "note": "exit 101"
+}

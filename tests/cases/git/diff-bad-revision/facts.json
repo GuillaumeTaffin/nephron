@@ -1,0 +1,8 @@
+{
+ "must": [
+  "mian..HEAD",
+  "unknown revision"
+ ],
+ "nice": [],
+ "note": "exit 128: a typing mistake in the branch name"
+}

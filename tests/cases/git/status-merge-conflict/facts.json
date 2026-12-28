@@ -1,0 +1,16 @@
+{
+ "must": [
+  "main",
+  [
+   "unmerged",
+   "Unmerged"
+  ],
+  "both modified",
+  "src/price.ts"
+ ],
+ "nice": [
+  "git merge --abort",
+  "git commit"
+ ],
+ "note": "a merge is in progress with one conflict"
+}

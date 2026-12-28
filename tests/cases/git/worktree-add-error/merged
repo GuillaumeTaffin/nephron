@@ -1,0 +1,2 @@
+Preparing worktree (checking out 'feature/discount')
+fatal: 'feature/discount' is already used by worktree at '/work/g/w/shop-discount'

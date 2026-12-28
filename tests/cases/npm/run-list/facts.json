@@ -1,0 +1,14 @@
+{
+ "must": [
+  "test",
+  "start",
+  "build",
+  "lint",
+  "oxlint src",
+  "node --test",
+  "tsc -p .",
+  "node src/main.js"
+ ],
+ "nice": [],
+ "note": ""
+}

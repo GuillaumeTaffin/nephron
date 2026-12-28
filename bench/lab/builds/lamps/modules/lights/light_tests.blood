@@ -1,0 +1,50 @@
+namespace lights
+
+test "a number and its unit" {
+    let (value, unit) = measure("10s")?
+    assert value == 10
+    assert unit == "s"
+}
+test "a number without a unit" {
+    let (value, unit) = measure("25")?
+    assert value == 25 && unit == ""
+}
+test "a unit without a number cannot be read" { assert (try measure("m")).is_err() }
+test "a group of three" {
+    let (name, many) = group("Fl(3)")?
+    assert name == "Fl"
+    assert many == 3
+}
+test "no group is a group of one" { assert group("Oc")?.1 == 1 }
+test "a group needs its bracket" { assert (try group("Fl(3")).is_err() }
+test "a group of none cannot be read" { assert (try group("Fl(0)")).is_err() }
+test "a fixed light" { assert rhythm("F")? == .Fixed }
+test "an isophase light" { assert rhythm("Iso")? == .Isophase }
+test "a quick light" { assert rhythm("Q")? == .Quick }
+test "an unknown rhythm cannot be read" { assert (try rhythm("Mo")).is_err() }
+test "the four colours" {
+    assert colour("W") == .Some(.White)
+    assert colour("R") == .Some(.Red)
+    assert colour("G") == .Some(.Green)
+    assert colour("Y") == .Some(.Yellow)
+}
+test "a colour that is not on the chart" { assert colour("B").is_none() }
+test "a whole light" {
+    let light = read("Fl(2) W 10s 25m 18M")?
+    assert light.rhythm == .Flashing { group: 2 }
+    assert light.period == 10
+    assert light.height == 25
+    assert light.range == 18
+}
+test "a light without a colour is white" { assert read("Fl 5s")?.colour == .White }
+test "a red light" { assert read("Oc R 6s 9m 7M")?.colour == .Red }
+test "a fixed light has no period" { assert read("F G 4m 3M")?.period == 0 }
+test "a quick light has a period of one second" { assert read("Q W")?.period == 1 }
+test "a flashing light needs a period" { assert (try read("Fl W 25m")).is_err() }
+test "an unknown unit cannot be read" { assert (try read("Fl W 10x")).is_err() }
+test "an empty text is not a light" { assert (try read("  ")).is_err() }
+test "a light is written as a chart writes it" {
+    assert show(read("Fl(2)  W   10s 25m 18M")?) == "Fl(2) W 10s 25m 18M"
+}
+test "a colour is always written" { assert show(read("Iso 4s 12m 8M")?) == "Iso W 4s 12m 8M" }
+test "a group of one is not written" { assert show(read("Oc(1) Y 8s")?) == "Oc Y 8s" }

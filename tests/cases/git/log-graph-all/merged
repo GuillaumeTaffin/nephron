@@ -1,0 +1,18 @@
+*   5840b47 (HEAD -> main, tag: v1.1.0) Merge branch 'feature/readme'
+|\  
+| * d74dddb (feature/readme) docs: how to run the tests
+* | fd1d3fd chore: name the version
+|/  
+* 36e8d5a fix: refuse a quantity below zero
+| * e8f2169 (feature/discount) feat: prices in dollars by default
+| * 6c616e2 feat: ten of the same cost ten percent less
+|/  
+* b7ba475 feat(tax): rate of country 6
+* 85eed93 (spike/old-idea) feat(tax): rate of country 5
+* 6bc2068 feat(tax): rate of country 4
+* 941b52e feat(tax): rate of country 3
+* ebb9d18 feat(tax): rate of country 2
+* 5a82faa feat(tax): rate of country 1
+* ebdb8d3 feat: order what is in the cart
+* e8fdabf feat: keep a stock for each article
+* 21ab82d chore: start the shop

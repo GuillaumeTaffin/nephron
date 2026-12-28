@@ -1,0 +1,36 @@
+diff --git a/README.md b/README.md
+index dae0ca4..2f21f9d 100644
+--- a/README.md
++++ b/README.md
+@@ -2,3 +2,4 @@
+ 
+ A small shop, to try things.
+ Run the tests with `npm test`.
++no newline
+\ No newline at end of file
+diff --git a/src/stock.ts b/src/stock.ts
+index b425cd0..0713dbf 100644
+--- a/src/stock.ts
++++ b/src/stock.ts
+@@ -6,12 +6,12 @@ export function setStock(sku: string, count: number): void {
+ }
+ 
+ export function inStock(sku: string): number {
+-  return stock.get(sku) ?? 0;
++	return    stock.get(sku) ?? 0;
+ }
+ 
+ export function reserve(sku: string, count: number): boolean {
+   const left = inStock(sku) - count;
+   if (left < 0) return false;
+   stock.set(sku, left);
+-  return true;
++	return    true;
+ }
+diff --git a/src/version.ts b/src/version.ts
+index f5da581..42a32cb 100644
+--- a/src/version.ts
++++ b/src/version.ts
+@@ -1 +1 @@
+-export const VERSION = "1.1.0";
++export const VERSION = "1.1.0";

@@ -1,0 +1,538 @@
+test/config.js:88:        app.use(blog);
+test/config.js:96:        app.use(blog);
+test/config.js:113:        app.use(blog);
+test/config.js:134:        app.use(blog);
+test/exports.js:61:    app.use(function(req, res, next){
+test/exports.js:74:    app.use(function(req, res, next){
+test/req.ip.js:15:          app.use(function(req, res, next){
+test/req.ip.js:30:          app.use(function(req, res, next){
+test/req.ip.js:60:          app.use(sub);
+test/req.ip.js:77:          app.use(function(req, res, next){
+test/req.ip.js:94:        app.use(function(req, res, next){
+test/res.locals.js:11:      app.use(function(req, res){
+test/res.locals.js:25:    app.use(blog);
+test/res.locals.js:32:    app.use(function(req, res){
+test/res.redirect.js:12:      app.use(function(req, res){
+test/res.redirect.js:25:      app.use(function (req, res) {
+test/res.redirect.js:38:      app.use(function (req, res) {
+test/res.redirect.js:53:      app.use(function(req, res){
+test/res.redirect.js:68:      app.use(function(req, res){
+test/res.redirect.js:85:      app.use(function(req, res){
+test/res.redirect.js:100:      app.use(function(req, res){
+test/res.redirect.js:118:      app.use(function(req, res){
+test/res.redirect.js:134:      app.use(function(req, res){
+test/res.redirect.js:151:      app.use(function(req, res){
+test/res.redirect.js:166:      app.use(function(req, res){
+test/res.redirect.js:182:      app.use(function(req, res){
+test/res.redirect.js:199:      app.use(function(req, res){
+test/req.stale.js:12:      app.use(function(req, res){
+test/req.stale.js:26:      app.use(function(req, res){
+test/req.stale.js:41:      app.use(function(req, res){
+test/res.render.js:15:      app.use(function(req, res){
+test/res.render.js:30:      app.use(function(req, res){
+test/res.render.js:44:      app.use(function (req, res) {
+test/res.render.js:58:      app.use(function(req, res){
+test/res.render.js:72:      app.use(function (req, res) {
+test/res.render.js:76:      app.use(function (err, req, res, next) {
+test/res.render.js:97:      app.use(function(req, res){
+test/res.render.js:112:      app.use(function(req, res){
+test/res.render.js:127:      app.use(function(req, res){
+test/res.render.js:142:        app.use(function(req, res){
+test/res.render.js:146:        app.use(function(err, req, res, next){
+test/res.render.js:163:        app.use(function(req, res){
+test/res.render.js:179:        app.use(function(req, res){
+test/res.render.js:198:          app.use(function(req, res){
+test/res.render.js:216:          app.use(function(req, res){
+test/res.render.js:236:      app.use(function(req, res){
+test/res.render.js:251:      app.use(function(req, res){
+test/res.render.js:265:      app.use(function(req, res){
+test/res.render.js:281:      app.use(function(req, res){
+test/res.render.js:297:      app.use(function(req, res){
+test/res.render.js:314:      app.use(function(req, res){
+test/res.render.js:330:      app.use(function(req, res){
+test/res.render.js:350:      app.use(function(req, res){
+test/res.render.js:369:        app.use(function(req, res){
+test/app.routes.error.js:12:      app.use(function(req, res, next){
+test/express.static.js:281:        app.use(express.static(root, { 'fallthrough': true }))
+test/express.static.js:282:        app.use(function (req, res, next) {
+test/express.static.js:356:        app.use(express.static(root, { 'fallthrough': false }))
+test/express.static.js:357:        app.use(function (req, res, next) {
+test/express.static.js:471:      this.app.use(function (req, res, next) {
+test/express.static.js:476:      this.app.use(express.static(fixtures))
+test/express.static.js:544:      this.app.use(express.static(fixtures, { 'setHeaders': function (res) {
+test/express.static.js:695:      this.app.use('/users', express.static(fixtures + '/users'))
+test/express.static.js:709:      this.app.use('/static', express.static(fixtures))
+test/express.static.js:735:      this.app.use('/todo.txt', express.static(fixtures + '/todo.txt'))
+test/express.static.js:755:      app.use(function (req, res, next) {
+test/express.static.js:759:      app.use(express.static(fixtures))
+test/express.static.js:770:      this.app.use('/static', express.static(fixtures, { 'index': false }))
+test/express.static.js:771:      this.app.use(function (req, res, next) {
+test/express.static.js:808:  app.use(express.static(root, options))
+test/express.static.js:810:  app.use(function (req, res, next) {
+test/req.host.js:11:      app.use(function(req, res){
+test/req.host.js:24:      app.use(function(req, res){
+test/req.host.js:37:      app.use(function(req, res){
+test/req.host.js:50:      app.use(function(req, res){
+test/req.host.js:63:      app.use(function(req, res){
+test/req.host.js:79:        app.use(function(req, res){
+test/req.host.js:95:        app.use(function(req, res){
+test/req.host.js:111:        app.use(function(req, res){
+test/req.host.js:127:          app.use(function (req, res) {
+test/req.host.js:144:        app.use(function(req, res){
+test/app.request.js:16:      app.use(function(req, res){
+test/req.signedCookies.js:12:      app.use(cookieParser('secret'));
+test/req.signedCookies.js:14:      app.use(function(req, res){
+test/res.json.js:12:      app.use(function(req, res){
+test/res.json.js:39:        app.use(function(req, res){
+test/res.json.js:52:        app.use(function(req, res){
+test/res.json.js:65:        app.use(function(req, res){
+test/res.json.js:80:        app.use(function(req, res){
+test/res.json.js:95:        app.use(function(req, res){
+test/res.json.js:117:        app.use(function (req, res) {
+test/res.json.js:132:        app.use(function (req, res) {
+test/res.json.js:153:        app.use(function(req, res){
+test/res.json.js:175:        app.use(function(req, res){
+test/res.append.js:12:      app.use(function (req, res, next) {
+test/res.append.js:17:      app.use(function (req, res) {
+test/res.append.js:32:      app.use(function (req, res, next) {
+test/res.append.js:47:      app.use(function (req, res, next) {
+test/res.append.js:53:      app.use(function (req, res) {
+test/res.append.js:68:      app.use(function (req, res, next) {
+test/res.append.js:73:      app.use(function(req, res){
+test/res.append.js:88:      app.use(function (req, res) {
+test/res.append.js:104:      app.use(function (req, res, next) {
+test/res.append.js:109:      app.use(function (req, res) {
+test/express.text.js:25:    app.use(function (req, res, next) {
+test/express.text.js:30:    app.use(express.text())
+test/express.text.js:63:    app.use(express.text())
+test/express.text.js:64:    app.use(express.text())
+test/express.text.js:365:      app.use(function (req, res, next) {
+test/express.text.js:370:      app.use(express.text())
+test/express.text.js:372:      app.use(function (req, res, next) {
+test/express.text.js:382:      app.use(function (err, req, res, next) {
+test/express.text.js:552:  app.use(express.text(options))
+test/express.text.js:554:  app.use(function (err, req, res, next) {
+test/express.raw.js:26:    app.use(function (req, res, next) {
+test/express.raw.js:31:    app.use(express.raw())
+test/express.raw.js:68:    app.use(express.raw())
+test/express.raw.js:69:    app.use(express.raw())
+test/express.raw.js:333:      app.use(function (req, res, next) {
+test/express.raw.js:338:      app.use(express.raw())
+test/express.raw.js:340:      app.use(function (req, res, next) {
+test/express.raw.js:350:      app.use(function (err, req, res, next) {
+test/express.raw.js:495:  app.use(express.raw(options))
+test/express.raw.js:497:  app.use(function (err, req, res, next) {
+test/res.format.js:100:      app.use(function(req, res, next){
+test/res.format.js:108:      app.use(function(err, req, res, next){
+test/res.format.js:134:        app.use(function (req, res, next) {
+test/res.format.js:175:      app.use(router)
+test/res.get.js:11:      app.use(function (req, res) {
+test/res.cookie.js:12:      app.use(function(req, res){
+test/res.cookie.js:27:      app.use(function(req, res){
+test/res.cookie.js:40:      app.use(function(req, res){
+test/res.cookie.js:58:      app.use(function(req, res){
+test/res.cookie.js:73:        app.use(function (req, res) {
+test/res.cookie.js:88:        app.use(function (req, res) {
+test/res.cookie.js:104:        app.use(function(req, res){
+test/res.cookie.js:118:        app.use(function(req, res){
+test/res.cookie.js:134:        app.use(function(req, res){
+test/res.cookie.js:147:        app.use(function (req, res) {
+test/res.cookie.js:162:        app.use(function (req, res) {
+test/res.cookie.js:177:        app.use(function (req, res) {
+test/res.cookie.js:192:        app.use(function (req, res) {
+test/res.cookie.js:206:        app.use(function (req, res) {
+test/res.cookie.js:220:        app.use(function (req, res) {
+test/res.cookie.js:234:        app.use(function (req, res) {
+test/res.cookie.js:249:        app.use(cookieParser('foo bar baz'));
+test/res.cookie.js:251:        app.use(function(req, res){
+test/res.cookie.js:266:        app.use(cookieParser());
+test/res.cookie.js:268:        app.use(function(req, res){
+test/res.cookie.js:282:        app.use(cookieParser('foo bar baz'));
+test/res.cookie.js:284:        app.use(function(req, res){
+test/req.accepts.js:11:      app.use(function(req, res, next){
+test/req.accepts.js:23:      app.use(function(req, res, next){
+test/req.accepts.js:36:      app.use(function(req, res, next){
+test/req.accepts.js:50:    app.use(function(req, res, next){
+test/req.accepts.js:64:      app.use(function(req, res, next){
+test/req.accepts.js:76:      app.use(function(req, res, next){
+test/req.accepts.js:89:      app.use(function(req, res, next){
+test/req.accepts.js:102:      app.use(function(req, res, next){
+test/req.accepts.js:115:      app.use(function(req, res, next){
+test/res.set.js:11:      app.use(function(req, res){
+test/res.set.js:24:      app.use(function (req, res) {
+test/res.set.js:40:      app.use(function(req, res){
+test/res.set.js:53:      app.use(function (req, res) {
+test/res.set.js:67:      app.use(function (req, res) {
+test/res.set.js:81:      app.use(function (req, res) {
+test/res.set.js:96:      app.use(function(req, res){
+test/res.set.js:113:      app.use(function (req, res) {
+test/app.use.js:18:    app.use(blog);
+test/app.use.js:30:      app.use(blog);
+test/app.use.js:51:      app.use('/blog', blog);
+test/app.use.js:52:      app.use('/forum', forum);
+test/app.use.js:67:      app.use('/blog', blog);
+test/app.use.js:79:      app.use('/post/:article', blog);
+test/app.use.js:115:      app.use('/post/:article', fn1, other, fn2, blog);
+test/app.use.js:139:      app.use(fn1, fn2, function fn3(req, res) {
+test/app.use.js:156:      app.use(function (req, res) {
+test/app.use.js:191:      app.use([fn1, fn2, fn3]);
+test/app.use.js:219:      app.use([fn1, fn2], [fn3]);
+test/app.use.js:247:      app.use([[fn1], fn2], [fn3]);
+test/app.use.js:261:      assert.throws(function () { app.use('/') }, 'TypeError: app.use() requires a middleware function')
+test/app.use.js:266:      assert.throws(function () { app.use('/', 'foo') }, /argument handler must be a function/)
+test/app.use.js:271:      assert.throws(function () { app.use('/', 42) }, /argument handler must be a function/)
+test/app.use.js:276:      assert.throws(function () { app.use('/', null) }, /argument handler must be a function/)
+test/app.use.js:281:      assert.throws(function () { app.use('/', new Date()) }, /argument handler must be a function/)
+test/app.use.js:287:      app.use('/foo', function (req, res) {
+test/app.use.js:309:      app.use('/foo', fn1, fn2, function fn3(req, res) {
+test/app.use.js:326:      app.use('/foo', function (req, res) {
+test/app.use.js:347:      app.use('/foo/', function (req, res) {
+test/app.use.js:382:      app.use('/foo', [fn1, fn2, fn3]);
+test/app.use.js:410:      app.use('/foo', [fn1, fn2], [fn3]);
+test/app.use.js:438:      app.use('/foo', [fn1, [fn2]], [fn3]);
+test/app.use.js:452:      app.use(['/foo/', '/bar'], function (req, res) {
+test/app.use.js:488:      app.use(['/foo/', '/bar'], [[fn1], fn2], [fn3]);
+test/app.use.js:509:      app.use(/^\/[a-z]oo/, function (req, res) {
+test/app.use.js:533:      app.use('', function (req, res) {
+test/res.vary.js:12:      app.use(function (req, res) {
+test/res.vary.js:27:      app.use(function (req, res) {
+test/res.vary.js:43:      app.use(function (req, res) {
+test/res.vary.js:59:      app.use(function (req, res) {
+test/res.vary.js:75:      app.use(function (req, res) {
+test/express.urlencoded.js:26:    app.use(function (req, res, next) {
+test/express.urlencoded.js:31:    app.use(express.urlencoded())
+test/express.urlencoded.js:65:    app.use(express.urlencoded())
+test/express.urlencoded.js:66:    app.use(express.urlencoded())
+test/express.urlencoded.js:611:      app.use(function (req, res, next) {
+test/express.urlencoded.js:616:      app.use(express.urlencoded())
+test/express.urlencoded.js:618:      app.use(function (req, res, next) {
+test/express.urlencoded.js:628:      app.use(function (err, req, res, next) {
+test/express.urlencoded.js:808:  app.use(express.urlencoded(options))
+test/express.urlencoded.js:810:  app.use(function (err, req, res, next) {
+test/res.attachment.js:13:      app.use(function(req, res){
+test/res.attachment.js:27:      app.use(function(req, res){
+test/res.attachment.js:40:      app.use(function(req, res){
+test/res.attachment.js:53:      app.use(function(req, res){
+test/res.attachment.js:66:      app.use(function(req, res){
+test/res.attachment.js:81:      app.use(function(req, res){
+test/res.attachment.js:95:      app.use(function(req, res){
+test/res.attachment.js:109:      app.use(function(req, res){
+test/express.json.js:55:    app.use(function (req, res, next) {
+test/express.json.js:60:    app.use(express.json())
+test/express.json.js:76:    app.use(express.json())
+test/express.json.js:77:    app.use(express.json())
+test/express.json.js:508:      app.use(function (req, res, next) {
+test/express.json.js:513:      app.use(express.json())
+test/express.json.js:515:      app.use(function (req, res, next) {
+test/express.json.js:525:      app.use(function (err, req, res, next) {
+test/express.json.js:725:  app.use(express.json(options))
+test/express.json.js:727:  app.use(function (err, req, res, next) {
+test/res.sendFile.js:106:      app.use(function (req, res) {
+test/res.sendFile.js:136:      app.use(function (req, res) {
+test/res.sendFile.js:152:      app.use(function (req, res) {
+test/res.sendFile.js:162:      app.use(function (err, req, res, next) {
+test/res.sendFile.js:192:      app.use(function (req, res) {
+test/res.sendFile.js:217:        app.use(function (req, res) {
+test/res.sendFile.js:240:      app.use(function (req, res) {
+test/res.sendFile.js:268:      app.use(function (req, res) {
+test/res.sendFile.js:296:      app.use(function (req, res) {
+test/res.sendFile.js:319:      app.use(function (req, res) {
+test/res.sendFile.js:342:      app.use(function (req, res) {
+test/res.sendFile.js:355:      app.use(function (req, res) {
+test/res.sendFile.js:375:      app.use(function (req, res) {
+test/res.sendFile.js:392:        app.use(function (req, res, next) {
+test/res.sendFile.js:397:        app.use(function (req, res) {
+test/res.sendFile.js:418:        app.use(function (req, res, next) {
+test/res.sendFile.js:423:        app.use(function (req, res) {
+test/res.sendFile.js:457:          app.use(function (req, res) {
+test/res.sendFile.js:474:          app.use(function (req, res) {
+test/res.sendFile.js:491:          app.use(function (req, res) {
+test/res.sendFile.js:507:          app.use(function (req, res) {
+test/res.sendFile.js:526:          app.use(function (req, res) {
+test/res.sendFile.js:544:          app.use(function (req, res) {
+test/res.sendFile.js:564:          app.use(function (req, res) {
+test/res.sendFile.js:582:          app.use(function (req, res) {
+test/res.sendFile.js:600:          app.use(function (req, res) {
+test/res.sendFile.js:619:        app.use(function (req, res) {
+test/res.sendFile.js:639:        app.use(function (req, res) {
+test/res.sendFile.js:658:        app.use(function (req, res) {
+test/res.sendFile.js:676:        app.use(function (req, res) {
+test/res.sendFile.js:697:          app.use(function (req, res) {
+test/res.sendFile.js:715:          app.use(function (req, res) {
+test/res.sendFile.js:735:          app.use(function (req, res) {
+test/res.sendFile.js:751:          app.use(function (req, res) {
+test/res.sendFile.js:768:          app.use(function (req, res) {
+test/res.sendFile.js:784:          app.use(function (req, res) {
+test/res.sendFile.js:804:        app.use(function (req, res) {
+test/res.sendFile.js:820:        app.use(function (req, res) {
+test/res.sendFile.js:836:        app.use(function (req, res) {
+test/res.sendFile.js:852:        app.use(function (req, res) {
+test/res.sendFile.js:869:          app.use(function (req, res) {
+test/res.sendFile.js:888:          app.use(function (req, res) {
+test/res.sendFile.js:904:          app.use(function (req, res) {
+test/res.sendFile.js:920:          app.use(function (req, res) {
+test/res.sendFile.js:936:          app.use(function (req, res) {
+test/res.sendFile.js:955:        app.use(function (req, res) {
+test/res.sendFile.js:969:        app.use(function (req, res) {
+test/res.sendFile.js:983:        app.use(function (req, res) {
+test/res.sendFile.js:997:        app.use(function (req, res) {
+test/res.sendFile.js:1014:  app.use(function (req, res) {
+test/req.range.js:11:      app.use(function (req, res) {
+test/req.range.js:24:      app.use(function (req, res) {
+test/req.range.js:37:      app.use(function (req, res) {
+test/req.range.js:50:      app.use(function (req, res) {
+test/req.range.js:63:      app.use(function (req, res) {
+test/req.range.js:76:      app.use(function (req, res) {
+test/req.range.js:91:        app.use(function (req, res) {
+test/req.ips.js:15:          app.use(function(req, res, next){
+test/req.ips.js:30:          app.use(function(req, res, next){
+test/req.ips.js:45:          app.use(function(req, res, next){
+test/req.ips.js:61:        app.use(function(req, res, next){
+test/app.router.js:68:      app.use(function (req, res, next) {
+test/app.router.js:149:    app.use(function (req, res, next) {
+test/app.router.js:159:    app.use(function (req, res, next) {
+test/app.router.js:217:      app.use(/\/api.*/, function (req, res, next) {
+test/app.router.js:221:      app.use(/api/, function (req, res, next) {
+test/app.router.js:225:      app.use(/\/test/, function (req, res, next) {
+test/app.router.js:229:      app.use(function (req, res) {
+test/app.router.js:296:      app.use('/user/:user', router);
+test/app.router.js:312:      app.use('/user/:user', router);
+test/app.router.js:328:      app.use('/user/:thing', router);
+test/app.router.js:344:      app.use(/^\/user\/id:(\d+)/, router);
+test/app.router.js:360:      app.use(/^\/user\/id:(\d+)\/name:(\w+)/, router);
+test/app.router.js:376:      app.use(/\/user\/id:(\d+)/, router);
+test/app.router.js:392:      app.use('/user/', function (req, res, next) {
+test/app.router.js:410:      app.use(/\/user\/id:(\d+)/, function (req, res, next) {
+test/app.router.js:456:        app.use(function (req, res, next) {
+test/app.router.js:476:        app.use('/user/', function (req, res, next) {
+test/app.router.js:510:        app.use('/user/', function (req, res) {
+test/app.router.js:524:        app.use('/user', function (req, res) {
+test/app.router.js:538:        app.use('/user', function (req, res) {
+test/app.router.js:890:      app.use(router)
+test/app.router.js:926:      app.use(function (err, req, res, next) {
+test/app.router.js:955:      app.use(function (err, req, res, next) {
+test/app.router.js:978:      app.use(router)
+test/app.router.js:997:      app.use(router)
+test/app.router.js:1017:      app.use(router)
+test/app.router.js:1041:        app.use(router)
+test/app.router.js:1064:        app.use(router)
+test/app.router.js:1088:        app.use(router)
+test/app.router.js:1129:    app.use(function (req, res, next) {
+test/app.router.js:1144:    app.use(function (req, res, next) {
+test/app.router.js:1170:    app.use(function (req, res, next) {
+test/res.type.js:11:      app.use(function(req, res){
+test/res.type.js:24:      app.use(function(req, res){
+test/res.type.js:36:      app.use(function(req, res){
+test/res.type.js:50:        app.use(function(req, res){
+test/res.type.js:63:        app.use(function(req, res){
+test/res.type.js:76:        app.use(function(req, res){
+test/res.type.js:89:        app.use(function(req, res){
+test/res.type.js:102:        app.use(function(req, res){
+test/res.location.js:13:      app.use(function(req, res){
+test/res.location.js:26:      app.use(function(req, res){
+test/res.location.js:39:      app.use(function (req, res) {
+test/res.location.js:51:      app.use(function (req, res) {
+test/res.location.js:63:      app.use(function (req, res) {
+test/res.location.js:75:      app.use(function (req, res) {
+test/res.location.js:87:      app.use(function (req, res) {
+test/res.location.js:99:      app.use(function (req, res) {
+test/res.location.js:114:        app.use(function(req, res){
+test/res.location.js:129:      app.use(function (req, res) {
+test/req.hostname.js:11:      app.use(function(req, res){
+test/req.hostname.js:24:      app.use(function(req, res){
+test/req.hostname.js:37:      app.use(function(req, res){
+test/req.hostname.js:50:      app.use(function(req, res){
+test/req.hostname.js:63:      app.use(function(req, res){
+test/req.hostname.js:79:        app.use(function(req, res){
+test/req.hostname.js:95:        app.use(function(req, res){
+test/req.hostname.js:111:        app.use(function(req, res){
+test/req.hostname.js:127:          app.use(function (req, res) {
+test/req.hostname.js:143:          app.use(function (req, res) {
+test/req.hostname.js:159:          app.use(function (req, res) {
+test/req.hostname.js:176:        app.use(function(req, res){
+test/req.fresh.js:13:      app.use(function(req, res){
+test/req.fresh.js:27:      app.use(function(req, res){
+test/req.fresh.js:42:      app.use(function(req, res){
+test/req.fresh.js:58:      app.use(function(req, res){
+test/req.fresh.js:76:      app.use(function(req, res){
+test/req.fresh.js:94:      app.use(function(req, res) {
+test/app.response.js:16:      app.use(function(req, res){
+test/res.jsonp.js:13:      app.use(function(req, res){
+test/res.jsonp.js:26:      app.use(function(req, res){
+test/res.jsonp.js:39:      app.use(function(req, res){
+test/res.jsonp.js:54:      app.use(function(req, res){
+test/res.jsonp.js:67:      app.use(function(req, res){
+test/res.jsonp.js:80:      app.use(function(req, res){
+test/res.jsonp.js:93:      app.use(function(req, res){
+test/res.jsonp.js:106:      app.use(function(req, res){
+test/res.jsonp.js:119:      app.use(function(req, res){
+test/res.jsonp.js:164:        app.use(function (req, res) {
+test/res.jsonp.js:179:        app.use(function (req, res) {
+test/res.jsonp.js:194:        app.use(function (req, res) {
+test/res.jsonp.js:209:        app.use(function (req, res) {
+test/res.jsonp.js:224:        app.use(function (req, res) {
+test/res.jsonp.js:241:        app.use(function (req, res) {
+test/res.jsonp.js:259:        app.use(function (req, res) {
+test/res.jsonp.js:267:        app.use(function (err, req, res, next) {
+test/res.jsonp.js:283:        app.use(function (req, res) {
+test/res.jsonp.js:298:        app.use(function (req, res) {
+test/res.jsonp.js:320:        app.use(function (req, res) {
+test/res.jsonp.js:335:        app.use(function (req, res) {
+test/res.jsonp.js:356:        app.use(function(req, res){
+test/res.jsonp.js:378:        app.use(function(req, res){
+test/res.status.js:11:      app.use(function (req, res) {
+test/res.status.js:25:        app.use(function (req, res) {
+test/res.status.js:37:        app.use(function (req, res) {
+test/res.status.js:49:        app.use(function (req, res) {
+test/res.status.js:61:        app.use(function (req, res) {
+test/res.status.js:73:        app.use(function (req, res) {
+test/res.status.js:85:        app.use(function (req, res) {
+test/res.status.js:97:        app.use(function (req, res) {
+test/res.status.js:109:        app.use(function (req, res) {
+test/res.status.js:123:        app.use(function (req, res) {
+test/res.status.js:135:        app.use(function (req, res) {
+test/res.status.js:147:        app.use(function (req, res) {
+test/res.status.js:159:        app.use(function (req, res) {
+test/res.status.js:171:        app.use(function (req, res) {
+test/res.status.js:183:        app.use(function (req, res) {
+test/res.status.js:195:        app.use(function (req, res) {
+test/req.acceptsCharsets.js:12:        app.use(function(req, res, next){
+test/req.acceptsCharsets.js:26:        app.use(function(req, res, next){
+test/req.acceptsCharsets.js:39:        app.use(function(req, res, next){
+test/req.acceptsCharsets.js:52:        app.use(function(req, res, next){
+test/app.param.js:79:      app.use(function(req, res) {
+test/app.param.js:107:      app.use(function(req, res) {
+test/app.param.js:284:      app.use(function(err, req, res, next) {
+test/app.param.js:314:      app.use(function(req, res) {
+test/req.is.js:12:    app.use(function (req, res) {
+test/req.is.js:26:      app.use(function (req, res) {
+test/req.is.js:40:      app.use(function (req, res) {
+test/req.is.js:54:      app.use(function (req, res) {
+test/req.is.js:68:      app.use(function (req, res) {
+test/req.is.js:84:      app.use(function (req, res) {
+test/req.is.js:99:      app.use(function (req, res) {
+test/req.is.js:116:      app.use(function (req, res) {
+test/req.is.js:131:      app.use(function (req, res) {
+test/req.is.js:153:      app.use(function (req, res) {
+test/req.is.js:167:      app.use(function (req, res) {
+test/req.is.js:181:      app.use(function (req, res) {
+test/req.is.js:197:      app.use(function (req, res) {
+test/req.is.js:211:      app.use(function (req, res) {
+test/req.is.js:225:      app.use(function (req, res) {
+test/req.is.js:241:      app.use(function (req, res) {
+test/req.is.js:261:      app.use(function (req, res) {
+test/req.is.js:277:    app.use(function (req, res) {
+test/res.download.js:20:      app.use(function(req, res){
+test/res.download.js:63:      app.use(function(req, res){
+test/res.download.js:80:      app.use(function(req, res){
+test/res.download.js:97:        app.use(function (req, res, next) {
+test/res.download.js:102:        app.use(function (req, res) {
+test/res.download.js:124:        app.use(function (req, res, next) {
+test/res.download.js:129:        app.use(function (req, res) {
+test/res.download.js:155:      app.use(function (req, res) {
+test/res.download.js:175:        app.use(function (req, res) {
+test/res.download.js:195:        app.use(function (req, res) {
+test/res.download.js:214:        app.use(function (req, res) {
+test/res.download.js:232:        app.use(function (req, res) {
+test/res.download.js:251:          app.use(function (req, res) {
+test/res.download.js:269:          app.use(function (req, res) {
+test/res.download.js:290:        app.use(function (req, res) {
+test/res.download.js:307:        app.use(function (req, res) {
+test/res.download.js:324:        app.use(function (req, res) {
+test/res.download.js:343:        app.use(function (req, res) {
+test/res.download.js:363:      app.use(function(req, res){
+test/res.download.js:381:      app.use(function (req, res) {
+test/res.download.js:396:      app.use(function (req, res) {
+test/res.download.js:416:        app.use(function (req, res) {
+test/res.download.js:436:        app.use(function (req, res) {
+test/res.download.js:459:      app.use(function (req, res, next) {
+test/res.download.js:474:      app.use(function (req, res, next) {
+test/app.js:32:    app.use('/blog', blog);
+test/app.js:48:    app.use('/blog', blog);
+test/app.js:49:    app.use(fallback);
+test/app.js:65:    app.use('/blog', blog);
+test/req.subdomains.js:12:        app.use(function(req, res){
+test/req.subdomains.js:25:        app.use(function(req, res){
+test/req.subdomains.js:38:        app.use(function(req, res){
+test/req.subdomains.js:53:        app.use(function(req, res){
+test/req.subdomains.js:68:        app.use(function(req, res){
+test/req.subdomains.js:84:        app.use(function (req, res) {
+test/req.subdomains.js:101:          app.use(function(req, res){
+test/req.subdomains.js:115:          app.use(function(req, res){
+test/req.subdomains.js:129:          app.use(function(req, res){
+test/req.subdomains.js:145:          app.use(function(req, res){
+test/req.subdomains.js:161:          app.use(function(req, res){
+test/app.options.js:67:    app.use(router);
+test/app.options.js:83:      app.use(function (req, res, next) {
+test/app.options.js:87:      app.use(router);
+test/app.options.js:88:      app.use(function (err, req, res, next) {
+test/res.links.js:11:      app.use(function (req, res) {
+test/res.links.js:28:      app.use(function (req, res) {
+test/res.links.js:50:      app.use(function (req, res) {
+test/res.clearCookie.js:11:      app.use(function(req, res){
+test/res.clearCookie.js:26:      app.use(function(req, res){
+test/res.clearCookie.js:39:      app.use(function(req, res){
+test/res.clearCookie.js:52:      app.use(function(req, res){
+test/res.sendStatus.js:11:      app.use(function(req, res){
+test/res.sendStatus.js:23:      app.use(function(req, res){
+test/res.sendStatus.js:35:      app.use(function (req, res) {
+test/req.path.js:11:      app.use(function(req, res){
+test/req.query.js:101:  app.use(function (req, res) {
+test/res.send.js:17:      app.use(function(req, res){
+test/res.send.js:31:      app.use(function(req, res){
+test/res.send.js:46:      app.use(function(req, res){
+test/res.send.js:60:      app.use(function(req, res){
+test/res.send.js:75:      app.use(function(req, res){
+test/res.send.js:88:      app.use(function (req, res) {
+test/res.send.js:102:      app.use(function(req, res){
+test/res.send.js:115:      app.use(function(req, res){
+test/res.send.js:128:      app.use(function(req, res){
+test/res.send.js:141:      app.use(function(req, res){
+test/res.send.js:154:      app.use(function(req, res){
+test/res.send.js:169:      app.use(function(req, res){
+test/res.send.js:184:      app.use(function (req, res) {
+test/res.send.js:197:      app.use(function(req, res){
+test/res.send.js:209:      app.use(function(req, res){
+test/res.send.js:223:      app.use(function (req, res) {
+test/res.send.js:238:      app.use(function(req, res){
+test/res.send.js:253:      app.use(function(req, res){
+test/res.send.js:269:      app.use(function(req, res){
+test/res.send.js:286:      app.use(function (req, res) {
+test/res.send.js:302:      app.use(function(req, res){
+test/res.send.js:319:    app.use(function(req, res, next){
+test/res.send.js:334:    app.use(function(req, res){
+test/res.send.js:350:    app.use(function(req, res, next){
+test/res.send.js:366:    app.use(function(req, res){
+test/res.send.js:378:    app.use(function (req, res) {
+test/res.send.js:392:        app.use(function (req, res) {
+test/res.send.js:427:        app.use(function (req, res) {
+test/res.send.js:442:        app.use(function (req, res) {
+test/res.send.js:458:        app.use(function (req, res) {
+test/res.send.js:474:        app.use(function (req, res) {
+test/res.send.js:491:        app.use(function (req, res) {
+test/res.send.js:509:        app.use(function (req, res) {
+test/res.send.js:527:        app.use(function (req, res) {
+test/res.send.js:544:        app.use(function (req, res) {
+test/res.send.js:567:        app.use(function (req, res) {
+test/res.send.js:584:        app.use(function (req, res) {
+test/res.send.js:608:        app.use(function(_, res){
+test/res.send.js:623:      app.use(function(_, res){
+test/req.protocol.js:11:      app.use(function(req, res){
+test/req.protocol.js:26:        app.use(function(req, res){
+test/req.protocol.js:41:        app.use(function(req, res){
+test/req.protocol.js:56:        app.use(function(req, res){
+test/req.protocol.js:71:        app.use(function(req, res){
+test/req.protocol.js:86:          app.use(function (req, res) {
+test/req.protocol.js:102:        app.use(function(req, res){
+test/middleware.basic.js:13:      app.use(function(req, res, next){
+test/middleware.basic.js:18:      app.use(function(req, res, next){
+test/middleware.basic.js:23:      app.use(function(req, res){
+test/req.get.js:12:      app.use(function(req, res){
+test/req.get.js:26:      app.use(function(req, res){
+test/req.get.js:39:      app.use(function (req, res) {
+test/req.get.js:51:      app.use(function (req, res) {
+test/req.baseUrl.js:27:      app.use('/:a', sub)
+test/req.baseUrl.js:45:      app.use('/:a', sub1)
+test/req.baseUrl.js:73:      app.use(function(req, res, next){
+test/req.baseUrl.js:77:      app.use('/:a', sub1)
+test/req.baseUrl.js:78:      app.use(function(req, res, next){

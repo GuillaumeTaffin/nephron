@@ -1,0 +1,10 @@
+{
+ "must": [
+  "feature/discount",
+  "not fully merged"
+ ],
+ "nice": [
+  "git branch -D feature/discount"
+ ],
+ "note": "exit 1: not deleted"
+}

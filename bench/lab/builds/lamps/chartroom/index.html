@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lamps</title>
+  </head>
+  <body>
+    <label>A light, as on a chart <input id="light" value="Fl(2) W 10s 25m 18M" /></label>
+    <output id="state"></output>
+    <script type="module">
+      const { instance } = await WebAssembly.instantiateStreaming(fetch("../dist/web/chart.wasm"));
+      const wasm = instance.exports;
+      const light = document.querySelector("#light");
+      const start = Date.now();
+
+      setInterval(() => {
+        const text = new TextEncoder().encode(light.value);
+        const at = wasm.blood_alloc(text.length, 16) >>> 0;
+        new Uint8Array(wasm.memory.buffer, at, text.length).set(text);
+        const tenths = BigInt(Math.floor((Date.now() - start) / 100));
+        const lit = wasm.lamp_is_lit(at, text.length, tenths);
+        wasm.blood_free(at, text.length);
+        document.querySelector("#state").textContent = ["dark", "lit", "not a light"][lit];
+      }, 100);
+    </script>
+  </body>
+</html>

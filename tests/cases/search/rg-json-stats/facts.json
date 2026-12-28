@@ -1,0 +1,51 @@
+{
+ "must": [
+  "59 matches",
+  "59 matched lines",
+  "6 files contained matches",
+  "apps/server/src/provider/Layers/ProviderSessionDirectory.test.ts",
+  "apps/server/src/provider/Layers/ProviderService.test.ts",
+  "apps/server/src/provider/Layers/ProviderAdapterRegistry.test.ts",
+  "apps/server/src/provider/Layers/CodexAdapter.test.ts",
+  "apps/server/integration/OrchestrationEngineHarness.integration.ts",
+  "apps/server/integration/providerService.integration.test.ts",
+  [
+   "24:    Layer.provide(persistenceLayer),",
+   "24: Layer.provide(persistenceLayer),",
+   "24:Layer.provide(persistenceLayer),",
+   "24  Layer.provide(persistenceLayer),"
+  ],
+  [
+   "230:    Layer.provide(SqlitePersistenceMemory),",
+   "230: Layer.provide(SqlitePersistenceMemory),",
+   "230:Layer.provide(SqlitePersistenceMemory),",
+   "230  Layer.provide(SqlitePersistenceMemory),"
+  ],
+  [
+   "32:    Layer.provide(",
+   "32: Layer.provide(",
+   "32:Layer.provide(",
+   "32  Layer.provide("
+  ],
+  [
+   "152:    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),",
+   "152: Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),",
+   "152:Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),",
+   "152  Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),"
+  ],
+  [
+   "227:      Layer.provide(OrchestrationProjectionPipelineLive),",
+   "227: Layer.provide(OrchestrationProjectionPipelineLive),",
+   "227:Layer.provide(OrchestrationProjectionPipelineLive),",
+   "227  Layer.provide(OrchestrationProjectionPipelineLive),"
+  ],
+  [
+   "57:    Layer.provide(ProviderSessionRuntimeRepositoryLive),",
+   "57: Layer.provide(ProviderSessionRuntimeRepositoryLive),",
+   "57:Layer.provide(ProviderSessionRuntimeRepositoryLive),",
+   "57  Layer.provide(ProviderSessionRuntimeRepositoryLive),"
+  ]
+ ],
+ "nice": [],
+ "note": "59 hits in 6 files; must = every file, and the first hit of each. --stats asked for: the counts are part of the answer"
+}

@@ -1,0 +1,13 @@
+{
+ "must": [
+  "packages/port/src/notice.test.ts",
+  "has room for 64 letters",
+  "notice.test.ts:8:33",
+  "Fog over the outer roads: ferries to F\u00f6hr sail every second hour",
+  "Fog over the outer roads: ferries to F\u00f6hr sail every\u2026",
+  "1 failed",
+  "279 passed"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

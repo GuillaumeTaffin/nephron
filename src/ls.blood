@@ -1,0 +1,313 @@
+/// `ls`: the owner and group that every line of a long listing repeats are said once, and numbered names as a range.
+/// The mode stays on its line: when it was said once too, models took it for missing.
+namespace nephron.ls
+
+pub fn shape(d: [u8]) -> Option<nephron.shape.Shaped> {
+    let l = nephron.text.Lines.of(d)
+    let rows: Vec<Row> = Vec.with_capacity(l.len())
+    let entries: u64 = 0
+    for i in 0..l.len() {
+        let row = parse(l.get(d, i))
+        if row.name > 0 { entries += 1 }
+        rows.push(row)
+    }
+    let short = if entries == 0 { names(d, l) } else { long(d, l, rows) }
+    let size = if short is .Some(s) { s.text.len() } else { d.len() }
+    if nephron.shape.whole(d, size) { return short }
+    .Some(if short is .Some(s) { thin(s.text.view_of(), entries > 0) } else { thin(d, entries > 0) })
+}
+
+/// Of names that only differ by their numbers, this many are kept at each end of a folder too large to show.
+const ENDS: u64 = 5
+
+/// A listing longer than an agent is shown: names alike but for their numbers are counted, the others all stay, and
+/// so does every file with a mode or an owner of its own. When it is not a `long` one, what looks like a size and a
+/// date is part of a name.
+priv fn thin(d: [u8], long: bool) -> nephron.shape.Shaped {
+    let l = nephron.text.Lines.of(d)
+    let groups: Map<str, u64> = Map.new()
+    let sizes: Vec<u64> = []
+    let group: Vec<u64> = Vec.with_capacity(l.len())
+    let folder: u64 = 0
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        if line.len() == 0 { folder += 1 }
+        let head = if long { size_at(line) } else { 0 }
+        let key = "$folder ${std.text.from_utf8_lossy(line[0..head])} ${alike(line, long)}"
+        let g = (try groups.get(key)).ok() ?? sizes.len()
+        if g == sizes.len() {
+            groups.insert(key, g)
+            sizes.push(0)
+        }
+        sizes[g] += 1
+        group.push(g)
+    }
+    let out = nephron.shape.Shaped.new(d.len() / 2)
+    let seen: Vec<u64> = Vec.filled(sizes.len(), 0)
+    let hidden: u64 = 0
+    for i in 0..l.len() {
+        let g = group[i]
+        seen[g] += 1
+        if sizes[g] < ENDS * 4 || l.get(d, i).len() == 0 || seen[g] <= ENDS || seen[g] > sizes[g] - ENDS {
+            out.text.push_bytes(l.get(d, i))
+            out.text.push_byte('\n')
+        } else {
+            hidden += 1
+            if seen[g] == ENDS + 1 {
+                out.text.push_str("… ${sizes[g] - ENDS * 2} more names like ${alike(l.get(d, i), long)}\n")
+            }
+        }
+    }
+    if hidden > 0 { out.cuts.push(nephron.text.count(hidden, "name", "names")) }
+    out
+}
+
+/// Where the size starts in a line of a long listing, `-rwxr-xr-x 1 1005 Dec 28 04:16 a b.txt` or the same without a
+/// mode. 0 in any other.
+priv fn size_at(line: [u8]) -> u64 {
+    let at: u64 = 0
+    while at < line.len() {
+        // `1005 Dec 28 04:16 `, `1005 Dec 28  2024 ` or `1005 2025-12-28 04:16 `
+        let end = nephron.text.digits(line, at)
+        if end > at && name_at(line, end) > 0 { return at }
+        at = spaces(line, word_end(line, at))
+        if !mode(line) { break }
+    }
+    0
+}
+
+/// Where the name starts behind a size that ends at `end`, or 0.
+priv fn name_at(line: [u8], end: u64) -> u64 {
+    let date = spaces(line, end)
+    if date == end || date + 12 > line.len() { return 0 }
+    let month = std.text.is_ascii_alpha(line[date]) && std.text.is_ascii_alpha(line[date + 1]) && std.text.is_ascii_alpha(line[date + 2]) && line[date + 3] == ' '
+    let words: u64 = if month { 3 } else if nephron.text.digits(line, date) == date + 4 && line[date + 4] == '-' { 2 } else { return 0 }
+    let at = date
+    for _ in 0..words { at = spaces(line, word_end(line, at)) }
+    if at < line.len() { at } else { 0 }
+}
+
+/// The name on a line, its numbers left out: `app-#-#.log`. Of what `ls` says itself, the reason.
+priv fn alike(line: [u8], long: bool) -> str {
+    let own = nephron.text.starts(line, "ls: ")
+    let from = if own { line.len() } else if long { name_at(line, nephron.text.digits(line, size_at(line))) } else { 0 }
+    while own && from > 0 && !(line[from - 1] == ' ' && (from < 2 || line[from - 2] == ':')) { from -= 1 }
+    let out = std.bytes.Bytes.new()
+    if own { out.push_str("ls: … ") }
+    let at = from
+    while at < line.len() {
+        let end = nephron.text.digits(line, at)
+        if end > at {
+            out.push_byte('#')
+            at = end
+        } else {
+            out.push_byte(line[at])
+            at += 1
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// Where the parts of one line of `ls -l` are. All at 0 when the line is something else.
+@derive(Copy)
+struct Row {
+    /// The mode and the link count end here: `-rw-r--r-- 1`.
+    links: u64
+    /// Where the count of links starts.
+    links_from: u64
+    /// The owner and the group, from..to.
+    owner: u64
+    owner_to: u64
+    group: u64
+    group_to: u64
+    /// Where the size starts. The date and the name follow it, as they are.
+    name: u64
+}
+
+const NOT_ONE: Row = Row { links: 0, links_from: 0, owner: 0, owner_to: 0, group: 0, group_to: 0, name: 0 }
+
+priv fn parse(line: [u8]) -> Row {
+    if line.len() < 20 || !mode(line) { return NOT_ONE }
+    let at = word_end(line, 0)
+    let links_from = spaces(line, at)
+    let links = nephron.text.digits(line, links_from)
+    if links == links_from || links >= line.len() || line[links] != ' ' { return NOT_ONE }
+    let owner = spaces(line, links)
+    let owner_to = word_end(line, owner)
+    let group = spaces(line, owner_to)
+    let group_to = word_end(line, group)
+    let size = spaces(line, group_to)
+    // A device has two numbers and no size; an owner's name may hold a blank. Left as they are.
+    if size >= line.len() || !nephron.text.is_digit(line[size]) { return NOT_ONE }
+    let end = word_end(line, size)
+    // `ls -lG` has no group: there the date would pass for the size.
+    if end >= line.len() || line[end - 1] == ',' || std.bytes.find_byte(line, size, end, '-') < end { return NOT_ONE }
+    Row { links, links_from, owner, owner_to, group, group_to, name: size }
+}
+
+priv fn mode(line: [u8]) -> bool {
+    if line.len() < 12 { return false }
+    let kinds = "-dlbcps"
+    if std.bytes.find_byte(kinds, 0, kinds.len(), line[0]) == kinds.len() { return false }
+    let marks = "-rwxsStT"
+    for i in 1..10u64 {
+        if std.bytes.find_byte(marks, 0, marks.len(), line[i]) == marks.len() { return false }
+    }
+    line[10] == ' ' || (line[11] == ' ' && (line[10] == '+' || line[10] == '.' || line[10] == '@'))
+}
+
+priv fn word_end(line: [u8], from: u64) -> u64 { std.bytes.find_byte(line, from, line.len(), ' ') }
+
+priv fn spaces(line: [u8], from: u64) -> u64 {
+    let at = from
+    while at < line.len() && line[at] == ' ' { at += 1 }
+    at
+}
+
+priv fn long(d: [u8], l: nephron.text.Lines, rows: Vec<Row>) -> Option<nephron.shape.Shaped> {
+    // The owner and group of most lines.
+    let seen: Map<str, u64> = Map.new()
+    let best = 0
+    let most: u64 = 0
+    for i in 0..l.len() {
+        if rows[i].name == 0 { continue }
+        let who = std.text.from_utf8_lossy(owner_of(l.get(d, i), rows[i]))
+        let n = ((try seen.get(who)).ok() ?? 0) + 1
+        seen.insert(who, n)
+        if n > most {
+            most = n
+            best = i
+        }
+    }
+    let out = nephron.shape.Shaped.new(d.len() / 2 + 128)
+    let line = l.get(d, best)
+    let row = rows[best]
+    out.text.push_str("[owner ")
+    out.text.push_bytes(line[row.owner..row.owner_to])
+    out.text.push_str(", group ")
+    out.text.push_bytes(line[row.group..row.group_to])
+    out.text.push_str(", unless a line says otherwise]\n")
+    let common = owner_of(line, row)
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        let row = rows[i]
+        if row.name == 0 {
+            out.text.push_bytes(line)
+        } else {
+            out.text.push_bytes(line[0..word_end(line, 0)])
+            out.text.push_byte(' ')
+            out.text.push_bytes(line[row.links_from..row.links])
+            out.text.push_byte(' ')
+            if !std.bytes.eq(owner_of(line, row), common) {
+                out.text.push_bytes(owner_of(line, row))
+                out.text.push_byte(' ')
+            }
+            out.text.push_bytes(line[row.name..line.len()])
+        }
+        out.text.push_byte('\n')
+    }
+    .Some(out)
+}
+
+/// `ann  staff`, as it stands: columns of one listing are padded alike.
+priv fn owner_of(line: [u8], row: Row) -> [u8] { line[row.owner..row.group_to] }
+
+/// Names that only differ by a number, one after the other without a hole, are worth a range from here on.
+const RANGE: u64 = 8
+
+/// Plain names, one on each line.
+priv fn names(d: [u8], l: nephron.text.Lines) -> Option<nephron.shape.Shaped> {
+    let out = nephron.shape.Shaped.new(d.len() / 2 + 64)
+    let ranged = false
+    let i: u64 = 0
+    while i < l.len() {
+        let end = i + 1
+        // The same one of its numbers all along: `1-4` and `2-4` do not follow `1-3`.
+        let number = follows(l.get(d, i), l.get(d, end))
+        while end < l.len() && number is .Some(_) && follows(l.get(d, end - 1), l.get(d, end)) == number { end += 1 }
+        if end - i < RANGE { end = i + 1 }
+        out.text.push_bytes(l.get(d, i))
+        if end - i >= RANGE {
+            ranged = true
+            out.text.push_str(" ... ")
+            out.text.push_bytes(l.get(d, end - 1))
+            out.text.push_str(" (${end - i} names, no number missing)")
+        }
+        out.text.push_byte('\n')
+        i = end
+    }
+    if ranged { .Some(out) } else { .None }
+}
+
+/// Where the number starts in `img_009.png` when `img_010.png` follows: of the same width, one more, and the rest alike.
+priv fn follows(a: [u8], b: [u8]) -> Option<u64> {
+    if a.len() != b.len() || a.len() == 0 { return .None }
+    // The last digit that differs, then the number around it.
+    let last = a.len()
+    while last > 0 && a[last - 1] == b[last - 1] { last -= 1 }
+    if last == 0 { return .None }
+    let to = last
+    let from = to
+    while from > 0 && nephron.text.is_digit(a[from - 1]) && nephron.text.is_digit(b[from - 1]) { from -= 1 }
+    if from == to || to - from > 14 || (to < a.len() && nephron.text.is_digit(a[to])) { return .None }
+    if std.bytes.eq(a[0..from], b[0..from]) && nephron.text.number(b, from, to) == nephron.text.number(a, from, to) + 1 { .Some(from) } else { .None }
+}
+
+priv fn text_of(d: [u8]) -> str {
+    if shape(d) is .Some(s) { std.text.from_utf8_lossy(s.text.view_of()) } else { "(raw)" }
+}
+
+test "a listing without a group is left alone" {
+    let d = "-rw-r--r-- 1 ann 1024 2026-12-28 07:48 a.txt\n".repeat(9)
+    assert text_of(d) == "(raw)" || text_of(d) == d
+}
+
+test "what a long listing repeats is said once" {
+    let d = "total 12\ndrwxr-xr-x  3 ann staff   96 Dec 28 04:16 .\n-rw-r--r--  1 ann staff    5 Dec  8 04:16 a b.txt\n-rw-r--r--  1 ann staff 1005 Dec 28 04:16 c\n-rw-r--r--@ 1 ann staff 1005 Dec 28 04:16 d\n-rw-r--r--  1 ann staff 7 Dec 28 04:16 e -> f\n"
+    assert text_of(d) == "[owner ann, group staff, unless a line says otherwise]\ntotal 12\ndrwxr-xr-x 3 96 Dec 28 04:16 .\n-rw-r--r-- 1 5 Dec  8 04:16 a b.txt\n-rw-r--r-- 1 1005 Dec 28 04:16 c\n-rw-r--r--@ 1 1005 Dec 28 04:16 d\n-rw-r--r-- 1 7 Dec 28 04:16 e -> f\n"
+}
+
+test "another owner is always named" {
+    let d = "-rw-r--r-- 1 ann ann 5 Dec 28 04:16 a\n-rw-r--r-- 1 ann ann 5 Dec 28 04:16 b\n-rw-r--r-- 1 root root 5 Dec 28 04:16 c\n-rw-r--r-- 1 ann ann 5 Dec 28 04:16 d\n"
+    assert text_of(d) == "[owner ann, group ann, unless a line says otherwise]\n-rw-r--r-- 1 5 Dec 28 04:16 a\n-rw-r--r-- 1 5 Dec 28 04:16 b\n-rw-r--r-- 1 root root 5 Dec 28 04:16 c\n-rw-r--r-- 1 5 Dec 28 04:16 d\n"
+}
+
+test "a listing too long to be shown keeps every name that stands apart" {
+    let d = "current.log\n"
+    for n in 0..4000u64 { d.push("app-${n * 7}.log\n") }
+    d.push("zebra\n")
+    let .Some(s) = shape(d) else { assert false; return }
+    assert text_of(d) == "current.log\napp-0.log\napp-7.log\napp-14.log\napp-21.log\napp-28.log\n… 3990 more names like app-#.log\napp-27958.log\napp-27965.log\napp-27972.log\napp-27979.log\napp-27986.log\napp-27993.log\nzebra\n" || s.text.len() < 400
+    assert s.cuts.len() == 1 && s.cuts[0] == "3990 names"
+}
+
+test "a name may look like a size and a date" {
+    let d = "d\n"
+    for n in 100..999u64 { d.push("$n ABC ${if n == 185 { "WARNING" } else { "regular" }} ignored ${n * 7} and more to make it longer\n") }
+    let text = text_of(d)
+    assert text.starts_with("d\n") && text.contains("\n185 ABC WARNING ignored ") && text.contains(" more names like # ABC regular ignored # and")
+}
+
+test "a file with a mode of its own is not one of many" {
+    let d = "total 640\n"
+    for n in 1..=900u64 { d.push("-rw-r--r-- 1 ann ann ${n * 7} Dec 28 04:16 ${100 + n} plain data\n") }
+    d.push("-rwxr-xr-x 1 ann ann 5 Dec 28 04:16 090 plain data\n-rw-r--r-- 1 ann ann 5 Dec 28 04:16 091 WARNING no data\n")
+    let text = text_of(d)
+    assert text.contains("more names like # plain data\n") && text.contains("-rwxr-xr-x 1 5 Dec 28 04:16 090 plain data\n") && text.contains("091 WARNING no data\n")
+}
+
+test "a device is left as it is" {
+    assert parse("crw-rw-rw- 1 root root 1, 3 Dec 28 04:16 null").name == 0
+    assert parse("total 12").name == 0
+    assert parse("ls: cannot open directory 'vault/private': Permission denied").name == 0
+}
+
+test "numbered names are a range only when none is missing" {
+    let d = "README.md\n"
+    for n in 95..=110u64 { if n < 100 { d.push("e_0$n.json\n") } else { d.push("e_$n.json\n") } }
+    assert text_of(d) == "README.md\ne_095.json ... e_110.json (16 names, no number missing)\n"
+    assert text_of(d.replace("e_103.json\n", "")).contains("e_095.json ... e_102.json (8 names")
+    assert follows("a19", "a21") is .None && follows("9", "10") is .None && follows("a19b", "a20b") is .Some(1) && follows("a", "b") is .None
+    let two = "n-1-1\nn-1-2\nn-1-3\nn-1-4\nn-2-4\nn-2-5\nn-2-6\nn-2-7\n"
+    assert names(two, nephron.text.Lines.of(two)) is .None
+}

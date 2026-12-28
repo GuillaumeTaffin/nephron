@@ -1,0 +1,98 @@
+packages/contracts/src/provider.ts:export const ProviderSession = Schema.Struct({
+packages/contracts/src/provider.ts:const CodexProviderStartOptions = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderStartOptions = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderSessionStartInput = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderSendTurnInput = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderTurnStartResult = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderInterruptTurnInput = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderStopSessionInput = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderRespondToRequestInput = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderRespondToUserInputInput = Schema.Struct({
+packages/contracts/src/provider.ts:export const ProviderEvent = Schema.Struct({
+packages/contracts/src/git.ts:export const GitBranch = Schema.Struct({
+packages/contracts/src/git.ts:const GitWorktree = Schema.Struct({
+packages/contracts/src/git.ts:const GitResolvedPullRequest = Schema.Struct({
+packages/contracts/src/git.ts:export const GitStatusInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitPullInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitRunStackedActionInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitListBranchesInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitCreateWorktreeInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitPullRequestRefInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitPreparePullRequestThreadInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitRemoveWorktreeInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitCreateBranchInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitCheckoutInput = Schema.Struct({
+packages/contracts/src/git.ts:export const GitInitInput = Schema.Struct({
+packages/contracts/src/git.ts:const GitStatusPr = Schema.Struct({
+packages/contracts/src/git.ts:export const GitStatusResult = Schema.Struct({
+packages/contracts/src/git.ts:  workingTree: Schema.Struct({
+packages/contracts/src/git.ts:      Schema.Struct({
+packages/contracts/src/git.ts:export const GitListBranchesResult = Schema.Struct({
+packages/contracts/src/git.ts:export const GitCreateWorktreeResult = Schema.Struct({
+packages/contracts/src/git.ts:export const GitResolvePullRequestResult = Schema.Struct({
+packages/contracts/src/git.ts:export const GitPreparePullRequestThreadResult = Schema.Struct({
+packages/contracts/src/git.ts:export const GitRunStackedActionResult = Schema.Struct({
+packages/contracts/src/git.ts:  branch: Schema.Struct({
+packages/contracts/src/git.ts:  commit: Schema.Struct({
+packages/contracts/src/git.ts:  push: Schema.Struct({
+packages/contracts/src/git.ts:  pr: Schema.Struct({
+packages/contracts/src/git.ts:export const GitPullResult = Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:      ? Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:      : Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:      outputSchemaJson: Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:        outputSchemaJson: Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:const RawGitHubPullRequestSchema = Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:      Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:      Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:const RawGitHubRepositoryCloneUrlsSchema = Schema.Struct({
+apps/server/src/telemetry/Identify.ts:const CodexAuthJsonSchema = Schema.Struct({
+apps/server/src/telemetry/Identify.ts:  tokens: Schema.Struct({
+apps/server/src/provider/Layers/ProviderService.ts:const ProviderRollbackConversationInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:export const ProjectionThread = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:export const GetProjectionThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:export const DeleteProjectionThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:export const ListProjectionThreadsByProjectInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:export const ProjectionThreadActivity = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:export const ListProjectionThreadActivitiesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:export const DeleteProjectionThreadActivitiesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:export const ProjectionPendingApproval = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:export const ListProjectionPendingApprovalsInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:export const GetProjectionPendingApprovalInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:export const DeleteProjectionPendingApprovalInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const ProjectionTurn = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const ProjectionTurnById = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const ProjectionPendingTurnStart = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const ListProjectionTurnsByThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const GetProjectionTurnByTurnIdInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const GetProjectionPendingTurnStartInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const DeleteProjectionTurnsByThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:export const ClearCheckpointTurnConflictInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:export const ProjectionThreadMessage = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:export const ListProjectionThreadMessagesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:export const DeleteProjectionThreadMessagesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionProjects.ts:export const ProjectionProject = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionProjects.ts:export const GetProjectionProjectInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionProjects.ts:export const DeleteProjectionProjectInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:export const ProjectionCheckpoint = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:export const ListByThreadIdInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:export const GetByThreadAndTurnCountInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:export const DeleteByThreadIdInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:export const ProjectionThreadSession = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:export const GetProjectionThreadSessionInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:export const DeleteProjectionThreadSessionInput = Schema.Struct({
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:export const ProviderSessionRuntime = Schema.Struct({
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:export const GetProviderSessionRuntimeInput = Schema.Struct({ threadId: ThreadId });
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:export const DeleteProviderSessionRuntimeInput = Schema.Struct({ threadId: ThreadId });
+apps/server/src/orchestration/Layers/ProjectionSnapshotQuery.ts:const ProjectionLatestTurnDbRowSchema = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionState.ts:export const ProjectionState = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionState.ts:export const GetProjectionStateInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:export const ProjectionThreadProposedPlan = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:export const ListProjectionThreadProposedPlansInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:export const DeleteProjectionThreadProposedPlansInput = Schema.Struct({
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts:export const OrchestrationCommandReceipt = Schema.Struct({
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts:export const GetByCommandIdInput = Schema.Struct({
+apps/server/src/persistence/Layers/ProviderSessionRuntime.ts:const GetRuntimeRequestSchema = Schema.Struct({
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts:const AppendEventRequestSchema = Schema.Struct({
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts:const OrchestrationEventPersistedRowSchema = Schema.Struct({
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts:const ReadFromSequenceRequestSchema = Schema.Struct({
+apps/server/src/persistence/Layers/ProjectionState.ts:const MinLastAppliedSequenceRowSchema = Schema.Struct({

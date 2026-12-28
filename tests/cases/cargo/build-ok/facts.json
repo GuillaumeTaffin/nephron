@@ -1,0 +1,10 @@
+{
+ "must": [
+  [
+   "Finished",
+   "finished"
+  ]
+ ],
+ "nice": [],
+ "note": "stderr"
+}

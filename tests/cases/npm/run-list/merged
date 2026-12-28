@@ -1,0 +1,10 @@
+Lifecycle scripts included in kiosk@0.2.0:
+  test
+    node --test
+  start
+    node src/main.js
+available via `npm run`:
+  build
+    tsc -p .
+  lint
+    oxlint src

@@ -1,0 +1,15 @@
+{
+ "must": [
+  "Repaired the crane.",
+  "subject may not be empty",
+  "type may not be empty",
+  "subject may not end with full stop",
+  "found 3 problems"
+ ],
+ "nice": [
+  "subject-empty",
+  "type-empty",
+  "subject-full-stop"
+ ],
+ "note": "exit 1"
+}

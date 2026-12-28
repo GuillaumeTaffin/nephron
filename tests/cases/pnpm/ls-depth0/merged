@@ -1,0 +1,151 @@
+Legend: production dependency, optional only, dev only
+
+@harbour/pass /work/harbour/packages/pass (PRIVATE)
+│
+│   devDependencies:
+├── @types/node@26.6.12
+└── vite-plus@1.11.1
+
+@harbour/port /work/harbour/packages/port (PRIVATE)
+│
+│   dependencies:
+├── marked@18.4.4
+│
+│   devDependencies:
+└── vite-plus@1.11.1
+
+@harbour/testing /work/harbour/packages/testing (PRIVATE)
+│
+│   devDependencies:
+└── @types/node@26.6.12
+
+@harbour/backup /work/harbour/packages/backup (PRIVATE)
+│
+│   dependencies:
+├── effect@4.2.2
+│
+│   devDependencies:
+├── @effect/platform-node@4.2.2
+├── @harbour/testing@link:../testing
+├── @types/node@26.6.12
+└── vite-plus@1.11.1
+
+@harbour/client /work/harbour/packages/client (PRIVATE)
+│
+│   dependencies:
+├── @harbour/port@link:../port
+├── react@19.3.1
+│
+│   devDependencies:
+├── @types/react@19.3.4
+└── vite-plus@1.11.1
+
+@harbour/crane /work/harbour/packages/crane (PRIVATE)
+│
+│   dependencies:
+├── effect@4.2.2
+│
+│   devDependencies:
+├── @harbour/testing@link:../testing
+├── @types/node@26.6.12
+└── vite-plus@1.11.1
+
+@harbour/events /work/harbour/packages/events (PRIVATE)
+│
+│   dependencies:
+├── @harbour/port@link:../port
+├── effect@4.2.2
+│
+│   devDependencies:
+├── @effect/platform-node@4.2.2
+├── @harbour/testing@link:../testing
+├── @types/node@26.6.12
+└── vite-plus@1.11.1
+
+@harbour/gauge /work/harbour/packages/gauge (PRIVATE)
+│
+│   dependencies:
+├── @harbour/port@link:../port
+├── effect@4.2.2
+│
+│   devDependencies:
+└── vite-plus@1.11.1
+
+@harbour/notices /work/harbour/packages/notices (PRIVATE)
+│
+│   dependencies:
+├── @harbour/port@link:../port
+├── effect@4.2.2
+│
+│   devDependencies:
+├── @types/node@26.6.12
+└── vite-plus@1.11.1
+
+@harbour/radio /work/harbour/packages/radio (PRIVATE)
+│
+│   dependencies:
+├── @harbour/port@link:../port
+├── effect@4.2.2
+│
+│   devDependencies:
+└── vite-plus@1.11.1
+
+@harbour/roster /work/harbour/packages/roster (PRIVATE)
+│
+│   dependencies:
+├── @harbour/port@link:../port
+│
+│   devDependencies:
+└── vite-plus@1.11.1
+
+@harbour/desk /work/harbour/packages/desk (PRIVATE)
+│
+│   dependencies:
+├── @fontsource-variable/inter@6.0.1
+├── @harbour/client@link:../client
+├── @harbour/port@link:../port
+├── echarts@6.1.0
+├── lucide-react@1.96.0
+├── react@19.3.1
+├── react-dom@19.3.1
+│
+│   devDependencies:
+├── @types/react@19.3.4
+├── @types/react-dom@19.3.0
+└── vite-plus@1.11.1
+
+@harbour/server /work/harbour/packages/server (PRIVATE)
+│
+│   dependencies:
+├── @effect/platform-node@4.2.2
+├── @harbour/backup@link:../backup
+├── @harbour/crane@link:../crane
+├── @harbour/events@link:../events
+├── @harbour/gauge@link:../gauge
+├── @harbour/notices@link:../notices
+├── @harbour/pass@link:../pass
+├── @harbour/port@link:../port
+├── @harbour/radio@link:../radio
+├── @harbour/roster@link:../roster
+├── effect@4.2.2
+│
+│   devDependencies:
+├── @harbour/testing@link:../testing
+├── @types/node@26.6.12
+└── vite-plus@1.11.1
+
+@harbour/root /work/harbour (PRIVATE)
+│
+│   devDependencies:
+├── @commitlint/cli@21.3.0
+├── @commitlint/config-conventional@21.3.0
+├── @effect/tsgo@0.79.0
+├── @harbour/port@link:packages/port
+├── @harbour/server@link:packages/server
+├── @playwright/test@1.66.1
+├── @types/node@26.6.12
+├── knip@6.58.0
+├── typescript@7.1.2
+└── vite-plus@1.11.1
+
+70 packages in 14 projects

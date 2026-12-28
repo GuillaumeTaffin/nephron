@@ -1,0 +1,13 @@
+{
+ "must": [
+  "README.md",
+  "new.txt",
+  [
+   "no changes added to commit"
+  ]
+ ],
+ "nice": [
+  "main"
+ ],
+ "note": "exit 1: nothing was staged, no commit was made"
+}

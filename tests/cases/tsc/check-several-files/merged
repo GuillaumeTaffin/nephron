@@ -1,0 +1,151 @@
+error: Lint or type issues found
+x typescript(no-unsafe-assignment): Unsafe assignment of an error typed value.
+    ,-[packages/desk/src/tide.tsx:21:76]
+ 20 |     chart.setOption({
+ 21 |       xAxis: { type: "value", min: "dataMin", max: "dataMax", axisLabel: { formatter: shown } },
+    :                                                                            ^^^^^^^^^^^^^^^^
+ 22 |       yAxis: { type: "value", name: "m" },
+    `----
+  help: Assigned value has type `error`; the target has type `error`. Use a safely typed value or `unknown`, and narrow it before use.
+
+  x typescript(TS2305): Module '"./clock.ts"' has no exported member 'shown'.
+   ,-[packages/port/src/clock.test.ts:2:44]
+ 1 | import { describe, expect, it } from "vite-plus/test";
+ 2 | import { at, lasting, minutesOf, overlaps, shown, week } from "./clock.ts";
+   :                                            ^^^^^
+ 3 | 
+   `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/clock.test.ts:12:12]
+ 11 |     expect(minutesOf(text)).toBe(minutes);
+ 12 |     expect(shown(minutes)).toBe(text);
+    :            ^^^^^
+ 13 |   });
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/clock.test.ts:21:12]
+ 20 |   it("goes round at the end of the week", () => {
+ 21 |     expect(shown(week + 5)).toBe("Mon 00:05");
+    :            ^^^^^
+ 22 |     expect(shown(-60)).toBe("Sun 23:00");
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/clock.test.ts:22:12]
+ 21 |     expect(shown(week + 5)).toBe("Mon 00:05");
+ 22 |     expect(shown(-60)).toBe("Sun 23:00");
+    :            ^^^^^
+ 23 |   });
+    `----
+
+  x typescript(TS2305): Module '"./clock.ts"' has no exported member 'shown'.
+   ,-[packages/port/src/index.ts:4:34]
+ 3 | export { flagOf, spoken } from "./callsign.ts";
+ 4 | export { at, lasting, minutesOf, shown } from "./clock.ts";
+   :                                  ^^^^^
+ 5 | export { containerOf } from "./container.ts";
+   `----
+
+  x typescript(TS2305): Module '"./clock.ts"' has no exported member 'shown'.
+   ,-[packages/port/src/invoice.ts:1:10]
+ 1 | import { shown } from "./clock.ts";
+   :          ^^^^^
+ 2 | import type { Stay } from "./plan.ts";
+   `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/invoice.ts:35:39]
+ 34 |     `Invoice ${invoice.number} for ${invoice.to}`,
+ 35 |     `${stay.ship} at ${stay.berth}, ${shown(stay.from)} to ${shown(stay.to)}`,
+    :                                       ^^^^^
+ 36 |     ...invoice.dues.map((due) => `${due.what}: ${euros(due.cents)}`),
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/invoice.ts:35:62]
+ 34 |     `Invoice ${invoice.number} for ${invoice.to}`,
+ 35 |     `${stay.ship} at ${stay.berth}, ${shown(stay.from)} to ${shown(stay.to)}`,
+    :                                                              ^^^^^
+ 36 |     ...invoice.dues.map((due) => `${due.what}: ${euros(due.cents)}`),
+    `----
+
+  x typescript(TS2305): Module '"./clock.ts"' has no exported member 'shown'.
+   ,-[packages/port/src/log.ts:1:10]
+ 1 | import { shown } from "./clock.ts";
+   :          ^^^^^
+ 2 | import type { Port, Happening } from "./events.ts";
+   `----
+
+  x typescript(no-unsafe-assignment): Unsafe assignment of an error typed value.
+    ,-[packages/port/src/log.ts:53:3]
+ 52 | export const lineOf = (port: Port, event: Happening): Line => ({
+ 53 |   at: shown(event.at),
+    :   ^^^^^^^^^^^^^^^^^^^
+ 54 |   by: sourceText(event.source),
+    `----
+  help: Assigned value has type `error`; the target has type `string`. Use a safely typed value or `unknown`, and narrow it before use.
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/log.ts:53:7]
+ 52 | export const lineOf = (port: Port, event: Happening): Line => ({
+ 53 |   at: shown(event.at),
+    :       ^^^^^
+ 54 |   by: sourceText(event.source),
+    `----
+
+  x typescript(TS2305): Module '"./clock.ts"' has no exported member 'shown'.
+   ,-[packages/port/src/shift.ts:1:10]
+ 1 | import { shown, type Span } from "./clock.ts";
+   :          ^^^^^
+ 2 | 
+   `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/shift.ts:28:21]
+ 27 | export const shiftLine = (shift: Shift): string =>
+ 28 |   `${shift.name}, ${shown(shift.from)} to ${shown(shift.to)}`;
+    :                     ^^^^^
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/shift.ts:28:45]
+ 27 | export const shiftLine = (shift: Shift): string =>
+ 28 |   `${shift.name}, ${shown(shift.from)} to ${shown(shift.to)}`;
+    :                                             ^^^^^
+    `----
+
+  x typescript(TS2305): Module '"./clock.ts"' has no exported member 'shown'.
+   ,-[packages/port/src/tide.test.ts:2:14]
+ 1 | import { describe, expect, it } from "vite-plus/test";
+ 2 | import { at, shown } from "./clock.ts";
+   :              ^^^^^
+ 3 | import { heightAt, type Turn, windowsOf } from "./tide.ts";
+   `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/tide.test.ts:31:60]
+ 30 |       const height = heightAt(monday, moment) ?? -1;
+ 31 |       if (height < 0.5 || height > 4.6) throw new Error(`${shown(moment)}: ${height} m`);
+    :                                                            ^^^^^
+ 32 |     }
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/tide.test.ts:39:45]
+ 38 |     const windows = windowsOf(monday, 3.5);
+ 39 |     expect(windows.map(({ from, to }) => `${shown(from)} to ${shown(to)}`)).toEqual([
+    :                                             ^^^^^
+ 40 |       "Mon 04:35 to Mon 08:35",
+    `----
+
+  x typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+    ,-[packages/port/src/tide.test.ts:39:63]
+ 38 |     const windows = windowsOf(monday, 3.5);
+ 39 |     expect(windows.map(({ from, to }) => `${shown(from)} to ${shown(to)}`)).toEqual([
+    :                                                               ^^^^^
+ 40 |       "Mon 04:35 to Mon 08:35",
+    `----
+
+Found 19 errors and 0 warnings in 120 files (327ms, 3 threads)

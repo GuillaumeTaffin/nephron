@@ -1,0 +1,7 @@
+{
+ "must": [
+  "The kiosk opens in 2 hours"
+ ],
+ "nice": [],
+ "note": "the output of a program: leave it"
+}

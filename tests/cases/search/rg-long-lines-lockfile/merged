@@ -1,0 +1,104 @@
+./package.json:43:    "@types/node": "^25.2.0",
+./pnpm-lock.yaml:36:        version: 2.29.8(@types/node@25.2.0)
+./pnpm-lock.yaml:64:      '@types/node':
+./pnpm-lock.yaml:72:        version: 4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:75:        version: 4.0.18(@vitest/browser@4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:81:        version: 4.0.18(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:114:        version: 4.21.9(core-js@3.47.0)(rollup@4.57.1)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:138:        version: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:141:        version: 6.0.5(typescript@5.9.3)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:144:        version: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:147:        version: 0.5.0(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:287:      '@types/node':
+./pnpm-lock.yaml:405:      '@types/node':
+./pnpm-lock.yaml:421:      '@types/node':
+./pnpm-lock.yaml:597:      '@types/node':
+./pnpm-lock.yaml:631:      '@types/node':
+./pnpm-lock.yaml:662:      '@types/node':
+./pnpm-lock.yaml:667:        version: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:681:      '@types/node':
+./pnpm-lock.yaml:687:      '@types/node':
+./pnpm-lock.yaml:695:        version: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:1768:      '@types/node': '>=18'
+./pnpm-lock.yaml:1770:      '@types/node':
+./pnpm-lock.yaml:2534:  '@types/node@12.20.55':
+./pnpm-lock.yaml:2537:  '@types/node@18.19.130':
+./pnpm-lock.yaml:2540:  '@types/node@25.2.0':
+./pnpm-lock.yaml:2543:  '@types/node@25.2.3':
+./pnpm-lock.yaml:6165:      '@types/node': ^20.19.0 || >=22.12.0
+./pnpm-lock.yaml:6177:      '@types/node':
+./pnpm-lock.yaml:6212:      '@types/node': ^20.0.0 || ^22.0.0 || >=24.0.0
+./pnpm-lock.yaml:6224:      '@types/node':
+./pnpm-lock.yaml:7083:  '@changesets/cli@2.29.8(@types/node@25.2.0)':
+./pnpm-lock.yaml:7099:      '@inquirer/external-editor': 1.0.3(@types/node@25.2.0)
+./pnpm-lock.yaml:7114:      - '@types/node'
+./pnpm-lock.yaml:7535:  '@inquirer/external-editor@1.0.3(@types/node@25.2.0)':
+./pnpm-lock.yaml:7540:      '@types/node': 25.2.0
+./pnpm-lock.yaml:7583:      '@types/node': 25.2.3
+./pnpm-lock.yaml:7590:      '@types/node': 25.2.3
+./pnpm-lock.yaml:7624:      '@types/node': 25.2.3
+./pnpm-lock.yaml:7726:      '@types/node': 12.20.55
+./pnpm-lock.yaml:8316:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8331:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8337:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8344:      '@types/node': 25.2.3
+./pnpm-lock.yaml:8363:  '@types/node@12.20.55': {}
+./pnpm-lock.yaml:8365:  '@types/node@18.19.130':
+./pnpm-lock.yaml:8369:  '@types/node@25.2.0':
+./pnpm-lock.yaml:8373:  '@types/node@25.2.3':
+./pnpm-lock.yaml:8379:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8384:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8398:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8406:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8410:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8415:      '@types/node': 18.19.130
+./pnpm-lock.yaml:8421:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8428:      '@types/node': 25.2.0
+./pnpm-lock.yaml:8514:  '@vitest/browser@4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))':
+./pnpm-lock.yaml:8516:      '@vitest/mocker': 4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:8523:      vitest: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:8531:  '@vitest/coverage-v8@4.0.18(@vitest/browser@4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))':
+./pnpm-lock.yaml:8543:      vitest: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:8545:      '@vitest/browser': 4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:8556:  '@vitest/mocker@4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))':
+./pnpm-lock.yaml:8562:      vite: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:8596:  '@vitest/web-worker@4.0.18(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))':
+./pnpm-lock.yaml:8599:      vitest: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:8995:      '@types/node': 25.2.0
+./pnpm-lock.yaml:9053:      '@types/node': 25.2.3
+./pnpm-lock.yaml:9062:      '@types/node': 25.2.3
+./pnpm-lock.yaml:9963:      '@types/node': 25.2.0
+./pnpm-lock.yaml:10221:      '@types/node': 25.2.3
+./pnpm-lock.yaml:10231:      '@types/node': 25.2.3
+./pnpm-lock.yaml:10258:      '@types/node': 25.2.3
+./pnpm-lock.yaml:10266:      '@types/node': 25.2.3
+./pnpm-lock.yaml:10283:      '@types/node': 25.2.3
+./pnpm-lock.yaml:11359:      '@types/node': 25.2.0
+./pnpm-lock.yaml:11374:      '@types/node': 25.2.0
+./pnpm-lock.yaml:11616:  rollup-plugin-bundle-stats@4.21.9(core-js@3.47.0)(rollup@4.57.1)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+./pnpm-lock.yaml:11619:      rollup-plugin-webpack-stats: 2.1.10(rollup@4.57.1)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:11623:      vite: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:11638:  rollup-plugin-stats@1.5.5(rollup@4.57.1)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+./pnpm-lock.yaml:11641:      vite: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:11652:  rollup-plugin-webpack-stats@2.1.10(rollup@4.57.1)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+./pnpm-lock.yaml:11654:      rollup-plugin-stats: 1.5.5(rollup@4.57.1)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:11657:      vite: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:12201:      '@types/node': 25.2.0
+./pnpm-lock.yaml:12430:  vite-tsconfig-paths@6.0.5(typescript@5.9.3)(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+./pnpm-lock.yaml:12435:      vite: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:12440:  vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2):
+./pnpm-lock.yaml:12449:      '@types/node': 25.2.0
+./pnpm-lock.yaml:12455:  vitest-websocket-mock@0.5.0(vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+./pnpm-lock.yaml:12459:      vitest: 4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:12461:  vitest@4.0.18(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.0)(@types/node@25.2.0)(happy-dom@20.4.0)(jsdom@27.4.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2):
+./pnpm-lock.yaml:12464:      '@vitest/mocker': 4.0.18(vite@7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+./pnpm-lock.yaml:12481:      vite: 7.3.1(@types/node@25.2.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+./pnpm-lock.yaml:12486:      '@types/node': 25.2.0
+./packages/vitest/package.json:54:    "@types/node": "^25.2.0",
+./packages/effect/package.json:107:    "@types/node": "^25.2.0",
+./packages/platform-node-shared/package.json:66:    "@types/node": "^25.2.0",
+./packages/platform-node/package.json:78:    "@types/node": "^25.2.0",
+./packages/tools/utils/package.json:57:    "@types/node": "^25.2.0"
+./packages/tools/oxc/package.json:62:    "@types/node": "^25.2.0",
+./packages/tools/ai-codegen/package.json:59:    "@types/node": "^25.2.0"
+./packages/tools/bundle/package.json:50:    "@types/node": "^25.2.0"

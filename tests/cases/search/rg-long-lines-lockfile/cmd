@@ -1,0 +1,1 @@
+rg -n '@types/node' --no-ignore -g 'pnpm-lock.yaml' -g 'package.json' .

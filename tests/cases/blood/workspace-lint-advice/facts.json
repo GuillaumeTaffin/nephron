@@ -1,0 +1,56 @@
+{
+ "must": [
+  [
+   "vendor/color/primaries.blood:45:1",
+   "45:1"
+  ],
+  "vendor/color/primaries.blood",
+  "large_copy_struct",
+  "color.ColorMatrix",
+  [
+   "vendor/kmeans/kmeans.blood:61:1",
+   "61:1"
+  ],
+  "vendor/kmeans/kmeans.blood",
+  "kmeans.Options",
+  [
+   "vendor/noise/fractal_noise.blood:41:1",
+   "41:1"
+  ],
+  "vendor/noise/fractal_noise.blood",
+  "noise.LayerFractal",
+  [
+   "vendor/noise/fractal.blood:119:1",
+   "119:1"
+  ],
+  "vendor/noise/fractal.blood",
+  "noise.Warp",
+  [
+   "vendor/tar/header.blood:146:1",
+   "146:1"
+  ],
+  "vendor/tar/header.blood",
+  "tar.Options",
+  [
+   "vendor/csv/mode.blood:147:1",
+   "147:1"
+  ],
+  "vendor/csv/mode.blood",
+  "csv.ScanPlan",
+  [
+   "vendor/fuzzy/fuzzy_query.blood:355:5",
+   "355:5"
+  ],
+  "vendor/fuzzy/fuzzy_query.blood",
+  "while_push_grow",
+  "fuzzy.run_unicode_kmp",
+  [
+   "vendor/zip/zip/directory.blood:435:1",
+   "435:1"
+  ],
+  "vendor/zip/zip/directory.blood",
+  "zip.CdEntryMeta"
+ ],
+ "nice": [],
+ "note": "8 findings; warning or advice matters. exit 0"
+}

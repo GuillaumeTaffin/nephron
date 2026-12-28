@@ -1,0 +1,9 @@
+{
+ "must": [
+  "unbound_name",
+  "shares is not bound; did you mean tally.share?",
+  "src/tally.blood:30:39"
+ ],
+ "nice": [],
+ "note": "exit 1, stderr"
+}

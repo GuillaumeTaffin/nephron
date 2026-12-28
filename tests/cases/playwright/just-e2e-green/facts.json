@@ -1,0 +1,7 @@
+{
+ "must": [
+  "3 passed"
+ ],
+ "nice": [],
+ "note": "the build warnings come first on stderr; the line reporter repeats the title of each test"
+}

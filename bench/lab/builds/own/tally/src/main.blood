@@ -1,0 +1,5 @@
+namespace main
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } { std.sys.Stdio.write_out("${tally.count("a b c").words}\n")? }
+}

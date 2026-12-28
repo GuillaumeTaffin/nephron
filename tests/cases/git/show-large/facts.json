@@ -1,0 +1,18 @@
+{
+ "must": [
+  "72e9fbc",
+  "Avoid fork PR head branch collisions when creating worktrees",
+  "- create a unique local branch name for cross-repo PR worktrees (`pr/<number>-<head>`)",
+  "- fetch/set upstream against that local branch instead of overwriting local `main`",
+  "apps/server/src/git/Layers/GitManager.test.ts",
+  "apps/server/src/git/Layers/GitManager.ts",
+  "it.effect(\"does not block fork PR worktree prep when the fork head branch collides with root main\", () =>",
+  "Effect.gen(function* () {",
+  "import {",
+  "resolveAutoFeatureBranchName,"
+ ],
+ "nice": [
+  "import { resolveAutoFeatureBranchName, sanitizeFeatureBranchName } from \"@t3tools/shared/git\";"
+ ],
+ "note": "2 files, 141 changed lines; must = every changed file and the first two added lines of each (or a removed one); more is wanted, what is cut must be said to be cut. "
+}

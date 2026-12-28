@@ -1,0 +1,38 @@
+[main 78fda52] refactor: a comment everywhere
+ 156 files changed, 120 insertions(+), 2423 deletions(-)
+ delete mode 100644 .plans/01-shared-model-normalization.md
+ delete mode 100644 .plans/02-typed-ipc-boundaries.md
+ delete mode 100644 .plans/03-split-codex-app-server-manager.md
+ delete mode 100644 .plans/04-split-chatview-component.md
+ delete mode 100644 .plans/05-zod-persisted-state-validation.md
+ delete mode 100644 .plans/06-provider-logstream-lifecycle.md
+ delete mode 100644 .plans/07-ci-quality-gates.md
+ delete mode 100644 .plans/08-precommit-format-and-lint.md
+ delete mode 100644 .plans/09-event-state-test-expansion.md
+ delete mode 100644 .plans/10-unify-process-session-abstraction.md
+ delete mode 100644 .plans/11-effect.md
+ delete mode 100644 .plans/12-effect-new.md
+ delete mode 100644 .plans/13-provider-service-integration-tests.md
+ delete mode 100644 .plans/14-server-authoritative-event-sourcing-cleanup.md
+ delete mode 100644 .plans/15-effect-server.md
+ delete mode 100644 .plans/16-pr89-review-remediation-phases.md
+ delete mode 100644 .plans/16c-pr89-remediation-checklist.md
+ delete mode 100644 .plans/README.md
+ delete mode 100644 .plans/branch-environment-picker-in-chatview-input.md
+ delete mode 100644 .plans/git-flows-integration-tests.md
+ delete mode 100644 .plans/git-flows-test-plan.md
+ delete mode 100644 .plans/git-integration-branch-picker-worktrees.md
+ delete mode 100644 .plans/spec-1-1-cutover-plan.md
+ delete mode 100644 .plans/spec-contract-matrix.md
+ rename {scripts => tools}/build-desktop-artifact.ts (100%)
+ rename {scripts => tools}/dev-runner.test.ts (100%)
+ rename {scripts => tools}/dev-runner.ts (100%)
+ rename {scripts => tools}/lib/brand-assets.ts (100%)
+ rename {scripts => tools}/lib/resolve-catalog.ts (100%)
+ rename {scripts => tools}/merge-mac-update-manifests.test.ts (100%)
+ rename {scripts => tools}/merge-mac-update-manifests.ts (100%)
+ rename {scripts => tools}/package.json (100%)
+ rename {scripts => tools}/release-smoke.ts (100%)
+ rename {scripts => tools}/sync-vscode-icons.mjs (100%)
+ rename {scripts => tools}/tsconfig.json (100%)
+ rename {scripts => tools}/update-release-package-versions.ts (100%)

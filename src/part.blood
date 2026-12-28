@@ -1,0 +1,144 @@
+/// One part of a kept output, for `nephron show <id> <part>`: a file of a diff, a commit of a history, a file or a folder of a
+/// search or a listing, or lines by their number. As the command wrote it, never shortened.
+namespace nephron.part
+
+/// The parts of `d` that one of `wanted` names. Nothing when there is none.
+pub fn of(d: [u8], wanted: Vec<str>) -> Option<std.bytes.Bytes> {
+    let l = nephron.text.Lines.of(d)
+    let take: Vec<bool> = Vec.filled(l.len(), false)
+    for what in wanted {
+        if what.is_empty() { continue }
+        if range(what) is .Some(r) {
+            for i in 0..l.len() { if i + 1 >= r.0 && i + 1 <= r.1 { take[i] = true } }
+            continue
+        }
+        // `src/` and `./src` are `src`.
+        let name = if what.starts_with("./") { what[2..].clone() } else { what.clone() }
+        while name.len() > 1 && name.ends_with("/") { name = name[..name.len() - 1].clone() }
+        if commits(d, l, name, mut take) || files(d, l, name, mut take) || folders(d, l, name, mut take) { continue }
+        for i in 0..l.len() { if names(l.get(d, i), name) { take[i] = true } }
+    }
+    let out = std.bytes.Bytes.new()
+    for i in 0..l.len() {
+        if take[i] {
+            out.push_bytes(l.get(d, i))
+            out.push_byte('\n')
+        }
+    }
+    if out.len() == 0 { .None } else { .Some(out) }
+}
+
+/// `12-40`, or `12`. A number as long as a hash is one.
+priv fn range(what: str) -> Option<(u64, u64)> {
+    let d: [u8] = what
+    let mid = nephron.text.digits(d, 0)
+    if mid == 0 || mid > 6 { return .None }
+    let from = nephron.text.number(d, 0, mid)
+    if mid == d.len() { return .Some((from, from)) }
+    let end = nephron.text.digits(d, mid + 1)
+    if d[mid] != '-' || end == mid + 1 || end != d.len() { return .None }
+    .Some((from, nephron.text.number(d, mid + 1, end)))
+}
+
+/// Everything about one commit: `commit 5840b47…` up to the next one, or one line of `git log --oneline`.
+priv fn commits(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) -> bool {
+    if name.len() < 4 || !nephron.text.is_hex(name) { return false }
+    let found = false
+    let inside = false
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        if head_of_commit(line) {
+            inside = nephron.text.starts(line[7..line.len()], name)
+            if inside { found = true }
+        }
+        if inside { take[i] = true }
+    }
+    found
+}
+
+priv fn head_of_commit(line: [u8]) -> bool { line.len() >= 47 && nephron.text.starts(line, "commit ") && nephron.text.is_hex(line[7..47]) }
+
+/// The files of a diff that are `name` or in it, from their heading to the next one.
+priv fn files(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) -> bool {
+    let found = false
+    let inside = false
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        if nephron.text.starts(line, "diff --") {
+            inside = names(line, name)
+            if inside { found = true }
+        } else if head_of_commit(line) {
+            inside = false
+        }
+        if inside { take[i] = true }
+    }
+    found
+}
+
+/// `src/lib:` of `ls -R`, and what follows up to the blank line.
+priv fn folders(d: [u8], l: nephron.text.Lines, name: str, mut take: Vec<bool>) -> bool {
+    let found = false
+    let inside = false
+    for i in 0..l.len() {
+        let line = l.get(d, i)
+        if line.len() == 0 { inside = false }
+        if (i == 0 || l.get(d, i - 1).len() == 0) && nephron.text.ends(line, ":") && (nephron.text.is(line, "$name:") || nephron.text.is(line, "./$name:")) {
+            inside = true
+            found = true
+        }
+        if inside { take[i] = true }
+    }
+    found
+}
+
+/// Whether `line` holds `name` as a whole path, the end of one, or a folder at the front of one: not as a piece of a word.
+priv fn names(line: [u8], name: str) -> bool {
+    let from: u64 = 0
+    while nephron.text.find(line, name, from) is .Some(at) {
+        let end = at + name.len()
+        if (at == 0 || !part_of_name(line[at - 1])) && (end == line.len() || !part_of_name(line[end]) || around(line, end) || (line[end] == '.' && end + 1 == line.len())) { return true }
+        from = at + 1
+    }
+    false
+}
+
+/// `src/a.ts-11-text`, a line around a match in `src/a.ts`.
+priv fn around(line: [u8], at: u64) -> bool {
+    let end = nephron.text.digits(line, at + 1)
+    line[at] == '-' && end > at + 1 && end < line.len() && line[end] == '-'
+}
+
+priv fn part_of_name(b: u8) -> bool { std.text.is_ascii_alnum(b) || b == '_' || b == '-' || b == '.' || b >= 128 }
+
+priv fn text_of(d: str, wanted: Vec<str>) -> str {
+    if of(d, wanted) is .Some(out) { std.text.from_utf8_lossy(out.view_of()) } else { "(nothing)" }
+}
+
+test "one file of a diff, or one folder" {
+    let a = "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1 +1 @@\n-x\n+y src/b.ts\n"
+    let b = "diff --git a/src/b.ts b/src/b.ts\n@@ -1 +1 @@\n-x\n+y\n"
+    let c = "diff --git a/docs/a.ts.md b/docs/a.ts.md\n@@ -1 +1 @@\n-x\n+y\n"
+    let all = "commit 0123456789012345678901234567890123456789\nAuthor: x\n\n    words\n\n$a$b$c"
+    assert text_of(all, ["src/a.ts"]) == a && text_of(all, ["b.ts"]) == b && text_of(all, ["src/"]) == "$a$b" && text_of(all, ["docs", "./src/b.ts"]) == "$b$c"
+    assert text_of(all, ["rc/a.ts"]) == "(nothing)" && text_of(all, ["src/a.t"]) == "(nothing)"
+}
+
+test "one commit of a history" {
+    let one = "commit 0123456789012345678901234567890123456789\nAuthor: x\n\n    one\n\n"
+    let two = "commit 7777777777777777777777777777777777777777 (HEAD)\nAuthor: x\n\n    two, as 0123456\n"
+    assert text_of("$one$two", ["0123456"]) == one && text_of("$one$two", ["77777777"]) == two
+    assert text_of("0123456 one\n789abcd two\n", ["789abcd"]) == "789abcd two\n"
+}
+
+test "a file or a folder of a search and of a listing" {
+    let d = "src/a.ts:1:x\nsrc/a.ts-2-y\nsrc/a.tsx:3:z\nlib/src/b.ts:4:x\n"
+    assert text_of(d, ["src/a.ts"]) == "src/a.ts:1:x\nsrc/a.ts-2-y\n" && text_of(d, ["lib"]) == "lib/src/b.ts:4:x\n" && text_of(d, ["lib/"]) == "lib/src/b.ts:4:x\n"
+    assert text_of("src/a\nsrc/a-b\nsrc/a.b\n", ["src/a"]) == "src/a\n"
+    let r = ".:\na\nb\n\n./b:\nc\n\n./b/c:\nd\n"
+    assert text_of(r, ["b"]) == "./b:\nc\n" && text_of(r, ["b/c"]) == "./b/c:\nd\n"
+}
+
+test "lines by their number" {
+    assert text_of("a\nb\nc\nd\n", ["2-3"]) == "b\nc\n" && text_of("a\nb\nc\nd\n", ["4"]) == "d\n" && text_of("a\nb\n", ["9-12"]) == "(nothing)"
+    assert range("1234567") is .None && range("3-") is .None && range("3-x") is .None
+}

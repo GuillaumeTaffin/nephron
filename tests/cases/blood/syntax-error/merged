@@ -1,0 +1,5 @@
+[load] rejected syntax_error: expected an unescaped identifier (1 to 128 bytes) (src/tally.blood) at src/tally.blood:31:16
+  --> src/tally.blood:31:16
+   |
+31 | pub fn broken( { }
+root cause: 1 file failed to parse (1 unbound_name reference hidden; may be downstream); fix the parse error first (pass --all-errors to show all)

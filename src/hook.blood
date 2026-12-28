@@ -1,0 +1,214 @@
+/// What an agent's hook answers: the same shell line, with the outputs nephron knows going through nephron.
+///
+/// Claude Code matches the user's permission rules against the line the hook gives back. So there every
+/// command keeps its own words, and nephron only comes after it, in a pipe: a rule that forbids `git push`
+/// still sees `git push`. Codex has no `grep` or `find` of its own, and gets `nephron git diff`.
+namespace nephron.hook
+
+@derive(Copy)
+pub enum Agent {
+    Claude
+    Codex
+}
+
+/// How long before the time limit nephron shows what it holds.
+const MARGIN_MS: i64 = 4000
+/// Claude Code's limit when the agent gives none, and the longest it takes. The user can set both.
+const CLAUDE_LIMIT_MS: i64 = 120000
+const CLAUDE_LIMIT_MAX_MS: i64 = 600000
+
+priv fn from_user(name: str, otherwise: i64) -> i64 needs { std.sys.Env } {
+    let set = std.num.parse_i64(std.sys.Env.var(name) ?? "") catch { std.Malformed { .. } | std.Overflow { .. } => return otherwise }
+    if set > 0 && set < 1000000000 { set } else { otherwise }
+}
+
+/// When nephron stops waiting for the end of a command, in milliseconds since 1970: shortly before the time limit.
+priv fn deadline(asked: Option<i64>, now: i64) -> i64 needs { std.sys.Env } {
+    let normal = from_user("BASH_DEFAULT_TIMEOUT_MS", CLAUDE_LIMIT_MS)
+    let most = from_user("BASH_MAX_TIMEOUT_MS", CLAUDE_LIMIT_MAX_MS)
+    if most < normal { most = normal }
+    let limit = match asked { .Some(n) => if n < 1 || n > most { most } else { n }, .None => normal }
+    now + (if limit > 2 * MARGIN_MS { limit - MARGIN_MS } else { limit / 2 })
+}
+
+/// Reads the agent's JSON on stdin. Prints nothing when the line is best left alone: then the agent runs
+/// it as it is, as it does when a hook fails.
+pub fn main(args: Vec<std.bytes.Bytes>) -> u8 needs { nephron.World } {
+    let agent: Agent = match if args.len() > 1 { std.text.from_utf8_lossy(args[1].view_of()) } else { "" } {
+        "claude" => .Claude,
+        "codex" => .Codex,
+        _ => return nephron.complain("hook needs the agent: nephron hook claude, or nephron hook codex"),
+    }
+    if std.sys.Env.var("NEPHRON") is .Some("off") { return 0 }
+    let .Some(input) = nephron.sys.read_all(0) else { return 0 }
+    let said = answer(agent, input.view_of(), nephron.now_ms(), me()) catch { std.json.Bad { .. } => return 0 }
+    match said {
+        .Some(text) => nephron.say(text),
+        .None => 0,
+    }
+}
+
+/// The path of this very program: an agent's shell may not have it on its PATH.
+pub fn me() -> str needs { std.sys.Fs } {
+    std.sys.Fs.read_link("/proc/self/exe") catch { std.sys.IoError { .. } => "nephron" }
+}
+
+pub fn answer(agent: Agent, input: [u8], now: i64, me: str) -> Option<str> needs { std.sys.Env, std.sys.Fs, nephron.sys.Os } fails { std.json.Bad } {
+    let top = std.json.Cursor.new(input)
+    if top.str_or("tool_name", "")? != "Bash" { return .None }
+    let given = top.field("tool_input")?.raw()?
+    let tool = std.json.Cursor.new(given)
+    let line = tool.field("command")?.as_str()?
+    // In the background nobody waits for the output, and the agent reads it as it comes.
+    if tool.bool_or("run_in_background", false)? || line.contains("NEPHRON=off") { return .None }
+    let new = match agent {
+        .Claude => {
+            let style: nephron.shell.Style = if top.str_or("permission_mode", "")? == "bypassPermissions" { .Wrapped } else { .Open }
+            let asked = tool.i64_or("timeout", 0)?
+            for_claude(line, me, style, deadline(if asked > 0 { .Some(asked) } else { .None }, now), now)
+        },
+        .Codex => for_codex(line, me, top.str_or("cwd", "")?),
+    }
+    let .Some(new) = new else {
+        nephron.ledger.seen(now, false)
+        return .None
+    }
+    nephron.ledger.seen(now, true)
+    let quoted = std.json.encode(new)
+    .Some(match agent {
+        .Claude => {
+            // The answer replaces the whole input: the time limit and the rest have to be in it.
+            let command = tool.field("command")?
+            let from = command.offset()
+            let to = from + command.raw()?.len()
+            "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"updatedInput\":${std.text.from_utf8_lossy(given[0..from])}$quoted${std.text.from_utf8_lossy(given[to..given.len()])}}}\n"
+        },
+        // Codex takes a new line only with this word, and still applies its own rules to it.
+        .Codex => "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":$quoted}}}\n",
+    })
+}
+
+/// `until`: when nephron has to show what it holds. It is in the line only where that tells nephron something.
+pub fn for_claude(line: str, me: str, style: nephron.shell.Style, until: i64, now: i64) -> Option<str> {
+    let soon = until - now < nephron.run.PIPE_PATIENCE_MS.to_i64()
+    nephron.shell.rewrite(line, me, style, |words, known, fed| {
+        match nephron.route.key(plain(words, known), fed) {
+            .Some(key) => .Pipe(if soon || nephron.route.slow(key) { "$key:$until" } else { key }),
+            .None => .Skip,
+        }
+    })
+}
+
+/// A word the shell has yet to work out, `"$x"`, stands for anything: no option nephron looks for is hidden
+/// in it, or the filter does not recognise the output and leaves it as it is. Its start can be told: `--format="$x"`.
+/// What a shell makes of a part of a path is told as `%`: `src/%.ts` for `src/*.ts`.
+priv fn plain(words: Vec<str>, known: Vec<bool>) -> Vec<str> {
+    let out: Vec<str> = Vec.with_capacity(words.len())
+    for i in 0..words.len() {
+        if known[i] {
+            out.push(words[i].clone())
+            continue
+        }
+        if starred(words[i]) is .Some(word) {
+            out.push(word)
+            continue
+        }
+        let start = ""
+        for at in 0..words[i].len() {
+            let c = words[i].byte(at)
+            if c is '"' | '\'' | '\\' { continue }
+            if !(std.text.is_ascii_alnum(c) || c == '-' || c == '=' || c == '.' || c == '/' || c == '_') { break }
+            start.push(words[i][at..at + 1])
+        }
+        out.push(if start.starts_with("-") { "$start(unknown)" } else { "(unknown)" })
+    }
+    out
+}
+
+/// `src/*.ts`, `{a,b}/x.ts`, `~/x` or `"$dir"/x`, with `%` for all from the first of these signs to the last. Nothing for
+/// a word that may be more than a path: `$x`, `$(ls)`, `'a b'`.
+priv fn starred(raw: str) -> Option<str> {
+    let word = raw.replace("\"", "")
+    let from = word.len()
+    let to: u64 = 0
+    let at: u64 = 0
+    while at < word.len() {
+        let c = word.byte(at)
+        if nephron.text.among(c, "'`\\()<>%") { return .None }
+        let end = if c == '$' { name_end(word, at) } else if nephron.text.among(c, "*?[]{}") || (c == '~' && at == 0) { at + 1 } else { at }
+        // What the name stands for may be an option, but none has a `/` behind it.
+        if c == '$' && (end == at || end >= word.len() || word.byte(end) != '/') { return .None }
+        if end == at {
+            at += 1
+            continue
+        }
+        if from == word.len() { from = at }
+        to = end
+        at = end
+    }
+    if to == 0 { .None } else { .Some("${word[..from]}%${word[to..]}") }
+}
+
+/// Where the `$name` or `${name}` at `at` stops, or `at` for anything else a `$` can start.
+priv fn name_end(word: str, at: u64) -> u64 {
+    let braces = at + 1 < word.len() && word.byte(at + 1) == '{'
+    let start = if braces { at + 2 } else { at + 1 }
+    let end = start
+    while end < word.len() && (std.text.is_ascii_alnum(word.byte(end)) || word.byte(end) == '_') { end += 1 }
+    if end == start { return at }
+    if !braces { return end }
+    if end < word.len() && word.byte(end) == '}' { end + 1 } else { at }
+}
+
+test "a word with a star" {
+    assert starred("src/*.ts") is .Some("src/%.ts") && starred("a-{1..9}/b[0-9].ts") is .Some("a-%.ts") && starred("~/x") is .Some("%/x")
+    assert starred("$$x*") is .None && starred("a b") is .None && starred("--include=*.ts") is .Some("--include=%.ts")
+    assert starred("$$S/t.log") is .Some("%/t.log") && starred("\"$${dir}/a\"/*.ts") is .Some("%.ts") && starred("src/$$x/") is .Some("src/%/")
+    for word in ["$$x", "\"$$x\"", "$${x:-a}/b", "$$(ls)/a", "a/$$x", "'$$x/a'"] { assert starred(word) is .None }
+}
+
+pub fn for_codex(line: str, me: str, cwd: str) -> Option<str> needs { std.sys.Env, std.sys.Fs } {
+    let rules = nephron.codex.rules(cwd)
+    if !rules.clear || rules.about_a_runner() || rules.in_text(line) { return .None }
+    nephron.shell.rewrite(line, me, .Plain, |words, known, fed| {
+        if rules.about(words, known) { return .Refuse }
+        if nephron.route.key(plain(words, known), fed) is .Some(key) { .Prefix(key) } else { .Skip }
+    })
+}
+
+/// `nephron rewrite '<line>'`: what the hook makes of a line.
+pub fn show(args: Vec<std.bytes.Bytes>) -> u8 needs { nephron.World } {
+    let words: Vec<str> = []
+    for i in 1..args.len() { words.push(std.text.from_utf8_lossy(args[i].view_of())) }
+    let codex = words.len() > 1 && words[0] == "--codex"
+    if words.len() == 0 { return nephron.complain("rewrite needs a line: nephron rewrite 'git diff && ls -la'") }
+    let line = words[words.len() - 1]
+    let new = if codex { for_codex(line, "nephron", "") } else { for_claude(line, "nephron", .Wrapped, deadline(.None, nephron.now_ms()), nephron.now_ms()) }
+    match new {
+        .Some(text) => nephron.say("$text\n"),
+        .None => {
+            nephron.say("$line\n")
+            1
+        },
+    }
+}
+
+test "the command keeps its words, and the rest of the input stays" {
+    let input = "{\"tool_name\":\"Bash\",\"permission_mode\":\"default\",\"tool_input\":{\"command\":\"cd a && git diff \\\"x y\\\"\",\"timeout\":9000,\"description\":\"d\"}}"
+    let top = std.json.Cursor.new(input)
+    assert top.field("tool_input")?.field("command")?.as_str()? == "cd a && git diff \"x y\""
+    assert for_claude("cd a && git diff \"x y\"", "/b/nephron", .Open, 90000, 0) == .Some("set -o pipefail; cd a && git diff \"x y\" 2>&1 | /b/nephron pipe git-diff")
+}
+
+test "what another program reads is left alone" {
+    for line in ["git diff | wc -l", "git diff > a.patch", "echo `git diff`","rg --json foo", "git push", "echo hello"] {
+        assert for_claude(line, "nephron", .Wrapped, 90000, 0) is .None
+    }
+}
+
+test "the filter knows when the agent stops waiting" {
+    // What may take long gets the time; what does not, only when the limit is shorter than its own patience.
+    assert for_claude("just check", "nephron", .Open, 116000, 0) == .Some("set -o pipefail; just check 2>&1 | nephron pipe just:116000")
+    assert for_claude("rg x", "nephron", .Open, 116000, 0) == .Some("set -o pipefail; rg x 2>&1 | nephron pipe rg")
+    assert for_claude("rg x", "nephron", .Open, 6000, 0) == .Some("set -o pipefail; rg x 2>&1 | nephron pipe rg:6000")
+}

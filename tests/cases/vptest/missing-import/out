@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/notice.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:14:46
+   Duration  166ms (worker 96%, environment 4%)
+

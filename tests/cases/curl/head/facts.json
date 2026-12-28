@@ -1,0 +1,10 @@
+{
+ "must": [
+  "HTTP/2 200",
+  "text/html"
+ ],
+ "nice": [
+  "last-modified"
+ ],
+ "note": "the cf-ray value was replaced"
+}

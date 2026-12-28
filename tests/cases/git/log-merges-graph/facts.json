@@ -1,0 +1,15 @@
+{
+ "must": [
+  "fd1d3fd d74dddb",
+  "5840b47",
+  "Merge branch 'feature/readme'",
+  "d74dddb",
+  "docs: how to run the tests",
+  "fd1d3fd",
+  "chore: name the version",
+  "36e8d5a",
+  "fix: refuse a quantity below zero"
+ ],
+ "nice": [],
+ "note": "4 commits; must = short hash and subject of each. "
+}

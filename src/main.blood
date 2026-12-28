@@ -1,0 +1,286 @@
+/// nephron shortens the output of a command before an agent reads it.
+namespace nephron
+
+pub const VERSION: str = "0.1.0"
+
+const HELP: str = """
+    nephron shortens the output of commands before an agent reads it. It sends nothing over the network.
+
+      nephron <command> [args]    run it, and print its output shorter when nephron knows the command
+      nephron raw <command>       run it, and print everything
+      nephron show <id> [part]    print the full output nephron cut, or one file, folder, commit or line range of it
+      nephron gain [--json]       what nephron saved, and the time it added
+      nephron init claude|codex   have an agent use nephron by itself (--dry-run, --undo)
+      nephron rewrite '<line>'    what the hook would make of a shell line
+      nephron --version
+
+    Set NEPHRON=off to have nephron run every command as it is.
+    """
+
+pub bundle World = { nephron.sys.Os, std.sys.Signals, std.sys.Process, std.sys.Env, std.sys.Fs, std.sys.Clock, std.sys.Stdio }
+
+pub fn main() -> u8 needs { std.sys.Signals, std.sys.Process, std.sys.Env, std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+    let started = std.perf.now_ns()
+    let args = std.os.args_bytes()
+    provide { nephron.sys.Os } {
+        let first = if args.len() == 0 { "--help" } else { std.text.from_utf8_lossy(args[0].view_of()) }
+        match first {
+            "--help" | "-h" | "help" => say(HELP),
+            "--version" | "-V" | "version" => say("nephron $VERSION\n"),
+            "show" => show(args),
+            "gain" => nephron.gain.main(args),
+            "pipe" => pipe(args, started),
+            "filter" => replay(args),
+            "hook" => nephron.hook.main(args),
+            "rewrite" => nephron.hook.show(args),
+            "init" => nephron.init.main(args),
+            "raw" => if args.len() < 2 { say(HELP) } else { nephron.sys.become(tail(args)) },
+            _ => command(args, started),
+        }
+    }
+}
+
+priv fn tail(args: Vec<std.bytes.Bytes>) -> Vec<std.bytes.Bytes> {
+    let out: Vec<std.bytes.Bytes> = Vec.with_capacity(args.len())
+    for i in 1..args.len() { out.push(args[i].clone()) }
+    out
+}
+
+pub fn say(text: [u8]) -> u8 needs { std.os.Libc } {
+    if nephron.sys.write_all(1, text) { 0 } else { 1 }
+}
+
+pub fn complain(text: str) -> u8 needs { std.os.Libc } {
+    // What somebody typed may be in it, and would act on a terminal.
+    let line = "nephron: "
+    for i in 0..text.len() { if text.byte(i) >= 32 && text.byte(i) != 127 { line.push(text[i..i + 1]) } else { line.push("?") } }
+    line.push("\n")
+    nephron.sys.write_all(2, line)
+    2
+}
+
+/// Runs `args` in the place of the shell.
+priv fn command(args: Vec<std.bytes.Bytes>, started: u64) -> u8 needs { World } {
+    let words: Vec<str> = []
+    for a in args { words.push(std.text.from_utf8_lossy(a.view_of())) }
+    let off = std.sys.Env.var("NEPHRON") is .Some("off")
+    // Somebody reads a terminal, and may type in it: nothing to shorten.
+    if off || (nephron.sys.Posix.isatty(1) == 1 && std.sys.Env.var("NEPHRON_TTY") is .None) { return nephron.sys.become(args) }
+    if nephron.sys.never_waits(1) || nephron.sys.never_waits(2) { return nephron.sys.become(args) }
+    let was = nephron.run.before()
+    let .Some(key) = nephron.route.key(words, nephron.sys.fed()) else {
+        nephron.ledger.write(nephron.ledger.Entry {
+            at: now_ms(), key: named(words[0]), raw: .None, shown: 0,
+            ran_us: 0, added_us: (std.perf.now_ns() - started) / 1000, code: 0, id: "-",
+        })
+        was.restore()
+        return nephron.sys.become(args)
+    }
+    let merged = nephron.sys.same_file(1, 2)
+    let watch = try { std.sys.Signals.open(stopping())? } catch {
+        std.sys.IoError { .. } => {
+            was.restore()
+            return nephron.sys.become(args)
+        },
+    }
+    let sig_fd = watched(watch)
+    let ran = nephron.run.capture(args, merged, sig_fd, was)
+    let whole = false
+    if ran.started {
+        let code = match std.sys.wait_exit(ran.status) { .Code { code } => code.to_i32(), _ => -1 }
+        whole = finish(mut ran, key, code, started, sig_fd, false)
+    }
+    let _ = (try watch.close()).ok()
+    if !ran.started {
+        was.restore()
+        return nephron.sys.become(args)
+    }
+    if whole || ran.status != 0 { nephron.run.end_as(ran.status) } else if ran.stopped > 0 { nephron.run.die(ran.stopped) } else { 1 }
+}
+
+/// The signals that ask a command to stop.
+priv fn stopping() -> Vec<std.sys.Signal> { [.Hup, .Int, .Quit, .Term] }
+
+priv fn watched(watch: std.sys.SignalWatcher) -> i32 needs { std.sys.Signals } {
+    match std.sys.Signals.poll_fd(watch) { .Some(fd) => fd.raw_fd(), .None => -1 }
+}
+
+/// Prints what `ran` holds, shorter when `key` knows how, and notes what that saved. False when not all of
+/// it could be written.
+priv fn finish(mut ran: nephron.run.Ran, key: str, code: i32, started: u64, sig_fd: i32, piped: bool) -> bool needs { World } {
+    let raw: u64 = 0
+    for s in ran.streams { raw += s.total }
+    let shown = raw
+    let id = "-"
+    if !ran.live {
+        let until = std.perf.now_ns() + nephron.guard.PATIENCE_NS
+        let shaped: Vec<Option<nephron.shape.Shaped>> = []
+        for s in ran.streams { shaped.push(nephron.guard.shape(key, s.data.view_of(), code, sig_fd, until)) }
+        // The name is not known yet, but its length is, and with it whether the shorter text is worth it.
+        let me = callable()
+        let texts = shorter(ran, shaped, "$me show ${"x".repeat(nephron.store.ID_LEN)}")
+        let cut = false
+        for i in 0..texts.len() {
+            if texts[i] is .Some(_) && shaped[i] is .Some(s) { if s.cuts.len() > 0 { cut = true } }
+        }
+        if cut {
+            let none = std.bytes.Bytes.new()
+            let err = if ran.streams.len() > 1 { ran.streams[1].data.clone() } else { none }
+            match nephron.store.keep(ran.streams[0].data.view_of(), err.view_of()) {
+                .Some(name) => {
+                    texts = shorter(ran, shaped, "$me show $name")
+                    id = name
+                },
+                // What is cut has to be somewhere. When no folder takes it, nothing is cut.
+                .None => for i in 0..texts.len() {
+                    if shaped[i] is .Some(s) { if s.cuts.len() > 0 { texts[i] = .None } }
+                },
+            }
+        }
+        shown = 0
+        for i in 0..texts.len() {
+            if texts[i] is .Some(text) { ran.streams[i].data = text.clone() }
+            shown += ran.streams[i].data.len()
+        }
+    }
+    nephron.run.deliver(mut ran, sig_fd)
+    if ran.failed && ran.stopped == 0 { complain("not all of the output could be read and written") }
+    nephron.run.leave_open(ran)
+    let all_us = (std.perf.now_ns() - started) / 1000
+    let ran_us = (ran.ended_ns - ran.spawned_ns) / 1000
+    nephron.ledger.write(nephron.ledger.Entry {
+        // `rg-text` is `rg` too.
+        at: now_ms(), key: nephron.route.base(key).replace("-text", ""), raw: .Some(raw), shown, ran_us,
+        added_us: if all_us > ran_us { all_us - ran_us } else { 0 },
+        code, id, piped,
+    })
+    !ran.failed
+}
+
+/// What to print instead of each output, where something is.
+priv fn shorter(ran: nephron.run.Ran, shaped: Vec<Option<nephron.shape.Shaped>>, recall: str) -> Vec<Option<std.bytes.Bytes>> {
+    let out: Vec<Option<std.bytes.Bytes>> = []
+    for i in 0..shaped.len() {
+        out.push(if shaped[i] is .Some(s) { nephron.shape.finish(s, ran.streams[i].data.len(), recall) } else { .None })
+    }
+    out
+}
+
+/// `nephron` when a shell finds this program by that name, else the whole path, as a shell reads it.
+priv fn callable() -> str needs { std.sys.Env, std.sys.Fs } {
+    let me = nephron.hook.me()
+    let own: u64 = try { std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(me))?.inode } catch { std.sys.IoError { .. } => 0 }
+    for dir in (std.sys.Env.var("PATH") ?? "").split(":") {
+        if dir.len() == 0 { continue }
+        let found = std.sys.Fs.stat_follow_os(std.path.OsPath.from_str("$dir/nephron")) catch { std.sys.IoError { .. } => continue }
+        // A shell passes over what it cannot run.
+        if !(found.kind is .File) || (found.mode & 73) == 0 { continue }
+        // Replaced by a newer one while it ran, it has no file any more.
+        return if found.inode == own || own == 0 { "nephron" } else { quoted(me) }
+    }
+    quoted(me)
+}
+
+/// `word` as a shell reads it back.
+pub fn quoted(word: str) -> str {
+    let plain = word.len() > 0
+    for i in 0..word.len() {
+        let c = word.byte(i)
+        let safe = std.text.is_ascii_alnum(c) || c == '-' || c == '_' || c == '.' || c == '/' || c == ':' || c == '=' || c == ',' || c == '@' || c == '+' || c == '%'
+        if !safe { plain = false }
+    }
+    if plain { word.clone() } else { "'${word.replace("'", "'\\''")}'" }
+}
+
+/// The name of a program, for the ledger: nothing in it that a table could not hold.
+priv fn named(word: str) -> str {
+    let name = nephron.route.program(word).replace("\t", " ").replace("\n", " ")
+    if name.len() <= 40 { name } else { "(long name)" }
+}
+
+pub fn now_ms() -> i64 needs { std.sys.Clock } { std.sys.Clock.wall().ns / 1000000 }
+
+/// `… | nephron pipe rg`: shortens what another program wrote. That program stays the one the shell runs, and this
+/// one never starts anything: agents may be allowed to use it without being asked.
+/// `rg@src` says where all that `rg` found has to be, `rg:1766895000000` when to stop waiting, and `rg:codex` that Codex
+/// reads it: its limits are not those of Claude.
+priv fn pipe(args: Vec<std.bytes.Bytes>, started: u64) -> u8 needs { World } {
+    let word = if args.len() > 1 { std.text.from_utf8_lossy(args[1].view_of()) } else { "" }
+    let parts = word.split(":")
+    let until: Option<i64> = if parts.len() > 1 { (try std.num.parse_i64(parts[1])).ok() } else { .None }
+    let off = std.sys.Env.var("NEPHRON") is .Some("off")
+    let _ = nephron.run.before()
+    let watch = try { std.sys.Signals.open(stopping())? } catch {
+        // Out of descriptors, most likely. As `cat` would do then: pass everything on, and end by any signal.
+        std.sys.IoError { .. } => {
+            let ran = nephron.run.follow(until, -1, true)
+            nephron.run.deliver(mut ran, -1)
+            return if ran.failed { 1 } else { 0 }
+        },
+    }
+    let sig_fd = watched(watch)
+    let ran = nephron.run.follow(until, sig_fd, off)
+    let whole = if off {
+        nephron.run.deliver(mut ran, sig_fd)
+        nephron.run.leave_open(ran)
+        !ran.failed
+    } else {
+        finish(mut ran, keyed(parts[0]), 0, started, sig_fd, !(parts.len() > 1 && parts[1] == "codex"))
+    }
+    let _ = (try watch.close()).ok()
+    if ran.stopped > 0 { nephron.run.die(ran.stopped) } else if whole { 0 } else { 1 }
+}
+
+/// The key of a filter. What is in front of the `@` goes to the ledger: a name, and nothing else, whatever the command
+/// line held.
+priv fn keyed(word: str) -> str {
+    let name = nephron.route.base(word)
+    let good = name.len() > 0 && name.len() <= 40
+    for i in 0..name.len() { if !std.text.is_ascii_alnum(name.byte(i)) && name.byte(i) != '-' { good = false } }
+    if good { word.clone() } else { "other" }
+}
+
+/// `nephron filter <exit code> <command>`: what nephron would print for a captured output, given on stdin. For the tests.
+/// It ends with 3 when the filter crashed, which nobody would notice otherwise.
+priv fn replay(args: Vec<std.bytes.Bytes>) -> u8 needs { World } {
+    let words: Vec<str> = []
+    for i in 2..args.len() { words.push(std.text.from_utf8_lossy(args[i].view_of())) }
+    let .Some(data) = nephron.sys.read_all(0) else { return complain("cannot read the input") }
+    let code = if args.len() > 1 { std.num.parse_i64(std.text.from_utf8_lossy(args[1].view_of())) ?? 0 } else { 0 }
+    let crashed = false
+    if nephron.route.key(words, false) is .Some(key) {
+        let until = std.perf.now_ns() + nephron.guard.PATIENCE_NS
+        if nephron.guard.attempt(key, data.view_of(), code.to_i32(), -1, until, mut crashed) is .Some(s) {
+            if nephron.shape.finish(s, data.len(), "nephron show 0123456789") is .Some(text) { return say(text.view_of()) }
+        }
+    }
+    say(data.view_of())
+    if crashed { 3 } else { 0 }
+}
+
+/// `nephron show <id>`: the full output, as the command wrote it. `nephron show <id> src/a.ts`: what it says of that file.
+priv fn show(args: Vec<std.bytes.Bytes>) -> u8 needs { World } {
+    if args.len() < 2 { return complain("show needs the name nephron printed: nephron show <id>") }
+    let id = std.text.from_utf8_lossy(args[1].view_of())
+    let .Some(record) = nephron.store.find(id) else {
+        return complain("no output `$id` here: nephron keeps them ${nephron.store.KEPT_DAYS} days, and the oldest go first. To see it all, run the command again with `nephron raw` before it.")
+    }
+    if args.len() > 2 {
+        let wanted: Vec<str> = []
+        for i in 2..args.len() { wanted.push(std.text.from_utf8_lossy(args[i].view_of())) }
+        let said = false
+        if nephron.part.of(record.out.view_of(), wanted) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) }
+        if nephron.part.of(record.err.view_of(), wanted) is .Some(part) { said = nephron.sys.write_all(1, part.view_of()) || said }
+        return if said { 0 } else { complain("nothing in that output is named so. It has ${nephron.text.Lines.of(record.out.view_of()).len()} lines: nephron show $id <path>, <hash> or <from>-<to>") }
+    }
+    let out = nephron.sys.write_all(1, record.out.view_of())
+    let err = nephron.sys.write_all(2, record.err.view_of())
+    if out && err { 0 } else { 1 }
+}
+
+test "a word is quoted for the shell only when it needs to be" {
+    assert quoted("src/a.ts:12") == "src/a.ts:12"
+    assert quoted("a b") == "'a b'"
+    assert quoted("it's") == "'it'\\''s'"
+    assert quoted("") == "''"
+}

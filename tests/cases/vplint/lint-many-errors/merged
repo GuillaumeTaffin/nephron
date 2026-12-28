@@ -1,0 +1,54 @@
+packages/port/src/clock.ts:43:52: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/clock.ts:43:12: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/clock.ts:43:44: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/clock.ts:43:52: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/course.ts:29:52: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/course.ts:29:12: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/course.ts:29:44: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/course.ts:29:52: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/berth.ts:27:52: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/berth.ts:27:12: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/berth.ts:27:44: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/berth.ts:27:52: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/queue.ts:33:52: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/queue.ts:33:12: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/queue.ts:33:44: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/queue.ts:33:52: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/shift.ts:29:52: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/shift.ts:29:12: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/shift.ts:29:44: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/shift.ts:29:52: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/tide.ts:34:52: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/tide.ts:34:12: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/tide.ts:34:44: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/tide.ts:34:52: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/berth.ts:27:52: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/berth.ts:27:7: error typescript(no-unsafe-assignment): Unsafe assignment of an any value. help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+packages/port/src/berth.ts:27:52: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/berth.ts:27:60: error typescript(no-unsafe-member-access): Unsafe member access .log on an `error` typed value.
+packages/port/src/berth.ts:27:68: error typescript(no-unsafe-member-access): Unsafe member access .first on an `any` value.
+packages/port/src/clock.ts:43:52: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/clock.ts:43:7: error typescript(no-unsafe-assignment): Unsafe assignment of an any value. help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+packages/port/src/clock.ts:43:52: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/clock.ts:43:60: error typescript(no-unsafe-member-access): Unsafe member access .log on an `error` typed value.
+packages/port/src/clock.ts:43:68: error typescript(no-unsafe-member-access): Unsafe member access .first on an `any` value.
+packages/port/src/course.ts:29:52: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/course.ts:29:7: error typescript(no-unsafe-assignment): Unsafe assignment of an any value. help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+packages/port/src/course.ts:29:52: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/course.ts:29:60: error typescript(no-unsafe-member-access): Unsafe member access .log on an `error` typed value.
+packages/port/src/course.ts:29:68: error typescript(no-unsafe-member-access): Unsafe member access .first on an `any` value.
+packages/port/src/queue.ts:33:52: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/queue.ts:33:7: error typescript(no-unsafe-assignment): Unsafe assignment of an any value. help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+packages/port/src/queue.ts:33:52: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/queue.ts:33:60: error typescript(no-unsafe-member-access): Unsafe member access .log on an `error` typed value.
+packages/port/src/queue.ts:33:68: error typescript(no-unsafe-member-access): Unsafe member access .first on an `any` value.
+packages/port/src/shift.ts:29:52: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/shift.ts:29:7: error typescript(no-unsafe-assignment): Unsafe assignment of an any value. help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+packages/port/src/shift.ts:29:52: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/shift.ts:29:60: error typescript(no-unsafe-member-access): Unsafe member access .log on an `error` typed value.
+packages/port/src/shift.ts:29:68: error typescript(no-unsafe-member-access): Unsafe member access .first on an `any` value.
+packages/port/src/tide.ts:34:52: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/tide.ts:34:7: error typescript(no-unsafe-assignment): Unsafe assignment of an any value. help: Assigned value has type `any`; the target has type `any`. Use a safely typed value or `unknown`, and narrow it before use.
+packages/port/src/tide.ts:34:52: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/tide.ts:34:60: error typescript(no-unsafe-member-access): Unsafe member access .log on an `error` typed value.
+packages/port/src/tide.ts:34:68: error typescript(no-unsafe-member-access): Unsafe member access .first on an `any` value.

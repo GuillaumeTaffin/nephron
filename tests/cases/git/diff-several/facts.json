@@ -1,0 +1,19 @@
+{
+ "must": [
+  "deleted file mode",
+  "src/cart.ts",
+  "src/price.ts",
+  "src/tax.ts",
+  "// later",
+  "return `${(cents / 100).toFixed(3)} ${currency}`;",
+  "return `${(cents / 100).toFixed(2)} ${currency}`;",
+  "export const rate1 = 5 / 100;",
+  "export const rate2 = 10 / 100;",
+  "export const rate3 = 15 / 100;",
+  "export const rate4 = 20 / 100;",
+  "export const rate5 = 25 / 100;",
+  "export const rate6 = 30 / 100;"
+ ],
+ "nice": [],
+ "note": "3 files, 9 changed lines; must = every changed file and every changed line. "
+}

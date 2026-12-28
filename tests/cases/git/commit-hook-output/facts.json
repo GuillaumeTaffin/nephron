@@ -1,0 +1,12 @@
+{
+ "must": [
+  "7f9ac1b",
+  "main",
+  "1 file changed",
+  "warning: package.json has no license"
+ ],
+ "nice": [
+  "All checks passed"
+ ],
+ "note": "the hook writes on both streams"
+}

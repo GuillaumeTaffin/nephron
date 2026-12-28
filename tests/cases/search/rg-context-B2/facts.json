@@ -1,0 +1,251 @@
+{
+ "must": [
+  "if (!relativeDir) {",
+  "if (!threadIdRaw) {",
+  "expect(firstCall).toBeDefined();",
+  "if (Date.now() >= deadline) {",
+  "const result = spawnSync(\"git\", args, { cwd, encoding: \"utf8\" });",
+  "const api = ensureNativeApi();",
+  "if (!existingScript) {",
+  "apps/server/src/workspaceEntries.ts",
+  "apps/server/src/codexAppServerManager.ts",
+  "apps/server/src/orchestration/decider.projectScripts.test.ts",
+  "packages/contracts/src/providerRuntime.test.ts",
+  "packages/shared/src/shell.test.ts",
+  "packages/shared/src/logging.ts",
+  "apps/server/src/workspaceEntries.chunking.test.ts",
+  "apps/server/src/wsServer.test.ts",
+  "apps/server/src/orchestration/Layers/CheckpointReactor.test.ts",
+  "apps/server/src/orchestration/Layers/ProviderCommandReactor.test.ts",
+  "apps/server/src/orchestration/Layers/ProviderRuntimeIngestion.test.ts",
+  "apps/server/src/codexAppServerManager.test.ts",
+  "apps/server/src/projectFaviconRoute.test.ts",
+  "apps/server/src/provider/Layers/ProviderHealth.test.ts",
+  "apps/server/src/provider/Layers/EventNdjsonLogger.test.ts",
+  "apps/server/src/provider/Layers/CodexAdapter.test.ts",
+  "apps/server/src/workspaceEntries.test.ts",
+  "apps/server/src/terminal/Layers/Manager.ts",
+  "apps/server/src/terminal/Layers/BunPTY.ts",
+  "apps/web/src/wsTransport.test.ts",
+  "apps/web/src/wsNativeApi.ts",
+  "apps/web/src/nativeApi.ts",
+  "apps/web/src/wsTransport.ts",
+  "apps/web/src/lib/projectReactQuery.ts",
+  "apps/web/src/lib/providerReactQuery.ts",
+  "apps/web/src/lib/projectScriptKeybindings.ts",
+  "apps/web/src/lib/providerReactQuery.test.ts",
+  "apps/web/src/lib/gitReactQuery.ts",
+  "apps/desktop/scripts/electron-launcher.mjs",
+  "apps/web/src/components/ui/sidebar.tsx",
+  "apps/desktop/src/main.ts",
+  "apps/web/src/components/ChatView.browser.tsx",
+  "apps/web/src/components/Sidebar.tsx",
+  "apps/web/src/components/ChatView.tsx",
+  [
+   "303:            throw new Error(",
+   "303: throw new Error(",
+   "303:throw new Error(",
+   "303  throw new Error("
+  ],
+  [
+   "466:  throw new Error(\"User input answers must be strings or arrays of strings.\");",
+   "466: throw new Error(\"User input answers must be strings or arrays of strings.\");",
+   "466:throw new Error(\"User input answers must be strings or arrays of strings.\");",
+   "466  throw new Error(\"User input answers must be strings or arrays of strings.\");"
+  ],
+  [
+   "272:      throw new Error(\"Expected a single runtime-mode-set event.\");",
+   "272: throw new Error(\"Expected a single runtime-mode-set event.\");",
+   "272:throw new Error(\"Expected a single runtime-mode-set event.\");",
+   "272  throw new Error(\"Expected a single runtime-mode-set event.\");"
+  ],
+  [
+   "29:      throw new Error(\"expected turn.plan.updated\");",
+   "29: throw new Error(\"expected turn.plan.updated\");",
+   "29:throw new Error(\"expected turn.plan.updated\");",
+   "29  throw new Error(\"expected turn.plan.updated\");"
+  ],
+  [
+   "43:      throw new Error(\"Expected execFile to be called\");",
+   "43: throw new Error(\"Expected execFile to be called\");",
+   "43:throw new Error(\"Expected execFile to be called\");",
+   "43  throw new Error(\"Expected execFile to be called\");"
+  ],
+  [
+   "20:      throw new Error(`maxBytes must be >= 1 (received ${options.maxBytes})`);",
+   "20: throw new Error(`maxBytes must be >= 1 (received ${options.maxBytes})`);",
+   "20:throw new Error(`maxBytes must be >= 1 (received ${options.maxBytes})`);",
+   "20  throw new Error(`maxBytes must be >= 1 (received ${options.maxBytes})`);"
+  ],
+  [
+   "67:      throw new Error(`Unexpected command: git ${args.join(\" \")}`);",
+   "67: throw new Error(`Unexpected command: git ${args.join(\" \")}`);",
+   "67:throw new Error(`Unexpected command: git ${args.join(\" \")}`);",
+   "67  throw new Error(`Unexpected command: git ${args.join(\" \")}`);"
+  ],
+  [
+   "137:        throw new Error(`Unknown terminal thread: ${input.threadId}`);",
+   "137: throw new Error(`Unknown terminal thread: ${input.threadId}`);",
+   "137:throw new Error(`Unknown terminal thread: ${input.threadId}`);",
+   "137  throw new Error(`Unknown terminal thread: ${input.threadId}`);"
+  ],
+  [
+   "129:      throw new Error(\"Timed out waiting for thread state.\");",
+   "129: throw new Error(\"Timed out waiting for thread state.\");",
+   "129:throw new Error(\"Timed out waiting for thread state.\");",
+   "129  throw new Error(\"Timed out waiting for thread state.\");"
+  ],
+  [
+   "51:      throw new Error(\"Timed out waiting for expectation.\");",
+   "51: throw new Error(\"Timed out waiting for expectation.\");",
+   "51:throw new Error(\"Timed out waiting for expectation.\");",
+   "51  throw new Error(\"Timed out waiting for expectation.\");"
+  ],
+  [
+   "98:      throw new Error(\"Timed out waiting for thread state\");",
+   "98: throw new Error(\"Timed out waiting for thread state\");",
+   "98:throw new Error(\"Timed out waiting for thread state\");",
+   "98  throw new Error(\"Timed out waiting for thread state\");"
+  ],
+  [
+   "298:      throw new Error(\"cwd missing\");",
+   "298: throw new Error(\"cwd missing\");",
+   "298:throw new Error(\"cwd missing\");",
+   "298  throw new Error(\"cwd missing\");"
+  ],
+  [
+   "47:    throw new Error(\"Expected server address to be an object\");",
+   "47: throw new Error(\"Expected server address to be an object\");",
+   "47:throw new Error(\"Expected server address to be an object\");",
+   "47  throw new Error(\"Expected server address to be an object\");"
+  ],
+  [
+   "71:        throw new Error(`Unexpected args: ${joined}`);",
+   "71: throw new Error(`Unexpected args: ${joined}`);",
+   "71:throw new Error(`Unexpected args: ${joined}`);",
+   "71  throw new Error(`Unexpected args: ${joined}`);"
+  ],
+  [
+   "15:    throw new Error(`invalid log line: ${line}`);",
+   "15: throw new Error(`invalid log line: ${line}`);",
+   "15:throw new Error(`invalid log line: ${line}`);",
+   "15  throw new Error(`invalid log line: ${line}`);"
+  ],
+  [
+   "189:  throw new Error(\"Unknown session: sess-missing\");",
+   "189: throw new Error(\"Unknown session: sess-missing\");",
+   "189:throw new Error(\"Unknown session: sess-missing\");",
+   "189  throw new Error(\"Unknown session: sess-missing\");"
+  ],
+  [
+   "28:    throw new Error(result.stderr || `git ${args.join(\" \")} failed`);",
+   "28: throw new Error(result.stderr || `git ${args.join(\" \")} failed`);",
+   "28:throw new Error(result.stderr || `git ${args.join(\" \")} failed`);",
+   "28  throw new Error(result.stderr || `git ${args.join(\" \")} failed`);"
+  ],
+  [
+   "444:      throw new Error(",
+   "444: throw new Error(",
+   "444:throw new Error(",
+   "444  throw new Error("
+  ],
+  [
+   "29:      throw new Error(\"Bun PTY terminal handle is unavailable\");",
+   "29: throw new Error(\"Bun PTY terminal handle is unavailable\");",
+   "29:throw new Error(\"Bun PTY terminal handle is unavailable\");",
+   "29  throw new Error(\"Bun PTY terminal handle is unavailable\");"
+  ],
+  [
+   "62:    throw new Error(\"Expected a websocket instance\");",
+   "62: throw new Error(\"Expected a websocket instance\");",
+   "62:throw new Error(\"Expected a websocket instance\");",
+   "62  throw new Error(\"Expected a websocket instance\");"
+  ],
+  [
+   "153:            throw new Error(\"Unable to open link.\");",
+   "153: throw new Error(\"Unable to open link.\");",
+   "153:throw new Error(\"Unable to open link.\");",
+   "153  throw new Error(\"Unable to open link.\");"
+  ],
+  [
+   "23:    throw new Error(\"Native API not found\");",
+   "23: throw new Error(\"Native API not found\");",
+   "23:throw new Error(\"Native API not found\");",
+   "23  throw new Error(\"Native API not found\");"
+  ],
+  [
+   "53:      throw new Error(\"Request method is required\");",
+   "53: throw new Error(\"Request method is required\");",
+   "53:throw new Error(\"Request method is required\");",
+   "53  throw new Error(\"Request method is required\");"
+  ],
+  [
+   "31:        throw new Error(\"Workspace entry search is unavailable.\");",
+   "31: throw new Error(\"Workspace entry search is unavailable.\");",
+   "31:throw new Error(\"Workspace entry search is unavailable.\");",
+   "31  throw new Error(\"Workspace entry search is unavailable.\");"
+  ],
+  [
+   "100:        throw new Error(\"Checkpoint diff is unavailable.\");",
+   "100: throw new Error(\"Checkpoint diff is unavailable.\");",
+   "100:throw new Error(\"Checkpoint diff is unavailable.\");",
+   "100  throw new Error(\"Checkpoint diff is unavailable.\");"
+  ],
+  [
+   "30:    throw new Error(PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE);",
+   "30: throw new Error(PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE);",
+   "30:throw new Error(PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE);",
+   "30  throw new Error(PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE);"
+  ],
+  [
+   "124:      throw new Error(\"Expected retry to be a function.\");",
+   "124: throw new Error(\"Expected retry to be a function.\");",
+   "124:throw new Error(\"Expected retry to be a function.\");",
+   "124  throw new Error(\"Expected retry to be a function.\");"
+  ],
+  [
+   "34:      if (!cwd) throw new Error(\"Git status is unavailable.\");",
+   "34: if (!cwd) throw new Error(\"Git status is unavailable.\");",
+   "34:if (!cwd) throw new Error(\"Git status is unavailable.\");",
+   "34  if (!cwd) throw new Error(\"Git status is unavailable.\");"
+  ],
+  [
+   "43:  throw new Error(`Failed to update plist key \"${key}\" at ${plistPath}: ${details}`.trim());",
+   "43: throw new Error(`Failed to update plist key \"${key}\" at ${plistPath}: ${details}`.trim());",
+   "43:throw new Error(`Failed to update plist key \"${key}\" at ${plistPath}: ${details}`.trim());",
+   "43  throw new Error(`Failed to update plist key \"${key}\" at ${plistPath}: ${details}`.trim());"
+  ],
+  [
+   "80:    throw new Error(\"useSidebar must be used within a SidebarProvider.\");",
+   "80: throw new Error(\"useSidebar must be used within a SidebarProvider.\");",
+   "80:throw new Error(\"useSidebar must be used within a SidebarProvider.\");",
+   "80  throw new Error(\"useSidebar must be used within a SidebarProvider.\");"
+  ],
+  [
+   "435:    throw new Error(",
+   "435: throw new Error(",
+   "435:throw new Error(",
+   "435  throw new Error("
+  ],
+  [
+   "445:    throw new Error(errorMessage);",
+   "445: throw new Error(errorMessage);",
+   "445:throw new Error(errorMessage);",
+   "445  throw new Error(errorMessage);"
+  ],
+  [
+   "92:    throw new Error(\"Clipboard API unavailable.\");",
+   "92: throw new Error(\"Clipboard API unavailable.\");",
+   "92:throw new Error(\"Clipboard API unavailable.\");",
+   "92  throw new Error(\"Clipboard API unavailable.\");"
+  ],
+  [
+   "785:        throw new Error(\"No active project is available for this pull request.\");",
+   "785: throw new Error(\"No active project is available for this pull request.\");",
+   "785:throw new Error(\"No active project is available for this pull request.\");",
+   "785  throw new Error(\"No active project is available for this pull request.\");"
+  ]
+ ],
+ "nice": [],
+ "note": "92 hits in 34 files; must = every file, and the first hit of each. context asked for: some context lines are in must."
+}

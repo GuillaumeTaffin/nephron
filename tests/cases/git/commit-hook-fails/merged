@@ -1,0 +1,3 @@
+lint: 1 file
+src/price.ts:9:3 error  Unexpected console statement  no-console
+pre-commit: 1 error, the commit is refused

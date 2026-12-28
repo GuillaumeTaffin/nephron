@@ -1,0 +1,10 @@
+  feature/discount
+  feature/readme
+* main
+  spike/old-idea
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/feature/discount
+  remotes/origin/feature/readme
+  remotes/origin/feature/shipping
+  remotes/origin/main
+  remotes/origin/spike/old-idea

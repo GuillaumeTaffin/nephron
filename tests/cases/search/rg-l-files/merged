@@ -1,0 +1,13 @@
+scripts/build-desktop-artifact.ts
+apps/server/src/orchestration/Errors.ts
+apps/server/src/persistence/Services/ProjectionTurns.ts
+packages/contracts/src/model.ts
+packages/contracts/src/git.ts
+packages/contracts/src/project.ts
+packages/contracts/src/providerRuntime.ts
+packages/contracts/src/orchestration.ts
+packages/contracts/src/provider.ts
+packages/contracts/src/server.ts
+packages/contracts/src/editor.ts
+packages/contracts/src/terminal.ts
+packages/contracts/src/keybindings.ts

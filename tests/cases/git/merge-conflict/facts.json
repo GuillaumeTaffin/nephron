@@ -1,0 +1,9 @@
+{
+ "must": [
+  "CONFLICT",
+  "src/price.ts",
+  "merge failed"
+ ],
+ "nice": [],
+ "note": "exit 1; all on stdout"
+}

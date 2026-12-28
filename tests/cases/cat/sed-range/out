@@ -1,0 +1,60 @@
+/**
+ * Open - Browser/editor launch service interface.
+ *
+ * Owns process launch helpers for opening URLs in a browser and workspace
+ * paths in a configured editor.
+ *
+ * @module Open
+ */
+import { spawn } from "node:child_process";
+import { accessSync, constants, statSync } from "node:fs";
+import { extname, join } from "node:path";
+
+import { EDITORS, type EditorId } from "@t3tools/contracts";
+import { ServiceMap, Schema, Effect, Layer } from "effect";
+
+// ==============================
+// Definitions
+// ==============================
+
+export class OpenError extends Schema.TaggedErrorClass<OpenError>()("OpenError", {
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect),
+}) {}
+
+export interface OpenInEditorInput {
+  readonly cwd: string;
+  readonly editor: EditorId;
+}
+
+interface EditorLaunch {
+  readonly command: string;
+  readonly args: ReadonlyArray<string>;
+}
+
+interface CommandAvailabilityOptions {
+  readonly platform?: NodeJS.Platform;
+  readonly env?: NodeJS.ProcessEnv;
+}
+
+const LINE_COLUMN_SUFFIX_PATTERN = /:\d+(?::\d+)?$/;
+
+function shouldUseGotoFlag(editorId: EditorId, target: string): boolean {
+  return (editorId === "cursor" || editorId === "vscode") && LINE_COLUMN_SUFFIX_PATTERN.test(target);
+}
+
+function fileManagerCommandForPlatform(platform: NodeJS.Platform): string {
+  switch (platform) {
+    case "darwin":
+      return "open";
+    case "win32":
+      return "explorer";
+    default:
+      return "xdg-open";
+  }
+}
+
+function stripWrappingQuotes(value: string): string {
+  return value.replace(/^"+|"+$/g, "");
+}
+

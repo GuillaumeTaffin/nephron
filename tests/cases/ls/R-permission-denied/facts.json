@@ -1,0 +1,16 @@
+{
+ "must": [
+  "vault/private': Permission denied",
+  "a.txt",
+  "vault:",
+  "open",
+  "private",
+  "readme.txt",
+  "vault/open:"
+ ],
+ "nice": [
+  "2",
+  "2"
+ ],
+ "note": "6 lines of entries; must = every name. exit 1: the rest is still listed"
+}

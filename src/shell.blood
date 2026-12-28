@@ -1,0 +1,1292 @@
+namespace nephron.shell
+
+/// How a known command goes through nephron.
+pub enum Form {
+    Skip
+    /// The whole line has to stay as it is.
+    Refuse
+    /// `nephron git diff`
+    Prefix { key: str }
+    /// `git diff 2>&1 | nephron pipe git-diff`
+    Pipe { key: str }
+}
+
+/// Open switches pipefail on and off at the top of the line. Wrapped gives each filter a shell of its own when
+/// there are several commands. Plain does neither: a filter that comes last stands behind what cannot fail.
+@derive(Copy)
+pub enum Style {
+    Open
+    Wrapped
+    Plain
+}
+
+// Only insertion points in the original line are used for rendering. Decoded
+// words are for routing and safety checks, never for regenerating shell text.
+priv struct Word {
+    start: u64
+    end: u64
+    value: str
+    known: bool
+    plain: bool
+    pipe_sensitive: bool
+    // A pipeline runs in it, in "$(...)": its status is that of the word's command, now and then.
+    pipes: bool
+    // It holds "$name", which ends the shell under "set -u" when nothing has that name.
+    names: bool
+}
+
+priv struct Here {
+    delimiter: str
+    strip_tabs: bool
+    quoted: bool
+}
+
+priv struct Command {
+    start: u64
+    end: u64
+    words: Vec<Word> = []
+    redirected: bool = false
+    stderr_redirected: bool = false
+    // To a file, or anywhere but where the output goes.
+    stderr_apart: bool = false
+    stdin_redirected: bool = false
+    heredoc: bool = false
+    pipe_sensitive: bool = false
+    pipes: bool = false
+    names: bool = false
+}
+
+// NUL is rejected at entry. All offsets are bytes and only token boundaries
+// (ASCII separators or end of input) are used to slice the original str.
+priv fn at(s: str, i: u64) -> u8 {
+    if i < s.len() { s.byte(i) } else { 0 }
+}
+
+priv fn blank(c: u8) -> bool { c == ' ' || c == '\t' }
+
+priv fn boundary(c: u8) -> bool {
+    match c {
+        0 | ' ' | '\t' | '\n' | ';' | '|' | '&' | '<' | '>' | ')' => true
+        _ => false
+    }
+}
+
+priv fn spaces(s: str, start: u64) -> u64 {
+    let i = start
+    loop {
+        if blank(at(s, i)) {
+            i += 1
+        } else if at(s, i) == '\\' && at(s, i + 1) == '\n' {
+            i += 2
+        } else {
+            break
+        }
+    }
+    i
+}
+
+priv fn name_start(c: u8) -> bool { std.text.is_ascii_alpha(c) || c == '_' }
+
+priv fn name_part(c: u8) -> bool { std.text.is_ascii_alnum(c) || c == '_' }
+
+priv fn ansi_escape(c: u8) -> Option<u8> {
+    match c {
+        't' => .Some('\t')
+        'n' => .Some('\n')
+        'r' => .Some('\r')
+        '\\' | '\'' | '"' => .Some(c)
+        _ => .None
+    }
+}
+
+// Their value depends on how the line is written, or on what ran just before.
+priv fn special(name: str) -> bool {
+    match name {
+        "_" | "PIPESTATUS" | "pipestatus" | "BASH_SUBSHELL" | "ZSH_SUBSHELL"
+        | "BASHPID" | "RANDOM" | "SRANDOM" | "LINENO" | "BASH_COMMAND"
+        | "SHELLOPTS" | "options" | "status" | "signals" => true
+        _ => false
+    }
+}
+
+// "$x", "${x}", and "${x%/*}" as long as nothing in it is quoted, expanded or assigned. The last kind is
+// `rough`: "${x:?}" ends the shell it runs in, and a pipeline has one of its own.
+priv fn parameter(s: str, start: u64, mut rough: bool) -> Option<u64> {
+    let braced = at(s, start + 1) == '{'
+    let begin = if braced { start + 2 } else { start + 1 }
+    let i = begin
+    if braced && at(s, i) == '#' && name_start(at(s, i + 1)) {
+        i += 1
+        begin += 1
+    }
+    if name_start(at(s, i)) {
+        while name_part(at(s, i)) { i += 1 }
+        // Of `a | b`, and of `a` when nephron came behind it: the status of `a`.
+        let first = (s[begin..i] == "PIPESTATUS" && s[i..].starts_with("[0]}")) || (s[begin..i] == "pipestatus" && s[i..].starts_with("[1]}"))
+        if special(s[begin..i]) && !(braced && first) { return .None }
+    } else if std.text.is_ascii_digit(at(s, i)) || at(s, i) == '@' || at(s, i) == '*' || at(s, i) == '?' {
+        i += 1
+    } else if !braced && (at(s, i) == '$' || at(s, i) == '!' || at(s, i) == '#') {
+        i += 1
+    } else {
+        return .None
+    }
+    if at(s, i) == '\\' && at(s, i + 1) == '\n' { return .None }
+    if braced {
+        while at(s, i) != '}' {
+            rough = true
+            let c = at(s, i)
+            let fine = name_part(c) || c == ' ' || c == '.' || c == '/' || c == ':' || c == '%' || c == '#' || c == '*'
+                || c == '?' || c == '@' || c == '+' || c == ',' || c == '-' || c == '~' || c == '^' || c == '[' || c == ']'
+            if !fine { return .None }
+            i += 1
+        }
+        i += 1
+    }
+    .Some(i)
+}
+
+// A "$" at `i`, out of single quotes. Where what it stands for ends.
+priv fn dollar(s: str, i: u64, quoted: bool, depth: u64, mut pipes: bool, mut rough: bool) -> Option<u64> {
+    let next = at(s, i + 1)
+    if next == '(' {
+        if at(s, i + 2) != '(' { return inside(s, i + 2, depth + 1, mut pipes) }
+        // Arithmetic, of the plain kind. "$((++i))" sets something, and "$((1/0))" ends the shell it is in.
+        rough = true
+        let j = i + 3
+        while name_part(at(s, j)) || at(s, j) is ' ' | '+' | '-' | '*' | '/' | '%' | '<' | '>' | '$' { j += 1 }
+        return if at(s, j) == ')' && at(s, j + 1) == ')' && !s[i..j].contains(r"$_") { .Some(j + 2) } else { .None }
+    }
+    // The end of a pattern, "foo$".
+    if quoted && next is '"' | ' ' | '|' | ')' | '/' | '.' | ',' | ':' | ';' | '\'' { return .Some(i + 1) }
+    parameter(s, i, mut rough)
+}
+
+// Behind the opening quote: where the text ends, behind the closing one.
+priv fn quotes(s: str, start: u64, depth: u64, mut pipes: bool) -> Option<u64> {
+    let i = start
+    let rough = false
+    while i < s.len() {
+        match s.byte(i) {
+            '"' => return .Some(i + 1)
+            '`' => return .None
+            '\\' => i += 2
+            '$' => i = dollar(s, i, true, depth, mut pipes, mut rough)?
+            _ => i += 1
+        }
+    }
+    .None
+}
+
+// Behind "$(": where the substitution ends, behind its ")". What runs in it is not for nephron. It only has to be
+// clear where it ends, and whether there is a pipeline in it.
+priv fn inside(s: str, start: u64, depth: u64, mut pipes: bool) -> Option<u64> {
+    if depth > 8 { return .None }
+    let i = start
+    let fresh = true
+    let rough = false
+    while i < s.len() {
+        let c = s.byte(i)
+        let next = at(s, i + 1)
+        // A pattern of "case" has a ")" of its own.
+        if fresh && (c == '#' || keyword(s, i, "case")) { return .None }
+        fresh = false
+        match c {
+            ')' => return .Some(i + 1)
+            '(' | '`' => return .None
+            '\\' => i += 2
+            '\'' => {
+                i += 1
+                while i < s.len() && s.byte(i) != '\'' { i += 1 }
+                i += 1
+            }
+            '"' => i = quotes(s, i + 1, depth, mut pipes)?
+            '$' => {
+                if next == '\'' || next == '"' { return .None }
+                i = dollar(s, i, false, depth, mut pipes, mut rough)?
+            }
+            '<' if next == '<' => {
+                if at(s, i + 2) != '<' { return .None }
+                i += 3
+            }
+            '|' => {
+                if next == '|' { i += 1 } else { pipes = true }
+                i += 1
+                fresh = true
+            }
+            _ => {
+                fresh = blank(c) || c == '\n' || c == ';' || c == '&'
+                i += 1
+            }
+        }
+    }
+    .None
+}
+
+// "`git rev-parse HEAD`": only ordinary commands with literal arguments.
+priv fn backticks(s: str, start: u64) -> Option<u64> {
+    let close: u8 = '`'
+    let i = start
+    while blank(at(s, i)) { i += 1 }
+    let begin = i
+    while name_part(at(s, i)) { i += 1 }
+    match s[begin..i] {
+        "git" | "pwd" | "date" | "echo" | "cat" | "ls" | "rg" | "find" | "grep"
+        | "dirname" | "basename" | "which" => {}
+        _ => return .None
+    }
+    if !blank(at(s, i)) && at(s, i) != close { return .None }
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == close { return .Some(i + 1) }
+        if !blank(c) && !name_part(c) && !(c is '-' | '.' | '/' | ':' | '@' | '+' | '=' | '%') {
+            return .None
+        }
+        i += 1
+    }
+    .None
+}
+
+priv fn reads_status(text: str) -> bool {
+    if text.contains("$?") || text.contains(r"${?}") || text.contains("PIPESTATUS") || text.contains("pipestatus") { return true }
+    // zsh has "$status" for it, which needs no "$" in arithmetic. "git status" is something else.
+    text.contains("$$status") || text.contains(r"${status") || (text.contains("status") && (text.contains("((") || text.contains("[[")))
+}
+
+// How often the line names the option nephron is about to change, however it spells it: `pipe"fail"`, and in zsh
+// `PIPE_FAIL`. The variable that lists all options counts too.
+priv fn names_pipefail(line: str) -> u64 {
+    let bare = std.bytes.Bytes.with_capacity(line.len())
+    for i in 0..line.len() {
+        let c = line.byte(i)
+        if c is '"' | '\'' | '\\' | '_' | '\n' { continue }
+        bare.push_byte(if c >= 'A' && c <= 'Z' { c + 32 } else { c })
+    }
+    let n: u64 = 0
+    for word in ["pipefail", "shellopts"] {
+        let from: u64 = 0
+        while nephron.text.find(bare.view_of(), word, from) is .Some(at) {
+            n += 1
+            from = at + word.len()
+        }
+    }
+    n
+}
+
+priv fn word(s: str, start: u64) -> Option<Word> {
+    let i = start
+    let decoded = std.bytes.Bytes.new()
+    let quote: u8 = 0
+    let plain = true
+    let known = true
+    let pipe_sensitive = false
+    let pipes = false
+    let names = false
+    while i < s.len() {
+        let c = s.byte(i)
+        let next = at(s, i + 1)
+        if quote == 0 && boundary(c) { break }
+        if (c == quote && quote != '$') || (quote == '$' && c == '\'') {
+            quote = 0
+        } else if quote == '\'' {
+            decoded.push_byte(c)
+        } else if c == '\\' {
+            if next == 0 { return .None }
+            plain = false
+            if quote == '$' {
+                decoded.push_byte(ansi_escape(next)?)
+            } else if next != '\n' {
+                if quote == '"' && !(next is '"' | '\\' | '$' | '`') {
+                    decoded.push_byte('\\')
+                }
+                decoded.push_byte(next)
+            }
+            i += 1
+        } else if quote == '$' {
+            decoded.push_byte(c)
+        } else if quote == 0 && (c == '\'' || c == '"') {
+            plain = false
+            quote = c
+        } else if quote == 0 && c == '$' && next == '\'' {
+            plain = false
+            quote = '$'
+            i += 1
+        } else if c == '`' {
+            known = false
+            pipe_sensitive = true
+            i = backticks(s, i + 1)?
+            continue
+        } else if c == '$' {
+            let rough = false
+            let end = dollar(s, i, quote == '"', 0, mut pipes, mut rough)?
+            if end == i + 1 {
+                decoded.push_byte('$')
+                plain = false
+            } else {
+                known = false
+                // What it stands for could differ in a shell of its own, or end that shell only.
+                if rough || pipes || reads_status(s[i..end]) { pipe_sensitive = true }
+                if next != '(' { names = true }
+            }
+            i = end
+            continue
+        } else {
+            if quote == 0 {
+                match c {
+                    '{' if next == '}' => {
+                        decoded.push_str("{}")
+                        plain = false
+                        i += 2
+                        continue
+                    }
+                    '{' => {
+                        let j = i + 1
+                        while name_part(at(s, j)) || at(s, j) is ',' | '.' | '/' | '-' | '*' | '@' | '+' { j += 1 }
+                        if j == i + 1 || at(s, j) != '}' { return .None }
+                        known = false
+                        i = j + 1
+                        continue
+                    }
+                    '(' | '}' => return .None
+                    '[' if i == start && boundary(next) => {}
+                    '*' | '?' | '[' | '~' | '^' | '#' => known = false
+                    '=' if i == start => known = false
+                    _ => {}
+                }
+            }
+            decoded.push_byte(c)
+        }
+        i += 1
+    }
+    if quote != 0 || i == start { return .None }
+    let value = if known {
+        let .Ok(v) = try decoded.to_str() else { return .None }
+        v
+    } else {
+        s[start..i].clone()
+    }
+    .Some(Word { start, end: i, value, known, pipe_sensitive, pipes, names, plain: plain && known })
+}
+
+// Nothing in it stands for something that a changed line changes.
+priv fn steady(text: str) -> bool {
+    for i in 0..text.len() {
+        if text.byte(i) != '$' { continue }
+        let from = if at(text, i + 1) == '{' { i + 2 } else { i + 1 }
+        let to = from
+        while name_part(at(text, to)) { to += 1 }
+        if at(text, from) == '?' || special(text[from..to]) { return false }
+    }
+    true
+}
+
+// Behind the bodies of `docs`. `runs` when a command in one of them writes a part of it.
+priv fn skip_bodies(s: str, start: u64, docs: Vec<Here>, mut runs: bool) -> Option<u64> {
+    let i = start
+    for doc in docs {
+        loop {
+            if i >= s.len() { return .None }
+            if doc.strip_tabs {
+                while at(s, i) == '\t' { i += 1 }
+            }
+            let begin = i
+            while i < s.len() && s.byte(i) != '\n' { i += 1 }
+            let line: view str = s[begin..i]
+            if i < s.len() { i += 1 }
+            if line == doc.delimiter { break }
+            // A continuation can prevent the next line from terminating the body.
+            if !doc.quoted && (line.ends_with("\\") || !steady(line)) { return .None }
+            if !doc.quoted && (line.contains("$$(") || line.contains("`") || line.contains("PIPESTATUS") || line.contains("pipestatus")) { runs = true }
+        }
+    }
+    .Some(i)
+}
+
+// A descriptor belongs to the operator only if it is an adjacent,
+// unquoted string of decimal digits.
+priv fn redirect(s: str, start: u64, mut cmd: Command, mut docs: Vec<Here>) -> Option<u64> {
+    let i = start
+    while std.text.is_ascii_digit(at(s, i)) { i += 1 }
+    let fd: view str = s[start..i]
+    let op = at(s, i)
+    i += 1
+    let double_less = op == '<' && at(s, i) == '<'
+    let strip_tabs = false
+    let here = false
+    if double_less {
+        i += 1
+        if at(s, i) == '<' {
+            i += 1
+        } else {
+            here = true
+            strip_tabs = at(s, i) == '-'
+            if strip_tabs { i += 1 }
+        }
+    } else if op == '&' {
+        i += 1
+        if at(s, i) == '>' { i += 1 }
+    } else if at(s, i) == '&' || at(s, i) == '>' || (op == '>' && at(s, i) == '|') {
+        i += 1
+    }
+    let operator: view str = s[start..i]
+    if at(s, i) == '!' || (at(s, i) == '\\' && at(s, i + 1) == '\n') {
+        return .None
+    }
+    i = spaces(s, i)
+    if at(s, i) == '#' { return .None }
+    let target = word(s, i)?
+    if target.pipe_sensitive { cmd.pipe_sensitive = true }
+    if target.pipes { cmd.pipes = true }
+    if target.names { cmd.names = true }
+    if here {
+        if !target.known || (strip_tabs && target.value.starts_with("\t"))
+            || target.value.contains("\n") || s[i..target.end].contains("\\\n") {
+            return .None
+        }
+        docs.push(Here { delimiter: target.value.clone(), strip_tabs, quoted: !target.plain })
+        cmd.heredoc = true
+    }
+    let stdin = op == '<' && (fd.is_empty() || fd == "0") && !operator.ends_with(">")
+    let stderr = op == '>' && fd == "2" &&
+        (!operator.ends_with("&") || (target.plain && target.value == "1"))
+    if stderr { cmd.stderr_redirected = true }
+    if stderr && !operator.ends_with("&") && target.value != "/dev/null" { cmd.stderr_apart = true }
+    if stdin { cmd.stdin_redirected = true }
+    if !stdin && !stderr { cmd.redirected = true }
+    .Some(target.end)
+}
+
+priv fn simple(s: str, start: u64, mut docs: Vec<Here>) -> Option<Command> {
+    let cmd = Command { start, end: start }
+    let i = start
+    loop {
+        let c = at(s, i)
+        if c == 0 || c == '#' || c == '\n' || c == ';' || c == '|' || c == ')' || (c == '&' && at(s, i + 1) != '>') {
+            break
+        }
+        let j = i
+        while std.text.is_ascii_digit(at(s, j)) { j += 1 }
+        if at(s, j) == '<' || at(s, j) == '>' || c == '&' {
+            cmd.end = redirect(s, i, mut cmd, mut docs)?
+        } else {
+            let w = word(s, i)?
+            cmd.end = w.end
+            if w.pipe_sensitive { cmd.pipe_sensitive = true }
+            if w.pipes { cmd.pipes = true }
+            if w.names { cmd.names = true }
+            cmd.words.push(move w)
+        }
+        i = spaces(s, cmd.end)
+    }
+    if cmd.end == start { return .None }
+    .Some(cmd)
+}
+
+priv fn assignment(raw: str) -> bool {
+    if !name_start(at(raw, 0)) { return false }
+    let i: u64 = 1
+    while name_part(at(raw, i)) { i += 1 }
+    at(raw, i) == '='
+}
+
+priv fn digits(s: str) -> bool {
+    for i in 0..s.len() {
+        if !std.text.is_ascii_digit(s.byte(i)) { return false }
+    }
+    !s.is_empty()
+}
+
+priv fn duration(s: str) -> bool {
+    let i: u64 = 0
+    while std.text.is_ascii_digit(at(s, i)) { i += 1 }
+    if at(s, i) == '.' {
+        i += 1
+        if !std.text.is_ascii_digit(at(s, i)) { return false }
+        while std.text.is_ascii_digit(at(s, i)) { i += 1 }
+    } else if i == 0 {
+        return false
+    }
+    i == s.len() || (i + 1 == s.len() && at(s, i) is 's' | 'm' | 'h' | 'd')
+}
+
+priv fn timeout_arg(signal: bool, value: str) -> bool {
+    if !signal { return duration(value) }
+    match value {
+        "INT" | "TERM" | "KILL" | "HUP" | "QUIT" | "USR1" | "USR2"
+        | "SIGINT" | "SIGTERM" | "SIGKILL" | "SIGHUP" | "SIGQUIT" | "SIGUSR1" | "SIGUSR2" => true
+        _ => digits(value)
+    }
+}
+
+priv fn timeout_end(words: Vec<Word>, start: u64) -> Option<u64> {
+    let i = start
+    while i < words.len() && words[i].known {
+        let opt: view str = words[i].value
+        if !opt.starts_with("-") { break }
+        i += 1
+        if opt == "--" { break }
+        match opt {
+            "-v" | "--verbose" | "--foreground" | "--preserve-status" => {}
+            "-k" | "--kill-after" | "-s" | "--signal" => {
+                if i >= words.len() || !words[i].known { return .None }
+                if !timeout_arg(opt == "-s" || opt == "--signal", words[i].value) { return .None }
+                i += 1
+            }
+            _ => {
+                let signal = opt.starts_with("-s") || opt.starts_with("--signal=")
+                if !signal && !opt.starts_with("-k") && !opt.starts_with("--kill-after=") {
+                    return .None
+                }
+                let pos: u64 = if opt.starts_with("--signal=") { "--signal=".len() }
+                    else if opt.starts_with("--kill-after=") { "--kill-after=".len() } else { 2 }
+                if !timeout_arg(signal, opt[pos..]) { return .None }
+            }
+        }
+    }
+    if i >= words.len() || !words[i].known || !duration(words[i].value) { return .None }
+    .Some(i + 1)
+}
+
+priv fn buffer_mode(mode: str) -> bool {
+    mode == "L" || digits(mode)
+}
+
+priv fn stdbuf_end(words: Vec<Word>, start: u64) -> Option<u64> {
+    let i = start
+    while i < words.len() && words[i].known {
+        let opt: view str = words[i].value
+        if !opt.starts_with("-") { break }
+        if opt == "--" { return .Some(i + 1) }
+        i += 1
+        if opt == "-i" || opt == "-e" || opt == "-o"
+            || opt == "--input" || opt == "--error" || opt == "--output" {
+            if i >= words.len() || !words[i].known || !buffer_mode(words[i].value) { return .None }
+            i += 1
+        } else if opt.starts_with("-i") || opt.starts_with("-e") || opt.starts_with("-o") {
+            if !buffer_mode(opt[2..]) { return .None }
+        } else if opt.starts_with("--input=") || opt.starts_with("--error=") {
+            if !buffer_mode(opt[8..]) { return .None }
+        } else if opt.starts_with("--output=") {
+            if !buffer_mode(opt[9..]) { return .None }
+        } else {
+            return .None
+        }
+    }
+    .Some(i)
+}
+
+// None abandons the entire line. Returning words.len() only skips this
+// command. Even a command feeding a pipe must pass the syntax checks.
+priv fn program(s: str, words: Vec<Word>) -> Option<u64> {
+    let n = words.len()
+    let i: u64 = 0
+    while i < n && assignment(s[words[i].start..words[i].end]) { i += 1 }
+    while i < n {
+        let w: view Word = words[i]
+        // This may be a shell assignment hidden by a continuation, an
+        // append assignment, or an assignment following the time keyword.
+        if !w.known || w.value.contains("=") { return .None }
+        match w.value {
+            "exec" | "eval" | "source" | "." | "alias" | "unalias" | "builtin" | "enable"
+            | "set" | "shopt" | "setopt" | "unsetopt" | "emulate" | "trap" | "autoload"
+            | "functions" | "unfunction" | "hash" | "disable" | "typeset" | "declare"
+            | "export" | "unset" | "local" | "noglob" | "nocorrect" | "coproc" | "repeat"
+            | "case" | "esac" | "for" | "select" | "while" | "until" | "do" | "done"
+            | "if" | "then" | "else" | "elif" | "fi" | "function" | "[[" | "]]" | "!" => return .None
+            "nephron" | "rtk" | "sudo" | "xargs" | "watch" | "nohup" | "ssh" | "docker"
+            | "bash" | "sh" | "zsh" => return .Some(n)
+            _ => {}
+        }
+        if !w.plain {
+            if w.value == "command" { return .None }
+            return .Some(n)
+        }
+        i += 1
+        match w.value {
+            "command" => {
+                if i < n && words[i].value == "--" {
+                    i += 1
+                } else if i < n && words[i].value.starts_with("-") {
+                    return .None
+                }
+            }
+            "time" => {
+                if i < n && words[i].value == "-p" { i += 1 }
+                if i < n && words[i].value.starts_with("-") { return .None }
+            }
+            "env" => {
+                if i < n && words[i].value == "--" { i += 1 }
+                while i < n && words[i].known && assignment(words[i].value) { i += 1 }
+                if i < n && words[i].value.starts_with("-") { return .Some(n) }
+            }
+            "nice" => {
+                if i < n && words[i].value == "-n" {
+                    i += 1
+                    if i >= n || !words[i].known { return .Some(n) }
+                    let priority: view str = words[i].value
+                    let pos: u64 = if priority.starts_with("-") { 1 } else { 0 }
+                    if !digits(priority[pos..]) { return .Some(n) }
+                    i += 1
+                }
+                if i < n && words[i].value == "--" { i += 1 }
+                if i < n && words[i].value.starts_with("-") { return .Some(n) }
+            }
+            "timeout" => i = timeout_end(words, i)?
+            "stdbuf" => i = stdbuf_end(words, i)?
+            "mise" => {
+                if i >= n || words[i].value != "exec" { return .Some(n) }
+                i += 1
+                while i < n && words[i].value != "--" {
+                    if !words[i].known || words[i].value.starts_with("-") || !words[i].value.contains("@") {
+                        return .Some(n)
+                    }
+                    i += 1
+                }
+                if i >= n { return .Some(n) }
+                i += 1
+            }
+            _ => {
+                if w.value.contains("/") || w.value.starts_with("-") { return .Some(n) }
+                return .Some(i - 1)
+            }
+        }
+    }
+    .Some(n)
+}
+
+priv fn safe_key(key: str) -> bool {
+    for i in 0..key.len() {
+        let c = key.byte(i)
+        if !name_part(c) && !nephron.text.among(c, "-.:/@%+") { return false }
+    }
+    !key.is_empty()
+}
+
+// Defer rendering until the entire line has been checked. Even a pipeline
+// at the very end can rule out a line-level change of pipefail.
+priv struct Edit {
+    start: u64
+    end: u64
+    key: str = ""
+    stderr_redirected: bool = false
+    // It is what the end of a pipeline leaves of the output of another command: `rg x | head -20`.
+    last: bool = false
+}
+
+// Whether `cmd` writes lines of what it reads, as they are, so that what comes out of it still reads as the output
+// of `key`: `head -20`, `sort -u`, `grep -v test`.
+priv fn keeps(cmd: Command, key: str) -> bool {
+    if cmd.redirected || cmd.stdin_redirected || cmd.stderr_apart || cmd.heredoc || cmd.pipes || cmd.words.is_empty() { return false }
+    for w in cmd.words { if !w.known { return false } }
+    // Each line of these says all by itself. The lines of a diff, a history or a test run belong together.
+    let whole = match nephron.route.base(key) { "rg" | "rg-text" | "grep" | "grep-text" | "git-grep" | "ls" | "find" | "fd" | "git-ls-files" => false, _ => true }
+    let args = cmd.words
+    match args[0].value {
+        "head" | "tail" => {
+            // One amount, or none: they do not take two in every spelling.
+            if args.len() == 1 { return true }
+            let a: view str = args[1].value
+            if a == "-n" || a == "-c" { return args.len() == 3 && amount(args[2].value) }
+            if args.len() != 2 || !a.starts_with("-") || a.starts_with("--") || a.starts_with("-+") { return false }
+            amount(if a.starts_with("-n") || a.starts_with("-c") { a[2..] } else { a[1..] })
+        }
+        "cat" => args.len() == 1
+        "sed" => args.len() == 3 && args[1].value == "-n" && line_range(args[2].value)
+        "tee" => args.len() == 2 && !args[1].value.starts_with("-")
+        "sort" => {
+            if whole { return false }
+            for i in 1..args.len() {
+                let a: view str = args[i].value
+                if a.len() < 2 || !a.starts_with("-") { return false }
+                for j in 1..a.len() { if !(a.byte(j) is 'u' | 'r' | 'n' | 'f' | 'b') { return false } }
+            }
+            true
+        }
+        "uniq" => !whole && args.len() == 1
+        "grep" => {
+            if whole { return false }
+            let seen = false
+            for i in 1..args.len() {
+                let a: view str = args[i].value
+                if a.len() > 1 && a.starts_with("-") {
+                    for j in 1..a.len() { if !(a.byte(j) is 'v' | 'i' | 'E' | 'F' | 'P' | 'w' | 'a') { return false } }
+                } else if seen {
+                    // A file to read.
+                    return false
+                } else {
+                    seen = true
+                }
+            }
+            seen
+        }
+        "cut" => !whole && args.len() == 2 && (args[1].value.starts_with("-c1-") && counts(args[1].value[4..]) || args[1].value.starts_with("-c-") && counts(args[1].value[3..]))
+        _ => false
+    }
+}
+
+// Of those, the ones that cannot fail: the status is still theirs when a command comes behind them. `grep` finds
+// nothing, the file of `tee` may refuse to be written, and `sort` may find no room to work in.
+priv fn sure(name: str) -> bool { !(name is "grep" | "tee" | "sort") }
+
+// `20`, `-20`, `+20`. A number too long for a program is an error.
+priv fn amount(text: str) -> bool {
+    let number: view str = if text.starts_with("-") || text.starts_with("+") { text[1..] } else { text }
+    digits(number) && number.len() < 10
+}
+
+// A line or a column: they begin at 1.
+priv fn counts(text: str) -> bool { digits(text) && text.len() < 10 && text.byte(0) != '0' }
+
+// `5p`, `1,80p`
+priv fn line_range(text: str) -> bool {
+    if !text.ends_with("p") { return false }
+    let range = text[..text.len() - 1]
+    let i = range.find(",") ?? return counts(range)
+    counts(range[..i]) && counts(range[i + 1..])
+}
+
+// What `cmd` is to nephron: the key of its filter, or nothing.
+priv fn plan(s: str, nephron: str, cmd: Command, piped: bool, fed: bool, mut edits: Vec<Edit>,
+    route: (Vec<str>, Vec<bool>, bool) -> Form) -> Option<str> {
+    let i = program(s, cmd.words)?
+    if i == cmd.words.len() { return .Some("") }
+    let pos = cmd.words[i].start
+    let args: Vec<str> = []
+    let known: Vec<bool> = []
+    for j in i..cmd.words.len() {
+        args.push(cmd.words[j].value.clone())
+        known.push(cmd.words[j].known)
+    }
+    let form = route(args, known, fed)
+    if form is .Refuse { return .None }
+    if cmd.redirected || s[pos..cmd.words[i].end] == nephron { return .Some("") }
+    match form {
+        .Skip | .Refuse => .Some("")
+        .Prefix(key) => {
+            // `nephron ls 2>errors` would write its own words in that file.
+            if !piped && !cmd.stderr_apart { edits.push(Edit { start: pos, end: pos }) }
+            .Some(if safe_key(key) { key.clone() } else { "" })
+        }
+        .Pipe(key) => {
+            if !safe_key(key) { return .Some("") }
+            if piped || cmd.heredoc || cmd.pipe_sensitive { return .Some(key.clone()) }
+            for j in 0..i {
+                if cmd.words[j].value == "time" { return .Some(key.clone()) }
+            }
+            edits.push(Edit {
+                start: cmd.start, end: cmd.end, key: key.clone(),
+                stderr_redirected: cmd.stderr_redirected
+            })
+            .Some(key.clone())
+        }
+    }
+}
+
+priv fn render(line: str, nephron: str, edits: Vec<Edit>, open: bool, apart: bool) -> Option<str> {
+    let out = ""
+    if open {
+        for edit in edits {
+            if !edit.key.is_empty() {
+                out.push("set -o pipefail; ")
+                break
+            }
+        }
+    }
+    let copied: u64 = 0
+    for edit in edits {
+        out.push(line[copied..edit.start])
+        if edit.last {
+            // In a shell of its own, the status stays that of `head`, whatever it is.
+            if apart { out.push("(set -o pipefail; ") }
+            out.push(line[edit.start..edit.end])
+            out.push(" | $nephron pipe ${edit.key}")
+            if apart { out.push(")") }
+        } else if edit.key.is_empty() {
+            out.push(nephron)
+            out.push(" ")
+        } else {
+            // "((" would be arithmetic.
+            if !open { out.push(if out.ends_with("(") { " (set -o pipefail; " } else { "(set -o pipefail; " }) }
+            out.push(line[edit.start..edit.end])
+            if !edit.stderr_redirected { out.push(" 2>&1") }
+            out.push(" | ")
+            out.push(nephron)
+            out.push(" pipe ")
+            out.push(edit.key)
+            if !open { out.push(")") }
+        }
+        if out.len() > 4194304 { return .None }
+        copied = edit.end
+    }
+    out.push(line[copied..])
+    .Some(out)
+}
+
+@derive(Copy)
+priv enum Pipefail { Off, On, Either }
+
+// What stands between two separators ";" of the top level: "a && b | c || d".
+@derive(Copy)
+priv struct Chain {
+    start: u64
+    // Its edits start here.
+    edits: u64
+    // Only "&&" joins its parts, and none is an "if", a loop or a group.
+    plain: bool = true
+    // There is a loop or a group in it.
+    deep: bool = false
+    // It looks at "$?", which "set -o pipefail" in front of it would change.
+    reads_status: bool = false
+    // It is the line's own "set -e", or "set -o pipefail", which then holds for the rest.
+    is_set: bool = false
+    pipefail: Pipefail = .Either
+}
+
+// One pipeline, or a command alone.
+@derive(Copy)
+priv struct Part {
+    start: u64
+    chain: u64
+    // Its edits start here, and end where those of the next part start.
+    edits: u64
+    piped: bool = false
+    negated: bool = false
+    // It may leave pipefail on or off: "source env.sh".
+    opaque: bool = false
+}
+
+// The line has pipelines of its own, whose status must not change: "git diff && cat x | head".
+// Turn pipefail on before a filter, and off again before such a pipeline. A part that would need
+// both loses its filter, and so does a chain whose parts do not simply follow each other.
+priv fn render_apart(line: str, nephron: str, edits: Vec<Edit>, chains: Vec<Chain>, parts: Vec<Part>) -> Option<str> {
+    let out = ""
+    let copied: u64 = 0
+    let changed = false
+    // As the line itself has it, and as it is by now.
+    let own: Pipefail = .Off
+    let state: Pipefail = .Off
+    let blind = false
+    let p: u64 = 0
+    for c in 0..chains.len() {
+        let first = p
+        let last = p
+        while last < parts.len() && parts[last].chain == c { last += 1 }
+        p = last
+        if chains[c].is_set {
+            if !(chains[c].pipefail is .Either) {
+                own = chains[c].pipefail
+                state = own
+                blind = false
+            }
+            continue
+        }
+        let plain = chains[c].plain
+        let filters = false
+        let pipes = false
+        for n in first..last {
+            let end = if n + 1 < parts.len() { parts[n + 1].edits } else { edits.len() }
+            if parts[n].piped { pipes = true } else if end > parts[n].edits && !parts[n].negated { filters = true }
+        }
+        if chains[c].deep { filters = false }
+        let moved = false
+        for n in first..last {
+            let end = if n + 1 < parts.len() { parts[n + 1].edits } else { edits.len() }
+            let filter = end > parts[n].edits && !parts[n].piped && !parts[n].negated && !chains[c].deep && (plain || !pipes)
+            let need: Pipefail = if plain {
+                if parts[n].piped { own } else if filter { .On } else { .Either }
+            } else if n > first { .Either } else if pipes { own } else if filters { .On } else { .Either }
+            if switches(state, need) {
+                // A file the line sourced may have turned it on for good.
+                if blind && need is .Off { return .None }
+                let at = if plain { parts[n].start } else { chains[c].start }
+                if chains[c].reads_status && at > chains[0].start { return .None }
+                out.push(line[copied..at])
+                copied = at
+                out.push(if need is .On { "set -o pipefail" } else { "set +o pipefail" })
+                out.push(if at == chains[c].start { "; " } else { " && " })
+                if at != chains[c].start { moved = true }
+                state = need
+            }
+            if parts[n].opaque {
+                own = .Off
+                state = .Off
+                blind = true
+            }
+            if chains[c].deep { continue }
+            for e in parts[n].edits..end {
+                let edit = edits[e]
+                if edit.key.is_empty() || !(filter || edit.last) { continue }
+                out.push(line[copied..edit.end])
+                if !edit.last && !edit.stderr_redirected { out.push(" 2>&1") }
+                out.push(" | $nephron pipe ${edit.key}")
+                copied = edit.end
+                changed = true
+            }
+        }
+        // Whether the middle of the chain was reached is not known here.
+        if moved { state = .Either }
+        if out.len() > 4194304 { return .None }
+    }
+    if !changed { return .None }
+    out.push(line[copied..])
+    .Some(out)
+}
+
+priv fn switches(state: Pipefail, need: Pipefail) -> bool {
+    match need {
+        .Either => false
+        .On => !(state is .On)
+        .Off => !(state is .Off)
+    }
+}
+
+priv fn keyword(s: str, i: u64, token: str) -> bool {
+    s[i..].starts_with(token) && boundary(at(s, i + token.len()))
+}
+
+// "set -e", "set -euo pipefail": what makes a line stop early, and nothing else. What it says about pipefail, and
+// whether it is about names that nothing has: "set +u" may fail too, so from then on they always count.
+priv fn options(words: Vec<Word>, mut nounset: bool, mut named: u64) -> Option<Pipefail> {
+    let said: Pipefail = .Either
+    let i: u64 = 1
+    if words.len() < 2 { return .None }
+    while i < words.len() {
+        let w: view str = words[i].value
+        if !words[i].known || w.len() < 2 || !(w.byte(0) is '-' | '+') { return .None }
+        let on = w.byte(0) == '-'
+        i += 1
+        for j in 1..w.len() {
+            match w.byte(j) {
+                'e' => {}
+                'u' => nounset = true
+                'o' if j + 1 == w.len() && i < words.len() && words[i].known => {
+                    match words[i].value {
+                        "errexit" => {}
+                        "nounset" => nounset = true
+                        "pipefail" => {
+                            said = if on { .On } else { .Off }
+                            named += 1
+                        }
+                        _ => return .None
+                    }
+                    i += 1
+                }
+                _ => return .None
+            }
+        }
+    }
+    .Some(said)
+}
+
+// "[[ -f x && $y == z* ]]", from behind the "[[": a command without a program.
+priv fn condition(s: str, start: u64, mut cmd: Command) -> Option<u64> {
+    let i = start
+    loop {
+        i = spaces(s, i)
+        if keyword(s, i, "]]") { return .Some(i + 2) }
+        if s[i..].starts_with("&&") || s[i..].starts_with("||") {
+            i += 2
+        } else if at(s, i) == '<' || at(s, i) == '>' {
+            i += 1
+        } else {
+            let w = word(s, i)?
+            if w.pipes { cmd.pipes = true }
+            i = w.end
+        }
+    }
+}
+
+@derive(Copy)
+priv enum Phase { Condition, Body, Otherwise, LoopCondition, Loop, Braces, Parentheses }
+
+// An "if", a loop or a group that has not ended yet.
+@derive(Copy)
+priv struct Block {
+    phase: Phase
+    // The edits in it start here.
+    edits: u64
+    // A pipe gives it something to read, and with it all that runs in it.
+    fed: bool
+}
+
+priv fn drop_edits(mut edits: Vec<Edit>, mut parts: Vec<Part>, from: u64) {
+    while edits.len() > from { let _ = (try edits.pop()).ok() }
+    for n in 0..parts.len() { if parts[n].edits > from { parts[n].edits = from } }
+}
+
+/// Return the changed line or None. The caller supplies nephron as one shell
+/// word, already quoted if necessary. route(words, known) receives argv
+/// starting at the literal program, excluding assignments, wrappers and
+/// redirections. known[i] means words[i] is the decoded literal. Otherwise
+/// words[i] is the *raw* spelling, including quotes. Such a word might
+/// expand to any number of arguments. Unsupported syntax cancels all edits.
+pub fn rewrite(line: str, nephron: str, style: Style, route: (Vec<str>, Vec<bool>, bool) -> Form) -> Option<str> {
+    if line.is_empty() || line.len() > 1048576 || line.contains("\0") || nephron.is_empty()
+        || nephron.len() > 16384 || nephron.contains("\0") { return .None }
+    let edits: Vec<Edit> = []
+    // One "set -o pipefail" in front of everything will do.
+    let open = true
+    let chains: Vec<Chain> = []
+    let parts: Vec<Part> = []
+    let in_chain = false
+    let in_pipe = false
+    // What the pipeline so far writes, as the key of a filter.
+    let flow = ""
+    let apart = style is .Wrapped
+    // "set -u" holds, or a file that was read may have said it.
+    let nounset = false
+    // A file was read, which may have made a function of any name.
+    let sourced = false
+    // How often the line's own "set" names pipefail.
+    let named: u64 = 0
+    let docs: Vec<Here> = []
+    let blocks: Vec<Block> = []
+    let i: u64 = 0
+    let need_command = false
+    let at_start = true
+    loop {
+        i = spaces(line, i)
+        if at(line, i) == '#' {
+            while i < line.len() && line.byte(i) != '\n' { i += 1 }
+        }
+        if i == line.len() { break }
+        if line.byte(i) == '\n' {
+            if !need_command && blocks.is_empty() { in_chain = false }
+            let runs = false
+            i = skip_bodies(line, i + 1, docs, mut runs)?
+            // It would run under the pipefail of nephron.
+            if runs && style is .Open { return .None }
+            docs.clear()
+            continue
+        }
+        if !in_chain {
+            chains.push(Chain { start: i, edits: edits.len() })
+            in_chain = true
+        }
+        let now = chains.len() - 1
+        let top: Option<Phase> = if blocks.is_empty() { .None } else { .Some(blocks[blocks.len() - 1].phase) }
+        if keyword(line, i, "if") || keyword(line, i, "while") || keyword(line, i, "until")
+            || keyword(line, i, "{") || (at(line, i) == '(' && at(line, i + 1) != '(') {
+            let phase: Phase = match line.byte(i) {
+                'i' => .Condition
+                '{' => .Braces
+                '(' => .Parentheses
+                _ => .LoopCondition
+            }
+            chains[now].plain = false
+            if !(phase is .Condition) {
+                chains[now].deep = true
+                open = false
+            }
+            if !(phase is .Parentheses) {
+                while name_part(at(line, i)) || at(line, i) == '{' { i += 1 }
+                if !blank(at(line, i)) && at(line, i) != '\n' { return .None }
+            } else {
+                i += 1
+            }
+            blocks.push(Block { phase, edits: edits.len(), fed: in_pipe })
+            need_command = true
+            at_start = false
+            continue
+        }
+        if keyword(line, i, "for") {
+            chains[now].plain = false
+            chains[now].deep = true
+            open = false
+            parts.push(Part { start: i, chain: now, edits: edits.len() })
+            i = spaces(line, i + 3)
+            if !name_start(at(line, i)) { return .None }
+            while name_part(at(line, i)) { i += 1 }
+            i = spaces(line, i)
+            if !keyword(line, i, "in") { return .None }
+            i = spaces(line, i + 2)
+            while !(at(line, i) is ';' | '\n') {
+                let w = word(line, i)?
+                if w.pipes { parts[parts.len() - 1].piped = true }
+                if reads_status(line[i..w.end]) { chains[now].reads_status = true }
+                i = spaces(line, w.end)
+            }
+            i += 1
+            while blank(at(line, i)) || at(line, i) == '\n' { i += 1 }
+            if !keyword(line, i, "do") { return .None }
+            i += 2
+            blocks.push(Block { phase: .Loop, edits: edits.len(), fed: in_pipe })
+            need_command = true
+            at_start = false
+            continue
+        }
+        let next_phase: Option<Phase> = if keyword(line, i, "then") {
+            if !(top is .Some(.Condition)) { return .None }
+            .Some(.Body)
+        } else if keyword(line, i, "elif") {
+            if !(top is .Some(.Body)) { return .None }
+            .Some(.Condition)
+        } else if keyword(line, i, "else") {
+            if !(top is .Some(.Body)) { return .None }
+            .Some(.Otherwise)
+        } else if keyword(line, i, "do") {
+            if !(top is .Some(.LoopCondition)) { return .None }
+            .Some(.Loop)
+        } else {
+            .None
+        }
+        if next_phase is .Some(phase) {
+            if !at_start || need_command { return .None }
+            while name_part(at(line, i)) { i += 1 }
+            if !blank(at(line, i)) && at(line, i) != '\n' { return .None }
+            blocks[blocks.len() - 1].phase = phase
+            need_command = true
+            at_start = false
+            continue
+        }
+        let closing = keyword(line, i, "fi") || keyword(line, i, "done") || keyword(line, i, "}") || at(line, i) == ')'
+        let piped = false
+        if closing {
+            if !at_start || need_command { return .None }
+            piped = close(line, mut i, mut blocks, mut edits, mut parts, mut docs)?
+            flow = ""
+        } else {
+            let from = i
+            let negated = keyword(line, i, "!")
+            if negated {
+                open = false
+                if !blank(at(line, i + 1)) { return .None }
+                i = spaces(line, i + 1)
+            }
+            let cmd = if keyword(line, i, "[[") {
+                let c = Command { start: i, end: i }
+                c.end = condition(line, i + 2, mut c)?
+                c
+            } else {
+                simple(line, i, mut docs)?
+            }
+            i = spaces(line, cmd.end)
+            piped = at(line, i) == '|' && at(line, i + 1) != '|'
+            if !in_pipe { parts.push(Part { start: from, chain: now, edits: edits.len(), negated }) }
+            let part = parts.len() - 1
+            if cmd.pipes { parts[part].piped = true }
+            if reads_status(line[cmd.start..cmd.end]) { chains[now].reads_status = true }
+            if !in_pipe { flow = "" }
+            if nounset && cmd.names { cmd.pipe_sensitive = true }
+            let name = if cmd.words.len() > 0 && cmd.words[0].known { cmd.words[0].value.clone() } else { "" }
+            if name == "source" || name == "." || name == "eval" {
+                parts[part].piped = true
+                parts[part].opaque = true
+                nounset = true
+                sourced = true
+            } else if name == "set" {
+                // Its effect has to be sure: not in a block, and not behind "&&".
+                let after = at(line, i)
+                if !blocks.is_empty() || from != chains[now].start || negated || after == '|' || after == '&' || cmd.redirected || cmd.stderr_redirected || cmd.stdin_redirected { return .None }
+                chains[now].is_set = true
+                chains[now].pipefail = options(cmd.words, mut nounset, mut named)?
+                open = false
+            } else if style is .Open && (name is "test" | "[" || line[cmd.start..cmd.end].starts_with("[[")) && line[cmd.start..cmd.end].contains(" -o") {
+                // `[[ -o "$option" ]]` may ask for what nephron is about to change.
+                return .None
+            } else if name == "export" || name == "unset" || name == "declare" || name == "typeset" || name == "local" || name == "readonly" {
+                // Nothing for nephron.
+            } else {
+                // zsh reads both in "cat a | grep x <b", but not in a shell of its own.
+                if in_pipe && cmd.stdin_redirected { cmd.pipe_sensitive = true }
+                let fed = in_pipe || cmd.stdin_redirected || cmd.heredoc || blocks.any { b => b.fed }
+                // `git` may be a function now, which `nephron git` would not call, and which may have a pipeline of its own.
+                let key = if sourced && !piped { "" } else { plan(line, nephron, cmd, piped, fed, mut edits, route)? }
+                if key.is_empty() && cmd.words.len() > 0 && (sourced || !program_file(name)) { parts[part].piped = true }
+                if !in_pipe || flow.is_empty() || !keeps(cmd, flow) {
+                    flow = key
+                } else if !piped && (apart && name != "grep" || sure(name)) {
+                    // Nobody but the agent reads it.
+                    let key = if style is .Plain { "$flow:codex" } else { flow.clone() }
+                    edits.push(Edit { start: cmd.start, end: cmd.end, key, last: true })
+                }
+            }
+            while at(line, i) == ')' {
+                // "(cd x && git diff)"
+                piped = close(line, mut i, mut blocks, mut edits, mut parts, mut docs)?
+                closing = true
+                flow = ""
+            }
+        }
+        if piped { parts[parts.len() - 1].piped = true }
+        if parts[parts.len() - 1].piped { open = false }
+        in_pipe = piped
+        need_command = false
+        at_start = true
+        let c = at(line, i)
+        let next = at(line, i + 1)
+        if c == ';' {
+            if blocks.is_empty() { in_chain = false }
+            i += 1
+        } else if (c == '|' || c == '&') && c == next {
+            if c == '|' { chains[now].plain = false }
+            i += 2
+            need_command = true
+            at_start = false
+        } else if c == '|' {
+            i += if next == '&' { 2 } else { 1 }
+            need_command = true
+            at_start = false
+        } else if c == '&' {
+            // Nobody waits for it, and what it writes comes whenever it comes.
+            drop_edits(mut edits, mut parts, chains[now].edits)
+            if blocks.is_empty() { in_chain = false }
+            i += 1
+        } else if c != 0 && c != '#' && c != '\n' && c != ')' {
+            return .None
+        }
+    }
+    if need_command || !blocks.is_empty() || !docs.is_empty() || edits.is_empty() {
+        return .None
+    }
+    if style is .Open {
+        if names_pipefail(line) > named { return .None }
+        // `echo $?` in front of everything: what "set" leaves there is not what was there.
+        let first = if chains.len() > 1 { chains[1].start } else { line.len() }
+        for edit in edits { if !edit.key.is_empty() && edit.start < first { first = edit.start } }
+        if reads_status(line[..first]) { return .None }
+        return if open { render(line, nephron, edits, true, false) } else { render_apart(line, nephron, edits, chains, parts) }
+    }
+    // With other commands in the line, a function among them could have a pipeline of its own.
+    render(line, nephron, edits, open && parts.len() == 1, apart)
+}
+
+// Whether `name` is a program or a word of the shell, and most likely not a function of a profile.
+priv fn program_file(name: str) -> bool {
+    name.contains("/") || name is "echo" | "printf" | "cd" | "pwd" | "true" | "false" | ":" | "exit" | "test" | "[" | "[[" | "wait" | "kill" | "read"
+        | "sleep" | "cat" | "head" | "tail" | "sed" | "awk" | "grep" | "rg" | "find" | "fd" | "sort" | "uniq" | "cut" | "tr" | "wc" | "tee" | "xargs"
+        | "ls" | "cp" | "mv" | "rm" | "mkdir" | "rmdir" | "touch" | "ln" | "chmod" | "stat" | "file" | "du" | "df" | "date" | "env" | "which"
+        | "realpath" | "dirname" | "basename" | "readlink" | "mktemp" | "diff" | "cmp" | "tar" | "unzip" | "zip" | "gzip" | "sha256sum" | "md5sum"
+        | "git" | "gh" | "jq" | "curl" | "ssh" | "rsync" | "make" | "just" | "node" | "npm" | "npx" | "pnpm" | "python" | "python3" | "blood" | "cargo"
+        | "go" | "docker" | "ps" | "pgrep" | "pkill" | "id" | "uname" | "whoami" | "hostname" | "sqlite3" | "systemctl" | "journalctl" | "nephron"
+}
+
+// The end of a block, "fi", "done", "}" or ")", with what is behind it. When another program or a file gets what
+// the block writes, there is nothing for nephron in it. True when a "|" follows.
+priv fn close(line: str, mut i: u64, mut blocks: Vec<Block>, mut edits: Vec<Edit>, mut parts: Vec<Part>, mut docs: Vec<Here>) -> Option<bool> {
+    let .Ok(block) = try blocks.pop() else { return .None }
+    let word = match block.phase {
+        .Body | .Otherwise => "fi"
+        .Loop => "done"
+        .Braces => "}"
+        .Parentheses => ")"
+        .Condition | .LoopCondition => return .None
+    }
+    if !line[i..].starts_with(word) { return .None }
+    i = spaces(line, i + word.len())
+    let around = Command { start: i, end: i }
+    loop {
+        let j = i
+        while std.text.is_ascii_digit(at(line, j)) { j += 1 }
+        if !(at(line, j) is '<' | '>') && !(at(line, i) == '&' && at(line, i + 1) == '>') { break }
+        i = spaces(line, redirect(line, i, mut around, mut docs)?)
+    }
+    // The name of that file is worked out behind the block, after what nephron changed.
+    if around.pipe_sensitive || around.pipes { return .None }
+    let piped = at(line, i) == '|' && at(line, i + 1) != '|'
+    // `rg` looked through the folder there, as far as was known: with something to read, it reads that.
+    let looks = false
+    if around.stdin_redirected { for e in block.edits..edits.len() { if nephron.route.base(edits[e].key) == "rg" { looks = true } } }
+    if piped || around.redirected || around.stderr_redirected || looks { drop_edits(mut edits, mut parts, block.edits) }
+    .Some(piped)
+}

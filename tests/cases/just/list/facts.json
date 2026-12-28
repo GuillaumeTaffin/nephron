@@ -1,0 +1,30 @@
+{
+ "must": [
+  "check",
+  "fix",
+  "test",
+  "build",
+  "e2e",
+  "rig",
+  "run",
+  "rehearse",
+  "morning",
+  "gate",
+  "spell",
+  "lamp",
+  "archive",
+  "shelf",
+  "reopen",
+  "try-crane",
+  "try-radio",
+  "try-gauge",
+  "messages",
+  "stale"
+ ],
+ "nice": [
+  "[quay]",
+  "*args",
+  "gate name plate"
+ ],
+ "note": "every recipe name"
+}

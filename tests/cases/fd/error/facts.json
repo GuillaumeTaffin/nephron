@@ -1,0 +1,10 @@
+{
+ "must": [
+  "regex parse error",
+  "unclosed group"
+ ],
+ "nice": [
+  "--fixed-strings"
+ ],
+ "note": "exit 1"
+}

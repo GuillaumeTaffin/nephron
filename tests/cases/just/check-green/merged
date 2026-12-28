@@ -1,0 +1,6 @@
+ok    format (0.4 s)
+ok    build of the page (2.0 s)
+ok    lint and types (2.2 s)
+ok    unused code (2.7 s)
+ok    tests (5.8 s)
+All is well, after 5.8 s.

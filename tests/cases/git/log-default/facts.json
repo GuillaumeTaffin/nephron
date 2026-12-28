@@ -1,0 +1,32 @@
+{
+ "must": [
+  "5840b47",
+  "Merge branch 'feature/readme'",
+  "fd1d3fd",
+  "chore: name the version",
+  "d74dddb",
+  "docs: how to run the tests",
+  "36e8d5a",
+  "fix: refuse a quantity below zero",
+  "b7ba475",
+  "feat(tax): rate of country 6",
+  "85eed93",
+  "feat(tax): rate of country 5",
+  "6bc2068",
+  "feat(tax): rate of country 4",
+  "941b52e",
+  "feat(tax): rate of country 3",
+  "ebb9d18",
+  "feat(tax): rate of country 2",
+  "5a82faa",
+  "feat(tax): rate of country 1",
+  "ebdb8d3",
+  "feat: order what is in the cart",
+  "e8fdabf",
+  "feat: keep a stock for each article",
+  "21ab82d",
+  "chore: start the shop"
+ ],
+ "nice": [],
+ "note": "13 commits; must = short hash and subject of each. "
+}

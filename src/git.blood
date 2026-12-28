@@ -1,0 +1,870 @@
+/// `git diff`, `show`, `log`, and the summaries of `commit`, `pull` and `merge`.
+namespace nephron.git
+
+/// How much of a diff to write.
+@derive(Copy)
+struct Detail {
+    /// Lines around a change to keep on each side.
+    around: u64
+    /// Changed lines to write for one file.
+    changed: u64
+}
+
+const EVERYTHING: Detail = Detail { around: u64.MAX, changed: u64.MAX }
+
+/// Somebody who asks for a diff wants to read it: more of it is told than of a search.
+const ROOM: u64 = 28000
+const CUT_ROOM: u64 = 16000
+
+/// Changed lines to write for a file a program wrote.
+const GENERATED: u64 = 16
+
+/// One read of the output. The same walk serves every command, since `log -p` and `show` hold diffs.
+struct Walk {
+    out: std.bytes.Bytes
+    /// What was recognised and written shorter. None: nothing to gain.
+    known: u64
+    /// Changed lines, and context lines, left out.
+    changed: u64
+    around: u64
+    /// Changed lines of generated files, left out.
+    generated: u64
+    /// Hashes written short.
+    hashes: u64
+    /// Commits with a body cut.
+    bodies: u64
+    /// Changed lines that lost their end.
+    clipped: u64
+    /// A hunk whose lines are not those its heading tells: the signs may mean something else here.
+    strange: bool
+    /// What else is missing, in words.
+    cuts: Vec<str>
+    /// `path:12`, one for each file of a diff that has nothing to it but changed lines.
+    files: std.bytes.Bytes
+    created: std.bytes.Bytes
+    deleted: std.bytes.Bytes
+    /// The other files: `path, old mode 100644, new mode 100755: 12 changed lines`.
+    special: std.bytes.Bytes
+    count: u64
+    /// How many commits there are, and where the first file starts in `out`: what is in front of it is about all of them.
+    commits: u64
+    head: u64
+    /// All changed lines, written or not.
+    total: u64
+    /// Lines that are part of nothing: a warning of git.
+    rest: std.bytes.Bytes
+}
+
+priv fn Walk.new(size: u64) -> Walk {
+    Walk {
+        out: std.bytes.Bytes.with_capacity(size), known: 0, changed: 0, around: 0, generated: 0, hashes: 0, bodies: 0, clipped: 0, strange: false,
+        cuts: [], files: std.bytes.Bytes.new(), created: std.bytes.Bytes.new(), deleted: std.bytes.Bytes.new(), special: std.bytes.Bytes.new(), count: 0, commits: 0, head: 0, total: 0, rest: std.bytes.Bytes.new(),
+    }
+}
+
+pub fn shape(d: [u8]) -> Option<nephron.shape.Shaped> {
+    let l = nephron.text.Lines.of(d)
+    let w = walk(d, l, EVERYTHING, u64.MAX)
+    if w.known == 0 || w.strange { return .None }
+    if w.out.len() > ROOM && !nephron.shape.fits(d) {
+        for detail in [
+            Detail { around: 1, changed: 400 }, Detail { around: 1, changed: 120 }, Detail { around: 0, changed: 60 },
+            Detail { around: 0, changed: 40 }, Detail { around: 0, changed: 25 }, Detail { around: 0, changed: 15 },
+            Detail { around: 0, changed: 10 }, Detail { around: 0, changed: 6 }, Detail { around: 0, changed: 4 },
+            Detail { around: 0, changed: 2 }, Detail { around: 0, changed: 0 },
+        ] {
+            w = walk(d, l, detail, if detail.changed > 100 { 12 } else if detail.changed > 10 { 3 } else { 0 })
+            if w.out.len() <= CUT_ROOM { break }
+        }
+        if w.out.len() > CUT_ROOM + CUT_ROOM / 2 { return .Some(start(w)) }
+    }
+    let cuts: Vec<str> = []
+    if w.hashes > 0 { cuts.push("hashes to 10 characters") }
+    if w.changed > 0 { cuts.push(nephron.text.count(w.changed, "changed line", "changed lines")) }
+    if w.generated > 0 { cuts.push("${nephron.text.count(w.generated, "changed line", "changed lines")} of generated files") }
+    if w.around > 0 { cuts.push(nephron.text.count(w.around, "unchanged line", "unchanged lines")) }
+    if w.clipped > 0 { cuts.push("the end of ${nephron.text.count(w.clipped, "long changed line", "long changed lines")}") }
+    if w.bodies > 0 { cuts.push("the end of ${nephron.text.count(w.bodies, "message", "messages")}") }
+    for more in w.cuts { cuts.push(more.clone()) }
+    .Some(nephron.shape.Shaped { text: w.out, cuts })
+}
+
+/// Too long however short it is said. A diff: how many lines changed in each file. A history: its first commits.
+priv fn start(w: Walk) -> nephron.shape.Shaped {
+    let s = nephron.shape.Shaped.new(CUT_ROOM)
+    let d = w.out.view_of()
+    // The files are those of one diff, or of one commit.
+    if w.count > 0 && w.commits < 2 {
+        first_lines(d[0..w.head], 4000, "lines in front of the files", mut s)
+        first_lines(w.rest.view_of(), 4000, "other lines", mut s)
+        s.text.push_str("Changed lines in each of ${w.count} files:\n")
+        s.cuts.push("${w.total} changed lines")
+        listed("", w.files.view_of(), mut s)
+        listed("New files:\n", w.created.view_of(), mut s)
+        listed("Deleted files:\n", w.deleted.view_of(), mut s)
+        first_lines(w.special.view_of(), CUT_ROOM, "renamed files or files with another mode", mut s)
+        return s
+    }
+    let l = nephron.text.Lines.of(d)
+    let i: u64 = 0
+    while i < l.len() && s.text.len() + l.get(d, i).len() < CUT_ROOM {
+        s.text.push_bytes(l.get(d, i))
+        s.text.push_byte('\n')
+        i += 1
+    }
+    s.cuts.push("the rest, ${l.len() - i} lines")
+    s
+}
+
+priv fn listed(title: str, files: [u8], mut s: nephron.shape.Shaped) {
+    if files.len() == 0 { return }
+    let all = nephron.text.Lines.of(files)
+    let list = nephron.paths.folded(files, all)
+    if list.text.len() > CUT_ROOM { list = nephron.paths.counted(files, all) }
+    s.text.push_str(title)
+    s.text.push_bytes(list.text.view_of())
+    for cut in list.cuts { s.cuts.push(cut.clone()) }
+}
+
+/// The lines of `d` that fit in `room`, and how many did not.
+priv fn first_lines(d: [u8], room: u64, what: str, mut s: nephron.shape.Shaped) {
+    let l = nephron.text.Lines.of(d)
+    let used: u64 = 0
+    let i: u64 = 0
+    while i < l.len() && used + l.get(d, i).len() < room {
+        used += l.get(d, i).len() + 1
+        s.text.push_bytes(l.get(d, i))
+        s.text.push_byte('\n')
+        i += 1
+    }
+    if i < l.len() { s.cuts.push("${l.len() - i} $what") }
+}
+
+/// What `git show` says of a commit or a tag. A file or a tree it was asked for by its hash is not for nephron.
+pub fn of_a_commit(d: [u8]) -> bool {
+    if nephron.text.starts(d, "commit ") || nephron.text.starts(d, "tag ") || nephron.text.starts(d, "warning: ") { return true }
+    one_line(d)
+}
+
+/// `5840b479c the subject`, for `--oneline`.
+priv fn one_line(d: [u8]) -> bool {
+    let end = hash_end(d, 0)
+    end >= 7 && end <= 40 && end < d.len() && d[end] == ' '
+}
+
+/// A commit whose name is not whole: `5840 the subject`, or `commit 5840b47`.
+priv fn short_commit(d: [u8]) -> bool {
+    let from: u64 = if nephron.text.starts(d, "commit ") { 7 } else { 0 }
+    let end = hash_end(d, from)
+    end >= from + 4 && end <= from + 40 && if end == d.len() { from > 0 } else { d[end] == ' ' }
+}
+
+priv fn hash_end(d: [u8], from: u64) -> u64 {
+    let at = from
+    while at < d.len() && (nephron.text.is_digit(d[at]) || (d[at] >= 'a' && d[at] <= 'f')) { at += 1 }
+    at
+}
+
+priv fn walk(d: [u8], l: nephron.text.Lines, detail: Detail, body: u64) -> Walk {
+    let w = Walk.new(d.len())
+    let by = authors(d, l)
+    if by.shared is .Some(who) { w.out.push_str("[every commit by $who]\n") }
+    let i: u64 = 0
+    while i < l.len() {
+        let line = l.get(d, i)
+        if nephron.text.starts(line, "diff --") {
+            if w.count == 0 {
+                w.head = w.out.len()
+                w.rest.clear()
+            }
+            i = file(d, l, i, detail, mut w)
+        } else if commit_at(d, l, i) {
+            i = commit(d, l, i, by, body, mut w)
+        } else if stat(line) is .Some(cols) {
+            // ` src/a.ts      |  12 +++---`: the padding goes.
+            w.out.push_bytes(line[0..cols.path])
+            w.out.push_str(" | ")
+            w.out.push_bytes(line[cols.count..line.len()])
+            w.out.push_byte('\n')
+            w.known += 1
+            i += 1
+        } else if change(line) is .Some(from) {
+            i = together(d, l, i, from, change, mut w)
+        } else {
+            if short_commit(line) { w.begin_commit() }
+            w.out.push_bytes(line)
+            w.out.push_byte('\n')
+            if line.len() > 0 {
+                w.rest.push_bytes(line)
+                w.rest.push_byte('\n')
+            }
+            i += 1
+        }
+    }
+    w
+}
+
+// Commits
+
+priv fn commit_at(d: [u8], l: nephron.text.Lines, i: u64) -> bool {
+    let line = l.get(d, i)
+    if line.len() < 47 || !nephron.text.starts(line, "commit ") || !nephron.text.is_hex(line[7..47]) { return false }
+    if line.len() > 47 && line[47] != ' ' { return false }
+    let at = i + 1
+    if nephron.text.starts(l.get(d, at), "Merge: ") { at += 1 }
+    nephron.text.starts(l.get(d, at), "Author: ") && nephron.text.starts(l.get(d, at + 1), "Date:   ") && l.get(d, at + 2).len() == 0
+}
+
+/// A file in front of the first commit is part of a message, of a tag most likely: then the files are of two things.
+priv fn Walk.begin_commit(mut w: Walk) { w.commits += if w.count > 0 && w.commits == 0 { 2 } else { 1 } }
+
+struct Authors {
+    commits: u64
+    /// The author all commits share, when there are several of them.
+    shared: Option<str>
+}
+
+priv fn authors(d: [u8], l: nephron.text.Lines) -> Authors {
+    let who = ""
+    // The first one may have lost its head: `git log | tail -n +2`.
+    let same = commit_at(d, l, 0)
+    let n: u64 = 0
+    let heads: u64 = 0
+    for i in 0..l.len() {
+        if nephron.text.starts(l.get(d, i), "Author: ") { heads += 1 }
+        if !commit_at(d, l, i) {
+            // One in a form not known here, with a signature for instance, may be of somebody else.
+            let line = l.get(d, i)
+            if line.len() >= 47 && nephron.text.starts(line, "commit ") && nephron.text.is_hex(line[7..47]) { same = false }
+            continue
+        }
+        let at = if nephron.text.starts(l.get(d, i + 1), "Merge: ") { i + 2 } else { i + 1 }
+        let line = l.get(d, at)
+        let name = std.text.from_utf8_lossy(line[8..line.len()])
+        if n == 0 { who = name } else if who != name { same = false }
+        n += 1
+    }
+    Authors { commits: n, shared: if n > 1 && same && heads == n { .Some(who) } else { .None } }
+}
+
+/// `5840b479cb 2025-01-03 14:05:00 +0100 (HEAD -> main) merges fd1d3fd d74dddb`, then the message, two spaces in.
+priv fn commit(d: [u8], l: nephron.text.Lines, i: u64, by: Authors, body: u64, mut w: Walk) -> u64 {
+    let line = l.get(d, i)
+    let at = i + 1
+    w.known += 1
+    w.begin_commit()
+    // Short hashes have to be announced, which costs more than a hash or two.
+    if by.commits > 3 {
+        w.hashes += 1
+        w.out.push_bytes(line[7..17])
+    } else {
+        w.out.push_bytes(line[0..47])
+    }
+    let merged = l.get(d, at)
+    let merge = nephron.text.starts(merged, "Merge: ")
+    if merge { at += 1 }
+    w.out.push_byte(' ')
+    date(l.get(d, at + 1), mut w.out)
+    if by.shared is .None {
+        let who = l.get(d, at)
+        w.out.push_byte(' ')
+        w.out.push_bytes(who[8..who.len()])
+    }
+    w.out.push_bytes(line[47..line.len()])
+    if merge {
+        w.out.push_str(" merges ")
+        w.out.push_bytes(merged[7..merged.len()])
+    }
+    w.out.push_byte('\n')
+    at += 3
+    // The message: every line of it starts with four spaces, the blank ones too.
+    let kept: u64 = 0
+    let cut = false
+    while at < l.len() && nephron.text.starts(l.get(d, at), "    ") {
+        let said = l.get(d, at)
+        if kept <= body || by.commits == 1 {
+            if said.len() > 4 {
+                w.out.push_str("  ")
+                w.out.push_bytes(said[4..said.len()])
+            }
+            w.out.push_byte('\n')
+        } else if said.len() > 4 {
+            cut = true
+        }
+        kept += 1
+        at += 1
+    }
+    if cut {
+        w.bodies += 1
+        w.out.push_str("  …\n")
+    }
+    // The blank line before the next commit; what comes next starts with its hash.
+    if l.get(d, at).len() == 0 && (at + 1 >= l.len() || commit_at(d, l, at + 1)) { at += 1 }
+    at
+}
+
+const MONTHS: str = "JanFebMarAprMayJunJulAugSepOctNovDec"
+
+/// `Date:   Fri Jan 3 14:05:00 2025 +0100` as `2025-01-03 14:05:00 +0100`. Any other form of date as it is.
+priv fn date(line: [u8], mut out: std.bytes.Bytes) {
+    let said = line[8..line.len()]
+    let day = nephron.text.digits(said, 8)
+    if said.len() < 24 || day == 8 || day + 15 > said.len() || said[day] != ' ' || said[day + 9] != ' ' || said[3] != ' ' || said[7] != ' ' || nephron.text.digits(said, day + 10) != day + 14 {
+        out.push_bytes(said)
+        return
+    }
+    let month: u64 = 0
+    for m in 0..12u64 {
+        if std.bytes.eq(said[4..7], MONTHS[m * 3..m * 3 + 3]) { month = m + 1 }
+    }
+    if month == 0 {
+        out.push_bytes(said)
+        return
+    }
+    out.push_bytes(said[day + 10..day + 14])
+    out.push_byte('-')
+    if month < 10 { out.push_byte('0') }
+    out.push_str("$month-")
+    if day == 9 { out.push_byte('0') }
+    out.push_bytes(said[8..day])
+    out.push_bytes(said[day..day + 9])
+    out.push_bytes(said[day + 14..said.len()])
+}
+
+// Files of a diff
+
+/// One file of a diff: its four or more heading lines become one, in git's own words.
+priv fn file(d: [u8], l: nephron.text.Lines, i: u64, detail: Detail, mut w: Walk) -> u64 {
+    let end = i + 1
+    let old: [u8] = d[0..0]
+    let new: [u8] = d[0..0]
+    // `, new file mode 100644, 0000000..e69de29`
+    let facts = std.bytes.Bytes.new()
+    // A rename says both names in its own lines.
+    let moved = false
+    let plain = true
+    while end < l.len() {
+        let line = l.get(d, end)
+        if nephron.text.starts(line, "@@") || nephron.text.starts(line, "diff --") { break }
+        if nephron.text.starts(line, "--- ") {
+            old = path_of(line)
+        } else if nephron.text.starts(line, "+++ ") {
+            new = path_of(line)
+        } else if nephron.text.starts(line, "Binary files ") {
+            facts.push_str(", binary, changed")
+            end += 1
+            break
+        } else if heading(line) {
+            facts.push_str(", ")
+            facts.push_bytes(if nephron.text.starts(line, "index ") { line[6..line.len()] } else { line })
+            if nephron.text.starts(line, "rename from ") || nephron.text.starts(line, "copy from ") { moved = true }
+        } else {
+            // The end of a diff without lines, such as a file that only moved; or a form not known here.
+            if nephron.text.starts(line, "GIT binary patch") { plain = false }
+            break
+        }
+        end += 1
+    }
+    let whole = bare(l.get(d, i))
+    if whole {
+        if old.len() > 0 && !nephron.text.is(old, "/dev/null") { old = path_whole(l, d, i, end, "--- ") }
+        if new.len() > 0 && !nephron.text.is(new, "/dev/null") { new = path_whole(l, d, i, end, "+++ ") }
+    }
+    let both = named(l.get(d, i))
+    let name = if new.len() > 0 && !nephron.text.is(new, "/dev/null") { new } else if old.len() > 0 && !nephron.text.is(old, "/dev/null") { old } else { both }
+    // Two files that were compared, or a name in quotes: both are only in the heading as git wrote it.
+    let agree = moved || (std.bytes.eq(both, name) && (old.len() == 0 || nephron.text.is(old, "/dev/null") || std.bytes.eq(old, name)))
+    if !plain || (name.len() == 0 && !moved) || !agree {
+        for at in i..end {
+            w.out.push_bytes(l.get(d, at))
+            w.out.push_byte('\n')
+        }
+    } else {
+        w.known += 1
+        w.out.push_str(if nephron.text.starts(l.get(d, i), "diff --cc") { "diff --cc" } else { "diff" })
+        if !moved {
+            w.out.push_byte(' ')
+            w.out.push_bytes(name)
+        }
+        // Without a name before them, the facts start after their first comma.
+        w.out.push_bytes(if moved { facts.view_of()[1..facts.len()] } else { facts.view_of() })
+        w.out.push_byte('\n')
+    }
+    let before = w.total
+    let next = hunks(d, l, end, generated(name), detail, mut w)
+    // For a list of the files, when there is no room for more.
+    w.count += 1
+    let changed = w.total - before
+    let facts = facts.view_of()
+    let second = nephron.text.find(facts, ", ", 2) ?? facts.len()
+    let known = agree && plain && name.len() > 0 && nephron.text.find(facts, ", ", second + 2) is .None
+    if known && second == facts.len() && nephron.text.has(facts, "..") {
+        w.files.push_bytes(name)
+        w.files.push_str(":$changed\n")
+    } else if known && nephron.text.is(facts[0..second], ", new file mode 100644") {
+        w.created.push_bytes(name)
+        w.created.push_str(":$changed\n")
+    } else if known && nephron.text.starts(facts, ", deleted file mode ") {
+        w.deleted.push_bytes(name)
+        w.deleted.push_str(":$changed\n")
+    } else {
+        if name.len() > 0 && !moved { w.special.push_bytes(name) } else { w.special.push_bytes(l.get(d, i)) }
+        w.special.push_bytes(facts)
+        w.special.push_str(": ${nephron.text.count(changed, "changed line", "changed lines")}\n")
+    }
+    next
+}
+
+/// `diff --git x/a x/a`: no `a/` and `b/` in front of the names, for `--no-prefix`.
+priv fn bare(line: [u8]) -> bool {
+    if !nephron.text.starts(line, "diff --git ") { return false }
+    let rest = line[11..line.len()]
+    let half = rest.len() / 2
+    rest.len() % 2 == 1 && rest[half] == ' ' && std.bytes.eq(rest[0..half], rest[half + 1..rest.len()])
+}
+
+/// The path of the line that starts with `mark`, nothing taken off its front.
+priv fn path_whole(l: nephron.text.Lines, d: [u8], from: u64, to: u64, mark: str) -> [u8] from { d } {
+    for i in from..to {
+        let line = l.get(d, i)
+        if nephron.text.starts(line, mark) {
+            let end = if line[line.len() - 1] == '\t' { line.len() - 1 } else { line.len() }
+            return line[4..end]
+        }
+    }
+    d[0..0]
+}
+
+priv fn heading(line: [u8]) -> bool {
+    for start in ["index ", "old mode ", "new mode ", "new file mode ", "deleted file mode ", "similarity index ", "dissimilarity index ", "rename from ", "rename to ", "copy from ", "copy to ", "mode "] {
+        if nephron.text.starts(line, start) { return true }
+    }
+    false
+}
+
+/// The folders git puts in front of the names it compares, and nobody else: `a/` and `b/`, or with
+/// `diff.mnemonicPrefix` those of the index, the work tree, a commit, an object, and of two files.
+priv fn prefix(c: u8) -> bool { c is 'a' | 'b' | 'i' | 'w' | 'c' | 'o' | '1' | '2' }
+
+/// The path in `--- a/src/x.ts`. A name with a blank ends with a tab.
+priv fn path_of(line: [u8]) -> [u8] from { line } {
+    let from: u64 = if line.len() < 6 || line[5] != '/' || !prefix(line[4]) { 4 } else { 6 }
+    let to = if line[line.len() - 1] == '\t' { line.len() - 1 } else { line.len() }
+    if from <= to { line[from..to] } else { line[0..0] }
+}
+
+/// The path in `diff --git a/x b/x`, when both halves say the same one, or in `diff --cc x`.
+priv fn named(line: [u8]) -> [u8] from { line } {
+    if nephron.text.starts(line, "diff --cc ") { return line[10..line.len()] }
+    let rest = if nephron.text.starts(line, "diff --git ") { line[11..line.len()] } else { line[0..0] }
+    let half = rest.len() / 2
+    if bare(line) { return rest[0..half] }
+    if rest.len() < 7 || rest.len() % 2 == 0 || rest[half] != ' ' || rest[1] != '/' || rest[half + 2] != '/' || !prefix(rest[0]) || !prefix(rest[half + 1]) || rest[0] == rest[half + 1] { return line[0..0] }
+    if std.bytes.eq(rest[2..half], rest[half + 3..rest.len()]) { rest[2..half] } else { line[0..0] }
+}
+
+/// Files a program writes, whose lines nobody reads one by one.
+priv fn generated(path: [u8]) -> bool {
+    for name in ["pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock", "Cargo.lock", "uv.lock", "poetry.lock", "go.sum", "Gemfile.lock", "composer.lock", "flake.lock", "mise.lock", "deno.lock", ".min.js", ".min.css", ".js.map", ".css.map"] {
+        if nephron.text.ends(path, name) { return true }
+    }
+    false
+}
+
+/// What starts a line of a hunk: ` `, `+`, `-`, or `\` for a missing last line feed. Two marks when two files are merged.
+priv fn hunk_line(line: [u8]) -> bool {
+    line.len() > 0 && (line[0] == ' ' || line[0] == '+' || line[0] == '-' || line[0] == '\\')
+}
+
+/// How many columns of signs a hunk has: `@@` for one, `@@@` for a merge of two.
+priv fn signs(head: [u8]) -> u64 {
+    let n: u64 = 0
+    while n < head.len() && head[n] == '@' { n += 1 }
+    if n > 1 { n - 1 } else { 1 }
+}
+
+/// Lines that change something, in a hunk with `marks` columns of signs.
+priv fn changes_it(line: [u8], marks: u64) -> bool {
+    for m in 0..marks { if m < line.len() && (line[m] == '+' || line[m] == '-') { return true } }
+    false
+}
+
+priv fn hunks(d: [u8], l: nephron.text.Lines, from: u64, made: bool, detail: Detail, mut w: Walk) -> u64 {
+    let limit = if made && detail.changed > GENERATED { GENERATED } else { detail.changed }
+    let around = if made { 0 } else { detail.around }
+    let i = from
+    let changed: u64 = 0
+    let left: u64 = 0
+    // What the hunk still has to say, so that a line of the text after it is not taken for one of its own.
+    while i < l.len() && nephron.text.starts(l.get(d, i), "@@") {
+        let head = l.get(d, i)
+        let marks = signs(head)
+        let end = hunk_end(d, l, i, marks, mut w.strange)
+        if around == u64.MAX && limit == u64.MAX {
+            for at in i..end {
+                if at > i && changes_it(l.get(d, at), marks) { w.total += 1 }
+                w.out.push_bytes(l.get(d, at))
+                w.out.push_byte('\n')
+            }
+            i = end
+            continue
+        }
+        if changed < limit {
+            w.out.push_bytes(head)
+            w.out.push_byte('\n')
+        }
+        let written = false
+        for at in i + 1..end {
+            let line = l.get(d, at)
+            if nephron.text.starts(line, "\\") {
+                // `\ No newline at end of file` is about the line above it.
+                if written {
+                    w.out.push_bytes(line)
+                    w.out.push_byte('\n')
+                }
+                continue
+            }
+            written = false
+            if changes_it(line, marks) {
+                changed += 1
+                w.total += 1
+                if changed <= limit {
+                    if nephron.text.push_cut(mut w.out, line, 1000) { w.clipped += 1 }
+                    w.out.push_byte('\n')
+                    written = true
+                } else {
+                    left += 1
+                }
+            } else if changed < limit && near(d, l, at, i + 1, end, marks, around) {
+                w.out.push_bytes(line)
+                w.out.push_byte('\n')
+                written = true
+            } else {
+                w.around += 1
+            }
+        }
+        i = end
+    }
+    if left > 0 {
+        w.out.push_str("… ${nephron.text.count(left, "more changed line", "more changed lines")} in this file\n")
+        if made { w.generated += left } else { w.changed += left }
+    }
+    i
+}
+
+/// Where the hunk that starts at `i` ends, by the counts of its own heading: `@@ -5,12 +5,12 @@`.
+priv fn hunk_end(d: [u8], l: nephron.text.Lines, i: u64, marks: u64, mut strange: bool) -> u64 {
+    let head = l.get(d, i)
+    let need: Vec<u64> = []
+    let at = marks + 2
+    for side in 0..=marks {
+        // `-5,12` or `-5`, which means one line.
+        let n = nephron.text.digits(head, at + 1)
+        if n < head.len() && head[n] == ',' {
+            let to = nephron.text.digits(head, n + 1)
+            need.push(nephron.text.number(head, n + 1, to))
+            at = to + 1
+        } else {
+            need.push(1)
+            at = n + 1
+        }
+        let _ = side
+    }
+    let end = i + 1
+    loop {
+        let open = false
+        for n in need { if n > 0 { open = true } }
+        if !open || end >= l.len() { break }
+        let line = l.get(d, end)
+        if line.len() > 0 && !hunk_line(line) {
+            strange = true
+            break
+        }
+        if line.len() == 0 || line[0] != '\\' {
+            // An old side has the line unless its column says `+`; the new side unless one says `-`.
+            let gone = false
+            let added = false
+            for m in 0..marks {
+                if m < line.len() && line[m] == '+' { added = true }
+                if m < line.len() && line[m] == '-' { gone = true }
+            }
+            for m in 0..marks {
+                let has = if gone { m < line.len() && line[m] == '-' } else { !(m < line.len() && line[m] == '+') }
+                if has && need[m] > 0 { need[m] -= 1 }
+            }
+            let _ = added
+            if !gone && need[marks] > 0 { need[marks] -= 1 }
+        }
+        end += 1
+    }
+    if end < l.len() && nephron.text.starts(l.get(d, end), "\\ ") { end += 1 }
+    end
+}
+
+priv fn near(d: [u8], l: nephron.text.Lines, at: u64, from: u64, to: u64, marks: u64, around: u64) -> bool {
+    if around == u64.MAX { return true }
+    for step in 1..=around {
+        if at >= from + step && changes_it(l.get(d, at - step), marks) { return true }
+        if at + step < to && changes_it(l.get(d, at + step), marks) { return true }
+    }
+    false
+}
+
+// Summaries
+
+@derive(Copy)
+struct Stat {
+    /// Where the path ends, and where the count starts.
+    path: u64
+    count: u64
+}
+
+/// ` src/a.ts | 12 ++--` or ` logo.png | Bin 0 -> 12 bytes`.
+priv fn stat(line: [u8]) -> Option<Stat> {
+    if line.len() < 6 || line[0] != ' ' || line[1] == ' ' { return .None }
+    let at: u64 = 0
+    let from: u64 = 1
+    while nephron.text.find(line, " | ", from) is .Some(next) {
+        at = next
+        from = next + 3
+    }
+    if at == 0 { return .None }
+    let count = at + 3
+    while count < line.len() && line[count] == ' ' { count += 1 }
+    let after = nephron.text.digits(line, count)
+    let bin = count + 3 <= line.len() && std.bytes.eq(line[count..count + 3], "Bin")
+    if after == count && !bin { return .None }
+    for i in after..line.len() {
+        if !bin && line[i] != ' ' && line[i] != '+' && line[i] != '-' { return .None }
+    }
+    let path = at
+    while path > 1 && line[path - 1] == ' ' { path -= 1 }
+    .Some(Stat { path, count })
+}
+
+/// ` create mode 100644 src/a.ts`: where the path starts.
+priv fn change(line: [u8]) -> Option<u64> {
+    for start in [" create mode 100", " delete mode 100"] {
+        if nephron.text.starts(line, start) && line.len() > start.len() + 4 && line[start.len() + 3] == ' ' { return .Some(start.len() + 4) }
+    }
+    .None
+}
+
+/// Lines from `i` on that start with the same words before a path: the files of one folder share a line.
+priv fn together(d: [u8], l: nephron.text.Lines, i: u64, from: u64, path: ([u8]) -> Option<u64>, mut w: Walk) -> u64 {
+    let what = l.get(d, i)[0..from]
+    let end = i
+    let paths = std.bytes.Bytes.new()
+    while end < l.len() && path(l.get(d, end)) is .Some(at) {
+        let line = l.get(d, end)
+        if at != from || !std.bytes.eq(line[0..from], what) { break }
+        paths.push_bytes(line[from..line.len()])
+        paths.push_byte('\n')
+        end += 1
+    }
+    let list = paths.view_of()
+    let lines = nephron.text.Lines.of(list)
+    if nephron.paths.listing(list, lines) {
+        if nephron.paths.shape(list, lines) is .Some(s) {
+            w.known += 1
+            for cut in s.cuts { w.cuts.push(cut.clone()) }
+            let folded = nephron.text.Lines.of(s.text.view_of())
+            for f in 0..folded.len() {
+                w.out.push_bytes(what)
+                w.out.push_bytes(folded.get(s.text.view_of(), f))
+                w.out.push_byte('\n')
+            }
+            return end
+        }
+    }
+    for at in i..end {
+        w.out.push_bytes(l.get(d, at))
+        w.out.push_byte('\n')
+    }
+    end
+}
+
+// Status
+
+/// `git status`: the files of one folder together, and git's advice on what to type next left out.
+pub fn status(d: [u8]) -> Option<nephron.shape.Shaped> {
+    let l = nephron.text.Lines.of(d)
+    let w = Walk.new(d.len())
+    let hints: u64 = 0
+    let i: u64 = 0
+    while i < l.len() {
+        let line = l.get(d, i)
+        if hint(line) {
+            hints += 1
+            i += 1
+        } else if entry(line) is .Some(from) {
+            i = together(d, l, i, from, entry, mut w)
+        } else {
+            w.out.push_bytes(line)
+            w.out.push_byte('\n')
+            i += 1
+        }
+    }
+    if w.known + hints == 0 { return .None }
+    if hints > 0 { w.cuts.push(nephron.text.count(hints, "hint of git", "hints of git")) }
+    .Some(nephron.shape.Shaped { text: w.out, cuts: w.cuts })
+}
+
+/// `  (use "git add <file>..." to mark resolution)`. Not how to end a merge or a rebase: that says one is going on.
+priv fn hint(line: [u8]) -> bool {
+    if !nephron.text.starts(line, "  (use \"git ") || !nephron.text.ends(line, ")") { return false }
+    for word in ["add", "restore", "rm", "reset", "push", "pull"] { if nephron.text.starts(line[12..line.len()], word) { return true } }
+    false
+}
+
+/// `\tmodified:   src/a.ts`, `\tsrc/new.ts`, or ` M src/a.ts` in the short form: where the path starts.
+priv fn entry(line: [u8]) -> Option<u64> {
+    if line.len() < 4 { return .None }
+    if line[0] == '\t' {
+        let at = std.bytes.find_byte(line, 0, line.len(), ':')
+        if at >= line.len() { return .Some(1) }
+        at += 1
+        while at < line.len() && line[at] == ' ' { at += 1 }
+        return .Some(at)
+    }
+    let marks = " MTADRCU?!"
+    if line[2] == ' ' && !nephron.text.is(line[0..2], "  ") && std.bytes.find_byte(marks, 0, marks.len(), line[0]) < marks.len() && std.bytes.find_byte(marks, 0, marks.len(), line[1]) < marks.len() { return .Some(3) }
+    .None
+}
+
+priv fn text_of(d: [u8]) -> str {
+    if shape(d) is .Some(s) { std.text.from_utf8_lossy(s.text.view_of()) } else { "(raw)" }
+}
+
+test "the heading of a changed file is one line, and every line of its hunks stays" {
+    let d = "diff --git a/a.ts b/a.ts\nindex 1111111..2222222 100644\n--- a/a.ts\n+++ b/a.ts\n@@ -1,3 +1,3 @@ fn\n one\n-two\n+--- two\n three\n\\ No newline at end of file\n"
+    assert text_of(d) == "diff a.ts, 1111111..2222222 100644\n@@ -1,3 +1,3 @@ fn\n one\n-two\n+--- two\n three\n\\ No newline at end of file\n"
+}
+
+test "new, deleted, moved, binary, and a name with a blank" {
+    assert text_of("diff --git a/n b/n\nnew file mode 100644\nindex 0000000..2222222\n--- /dev/null\n+++ b/n\n@@ -0,0 +1 @@\n+x\n") == "diff n, new file mode 100644, 0000000..2222222\n@@ -0,0 +1 @@\n+x\n"
+    assert text_of("diff --git a/o b/o\ndeleted file mode 100644\nindex 1111111..0000000\n--- a/o\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n") == "diff o, deleted file mode 100644, 1111111..0000000\n@@ -1 +0,0 @@\n-x\n"
+    assert text_of("diff --git a/o b/n\nsimilarity index 100%\nrename from o\nrename to n\n") == "diff similarity index 100%, rename from o, rename to n\n"
+    assert text_of("diff --git a/i.png b/i.png\nindex 1111111..2222222 100644\nBinary files a/i.png and b/i.png differ\n") == "diff i.png, 1111111..2222222 100644, binary, changed\n"
+    assert text_of("diff --git a/a b.ts b/a b.ts\nindex 1111111..2222222 100644\n--- a/a b.ts\t\n+++ b/a b.ts\t\n@@ -1 +1 @@\n-x\n+y\n") == "diff a b.ts, 1111111..2222222 100644\n@@ -1 +1 @@\n-x\n+y\n"
+}
+
+test "a heading that does not add up is printed as it is" {
+    let d = "diff --git \"a/\\303\\251.ts\" \"b/\\303\\251.ts\"\nindex 1111111..2222222 100644\n--- \"a/\\303\\251.ts\"\n+++ \"b/\\303\\251.ts\"\n@@ -1 +1 @@\n-x\n+y\n"
+    assert text_of(d).contains("\\303\\251.ts") && text_of(d).contains("-x\n+y\n") || text_of(d) == "(raw)"
+}
+
+test "names without a prefix, and two files compared" {
+    let d = "diff --git x/flags/a.ini x/flags/a.ini\nindex 1111111..2222222 100644\n--- x/flags/a.ini\n+++ x/flags/a.ini\n@@ -1 +1 @@\n-x\n+y\n"
+    assert text_of(d) == "diff x/flags/a.ini, 1111111..2222222 100644\n@@ -1 +1 @@\n-x\n+y\n"
+    let two = "diff --git a/x/a.ini b/y/a.ini\nindex 1111111..2222222 100644\n--- a/x/a.ini\n+++ b/y/a.ini\n@@ -1 +1 @@\n-x\n+y\n"
+    assert text_of(two) == "(raw)"
+    // `git diff --no-index --no-prefix x y`
+    assert text_of(two.replace("a/x/", "x/").replace("b/y/", "y/")) == "(raw)"
+}
+
+test "signs of somebody's own are not read" {
+    let d = "diff --git a/a.ts b/a.ts\nindex 1111111..2222222 100644\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-two\n>three\n"
+    assert text_of(d) == "(raw)" && text_of(d.replace(">", "+")) != "(raw)"
+    // Cut by `| head`.
+    assert text_of(d.replace(">three\n", "")) != "(raw)"
+}
+
+test "a history with a commit in another form has no author for all" {
+    let hash = "5840b479cb4edf60ac42050040f52d541fc6254b"
+    let one = "commit $hash\nAuthor: Ada <a@b.c>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\n    one\n\n"
+    assert text_of("$one$one").starts_with("[every commit by Ada <a@b.c>]\n")
+    let tail = "Author: Ben <b@b.c>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\n    two\n\n$one$one"
+    assert !text_of(tail).contains("every commit") && !text_of(tail[20..]).contains("every commit")
+    assert !text_of("${one}commit $hash\ngpg: Good signature\nAuthor: Ben <b@b.c>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\n    two\n\n$one").contains("every commit")
+}
+
+test "a commit is one line and its message" {
+    let d = "commit 5840b479cb4edf60ac42050040f52d541fc6254b (HEAD -> main)\nMerge: fd1d3fd d74dddb\nAuthor: Ada <a@b.c>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\n    one\n    \n      two\n"
+    assert text_of(d) == "commit 5840b479cb4edf60ac42050040f52d541fc6254b 2025-01-03 14:05:00 +0100 Ada <a@b.c> (HEAD -> main) merges fd1d3fd d74dddb\n  one\n\n    two\n"
+}
+
+test "a date in another form stays as it is" {
+    let out = std.bytes.Bytes.new()
+    date("Date:   3 days ago", mut out)
+    assert nephron.text.is(out.view_of(), "3 days ago")
+}
+
+test "a lock file keeps its first lines and the count of the others" {
+    let d = "diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml\nindex 1111111..2222222 100644\n--- a/pnpm-lock.yaml\n+++ b/pnpm-lock.yaml\n@@ -1,0 +1,90 @@\n"
+    for n in 0..90u64 { d.push("+  package-$n: 1.0.0\n") }
+    let .Some(s) = shape(d) else { assert false; return }
+    assert std.text.from_utf8_lossy(s.text.view_of()).contains("… 74 more changed lines in this file")
+    assert s.cuts.len() == 1
+    let long = "x".repeat(3000)
+    let .Some(m) = shape("diff --git a/a.min.js b/a.min.js\nindex 1111111..2222222 100644\n--- a/a.min.js\n+++ b/a.min.js\n@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+$long\n") else { assert false; return }
+    assert m.cuts == ["the end of 1 long changed line"] && std.text.from_utf8_lossy(m.text.view_of()).contains("-a\n\\ No newline")
+}
+
+test "status in the middle of a merge says how to end it" {
+    let .Some(s) = status("You have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   a.ts\n") else { assert false; return }
+    let text = std.text.from_utf8_lossy(s.text.view_of())
+    assert text.contains("--abort") && text.contains("git commit") && !text.contains("mark resolution") && s.cuts == ["1 hint of git"]
+}
+
+test "names that are only counted are said to be missing" {
+    let d = ""
+    for n in 0..900u64 { d.push("A  some/folder/with/a/long/name/in/front/of/it/file-number-${n}-and-more-to-make-it-long.ts\n") }
+    let .Some(s) = status(d) else { assert false; return }
+    assert s.cuts.len() == 1 && s.cuts[0].starts_with("the names of 900 files")
+}
+
+test "status keeps every file and says that hints are gone" {
+    let .Some(s) = status("On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n\tmodified:   a/x.ts\n\tmodified:   a/y.ts\n\tmodified:   a/z.ts\n\tmodified:   b/z.ts\n\tdeleted:    a/w.ts\n\nUntracked files:\n\tnew file.txt\n") else { assert false; return }
+    assert nephron.text.is(s.text.view_of(), "On branch main\nChanges not staged for commit:\n\tmodified:   a/{x.ts,y.ts,z.ts}\n\tmodified:   b/z.ts\n\tdeleted:    a/w.ts\n\nUntracked files:\n\tnew file.txt\n")
+    assert s.cuts.len() == 1
+}
+
+test "a diff too long however short is a list of files" {
+    let d = ""
+    for n in 0..900u64 { d.push("diff --git a/src/f$n.ts b/src/f$n.ts\nindex 111..222 100644\n--- a/src/f$n.ts\n+++ b/src/f$n.ts\n@@ -1 +1 @@\n-old\n+new\n") }
+    let .Some(s) = shape(d) else { assert false; return }
+    let text = std.text.from_utf8_lossy(s.text.view_of())
+    assert text.starts_with("Changed lines in each of 900 files:\nsrc/{f0.ts:2,f1.ts:2,") && s.text.len() < 2 * CUT_ROOM
+    assert s.cuts[0] == "1800 changed lines"
+    // What is more than changed lines, and what is no part of the diff.
+    let odd = "warning: exhaustive rename detection was skipped\n${d}diff --git a/x,y.sh b/x,y.sh\nold mode 100644\nnew mode 100755\ndiff --git a/o.txt b/n.txt\nsimilarity index 100%\nrename from o.txt\nrename to n.txt\n"
+    let .Some(o) = shape(odd) else { assert false; return }
+    let said = std.text.from_utf8_lossy(o.text.view_of())
+    assert said.starts_with("warning: exhaustive rename detection was skipped\nChanged lines in each of 902 files:\n")
+    assert said.contains("x,y.sh, old mode 100644, new mode 100755: 0 changed lines\n") && said.contains("rename from o.txt, rename to n.txt: 0")
+}
+
+test "a commit too long however short keeps what it says of itself" {
+    let d = ""
+    for n in 0..900u64 { d.push("diff --git a/src/f$n.ts b/src/f$n.ts\nindex 111..222 100644\n--- a/src/f$n.ts\n+++ b/src/f$n.ts\n@@ -1 +1 @@\n-old\n+new\n") }
+    let commit = "commit 0123456789012345678901234567890123456789\nAuthor: Ada <a@example.com>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\n    fixes the door\n    \n    it was open\n\n"
+    for first in ["", "tag v2\nTagger: Bob <b@example.com>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\nRelease\n\n", "warning: refname 'v2' is ambiguous.\n"] {
+        let .Some(s) = shape("$first$commit$d") else { assert false; return }
+        let text = std.text.from_utf8_lossy(s.text.view_of())
+        assert text.starts_with("${first}commit 0123456789012345678901234567890123456789 2025-01-03 14:05:00 +0100 Ada <a@example.com>\n  fixes the door\n\n  it was open\n")
+        assert text.contains("Changed lines in each of 900 files:\nsrc/{f0.ts:2,") && s.cuts == ["1800 changed lines"]
+    }
+}
+
+test "two commits are not one list of files" {
+    let d = ""
+    for n in 0..900u64 { d.push("diff --git a/src/f$n.ts b/src/f$n.ts\nindex 111..222 100644\n--- a/src/f$n.ts\n+++ b/src/f$n.ts\n@@ -1 +1 @@\n-old\n+new\n") }
+    for heads in [("0123456 one", "789abcd two"), ("0123 one", "789a two"), ("commit 0123456", "commit 789abcd"), ("tag v1", "0123456 one")] {
+        let .Some(s) = shape("${heads.0}\n$d${heads.1}\n$d") else { assert false; return }
+        let text = std.text.from_utf8_lossy(s.text.view_of())
+        assert text.starts_with(heads.0) && !text.contains("Changed lines in each") && s.cuts[0].starts_with("the rest, ")
+    }
+}
+
+test "a history too long keeps its first commits" {
+    let d = ""
+    for n in 0..2000u64 {
+        let hash = "0123456789012345678901234567890123${100000 + n}"
+        d.push("commit $hash\nAuthor: Ada <a@example.com>\nDate:   Fri Jan 3 14:05:00 2025 +0100\n\n    change $n\n\n")
+    }
+    let .Some(s) = shape(d) else { assert false; return }
+    let text = std.text.from_utf8_lossy(s.text.view_of())
+    assert text.contains("change 0\n") && !text.contains("change 1999") && s.text.len() <= CUT_ROOM
+    assert s.cuts[0].starts_with("the rest, ")
+}

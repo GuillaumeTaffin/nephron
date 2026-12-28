@@ -1,0 +1,12 @@
+{
+ "must": [
+  [
+   "pass 3",
+   "3 passed"
+  ]
+ ],
+ "nice": [
+  "is open at noon"
+ ],
+ "note": "node:test"
+}

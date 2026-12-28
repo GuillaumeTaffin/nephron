@@ -1,0 +1,200 @@
+{
+ "must": [
+  "lib/command.js",
+  "docs/deprecated.md",
+  [
+   "32:    this._args = this.registeredArguments; // deprecated old name",
+   "32: this._args = this.registeredArguments; // deprecated old name",
+   "32:this._args = this.registeredArguments; // deprecated old name",
+   "32  this._args = this.registeredArguments; // deprecated old name"
+  ],
+  [
+   "172:    cmd._hidden = !!(opts.noHelp || opts.hidden); // noHelp is deprecated old name for hidden",
+   "172: cmd._hidden = !!(opts.noHelp || opts.hidden); // noHelp is deprecated old name for hidden",
+   "172:cmd._hidden = !!(opts.noHelp || opts.hidden); // noHelp is deprecated old name for hidden",
+   "172  cmd._hidden = !!(opts.noHelp || opts.hidden); // noHelp is deprecated old name for hidden"
+  ],
+  [
+   "440:   * @param {(Command|string|boolean)} helpCommand - custom help command, or deprecated enableOrNameAndArgs as for `.helpCommand()`",
+   "440: * @param {(Command|string|boolean)} helpCommand - custom help command, or deprecated enableOrNameAndArgs as for `.helpCommand()`",
+   "440:* @param {(Command|string|boolean)} helpCommand - custom help command, or deprecated enableOrNameAndArgs as for `.helpCommand()`",
+   "440  * @param {(Command|string|boolean)} helpCommand - custom help command, or deprecated enableOrNameAndArgs as for `.helpCommand()`"
+  ],
+  [
+   "441:   * @param {string} [deprecatedDescription] - deprecated custom description used with custom name only",
+   "441: * @param {string} [deprecatedDescription] - deprecated custom description used with custom name only",
+   "441:* @param {string} [deprecatedDescription] - deprecated custom description used with custom name only",
+   "441  * @param {string} [deprecatedDescription] - deprecated custom description used with custom name only"
+  ],
+  [
+   "444:  addHelpCommand(helpCommand, deprecatedDescription) {",
+   "444: addHelpCommand(helpCommand, deprecatedDescription) {",
+   "444:addHelpCommand(helpCommand, deprecatedDescription) {",
+   "444  addHelpCommand(helpCommand, deprecatedDescription) {"
+  ],
+  [
+   "448:      this.helpCommand(helpCommand, deprecatedDescription);",
+   "448: this.helpCommand(helpCommand, deprecatedDescription);",
+   "448:this.helpCommand(helpCommand, deprecatedDescription);",
+   "448  this.helpCommand(helpCommand, deprecatedDescription);"
+  ],
+  [
+   "743:      // deprecated",
+   "743: // deprecated",
+   "743:// deprecated",
+   "743  // deprecated"
+  ],
+  [
+   "2520:    let deprecatedCallback;",
+   "2520: let deprecatedCallback;",
+   "2520:let deprecatedCallback;",
+   "2520  let deprecatedCallback;"
+  ],
+  [
+   "2522:      deprecatedCallback = contextOptions;",
+   "2522: deprecatedCallback = contextOptions;",
+   "2522:deprecatedCallback = contextOptions;",
+   "2522  deprecatedCallback = contextOptions;"
+  ],
+  [
+   "2540:    if (deprecatedCallback) {",
+   "2540: if (deprecatedCallback) {",
+   "2540:if (deprecatedCallback) {",
+   "2540  if (deprecatedCallback) {"
+  ],
+  [
+   "2541:      helpInformation = deprecatedCallback(helpInformation);",
+   "2541: helpInformation = deprecatedCallback(helpInformation);",
+   "2541:helpInformation = deprecatedCallback(helpInformation);",
+   "2541  helpInformation = deprecatedCallback(helpInformation);"
+  ],
+  [
+   "2552:      this.emit(this._getHelpOption().long); // deprecated",
+   "2552: this.emit(this._getHelpOption().long); // deprecated",
+   "2552:this.emit(this._getHelpOption().long); // deprecated",
+   "2552  this.emit(this._getHelpOption().long); // deprecated"
+  ],
+  [
+   "1:# Deprecated",
+   "1: # Deprecated",
+   "1:# Deprecated",
+   "1  # Deprecated"
+  ],
+  [
+   "3:These features are deprecated, which means they may go away in a future major version of Commander.",
+   "3: These features are deprecated, which means they may go away in a future major version of Commander.",
+   "3:These features are deprecated, which means they may go away in a future major version of Commander.",
+   "3  These features are deprecated, which means they may go away in a future major version of Commander."
+  ],
+  [
+   "6:- [Deprecated](#deprecated)",
+   "6: - [Deprecated](#deprecated)",
+   "6:- [Deprecated](#deprecated)",
+   "6  - [Deprecated](#deprecated)"
+  ],
+  [
+   "31:Removed from README in Commander v3. Deprecated from Commander v7.",
+   "31: Removed from README in Commander v3. Deprecated from Commander v7.",
+   "31:Removed from README in Commander v3. Deprecated from Commander v7.",
+   "31  Removed from README in Commander v3. Deprecated from Commander v7."
+  ],
+  [
+   "43:The option was renamed `hidden` in Commander v5.1. Deprecated from Commander v7.",
+   "43: The option was renamed `hidden` in Commander v5.1. Deprecated from Commander v7.",
+   "43:The option was renamed `hidden` in Commander v5.1. Deprecated from Commander v7.",
+   "43  The option was renamed `hidden` in Commander v5.1. Deprecated from Commander v7."
+  ],
+  [
+   "61:Deprecated from Commander v7.",
+   "61: Deprecated from Commander v7.",
+   "61:Deprecated from Commander v7.",
+   "61  Deprecated from Commander v7."
+  ],
+  [
+   "86:Deprecated from Commander v7.",
+   "86: Deprecated from Commander v7.",
+   "86:Deprecated from Commander v7.",
+   "86  Deprecated from Commander v7."
+  ],
+  [
+   "97:Deprecated from Commander v8.3.",
+   "97: Deprecated from Commander v8.3.",
+   "97:Deprecated from Commander v8.3.",
+   "97  Deprecated from Commander v8.3."
+  ],
+  [
+   "117:Removed from README in Commander v5. Deprecated from Commander v8.3.",
+   "117: Removed from README in Commander v5. Deprecated from Commander v8.3.",
+   "117:Removed from README in Commander v5. Deprecated from Commander v8.3.",
+   "117  Removed from README in Commander v5. Deprecated from Commander v8.3."
+  ],
+  [
+   "140:Deprecated from Commander v8.",
+   "140: Deprecated from Commander v8.",
+   "140:Deprecated from Commander v8.",
+   "140  Deprecated from Commander v8."
+  ],
+  [
+   "156:Deprecated from Commander v11.",
+   "156: Deprecated from Commander v11.",
+   "156:Deprecated from Commander v11.",
+   "156  Deprecated from Commander v11."
+  ],
+  [
+   "180:- Deprecated from Commander v12.",
+   "180: - Deprecated from Commander v12.",
+   "180:- Deprecated from Commander v12.",
+   "180  - Deprecated from Commander v12."
+  ],
+  [
+   "210:- Deprecated from Commander v15.",
+   "210: - Deprecated from Commander v15.",
+   "210:- Deprecated from Commander v15.",
+   "210  - Deprecated from Commander v15."
+  ],
+  [
+   "216:- Deprecated from Commander v15.",
+   "216: - Deprecated from Commander v15.",
+   "216:- Deprecated from Commander v15.",
+   "216  - Deprecated from Commander v15."
+  ],
+  [
+   "225:- Deprecated from Commander v9.",
+   "225: - Deprecated from Commander v9.",
+   "225:- Deprecated from Commander v9.",
+   "225  - Deprecated from Commander v9."
+  ],
+  [
+   "226:- Throws an exception in Commander v13. Deprecated and gone!",
+   "226: - Throws an exception in Commander v13. Deprecated and gone!",
+   "226:- Throws an exception in Commander v13. Deprecated and gone!",
+   "226  - Throws an exception in Commander v13. Deprecated and gone!"
+  ],
+  [
+   "247:- Deprecated from Commander v7.",
+   "247: - Deprecated from Commander v7.",
+   "247:- Deprecated from Commander v7.",
+   "247  - Deprecated from Commander v7."
+  ],
+  [
+   "249:- Removed from CommonJS in Commander v12. Deprecated and gone!",
+   "249: - Removed from CommonJS in Commander v12. Deprecated and gone!",
+   "249:- Removed from CommonJS in Commander v12. Deprecated and gone!",
+   "249  - Removed from CommonJS in Commander v12. Deprecated and gone!"
+  ],
+  [
+   "265:- README updated in Commander v9. Deprecated from Commander v9.",
+   "265: - README updated in Commander v9. Deprecated from Commander v9.",
+   "265:- README updated in Commander v9. Deprecated from Commander v9.",
+   "265  - README updated in Commander v9. Deprecated from Commander v9."
+  ],
+  [
+   "266:- Deleted in Command v15.  Deprecated and gone!",
+   "266: - Deleted in Command v15.  Deprecated and gone!",
+   "266:- Deleted in Command v15.  Deprecated and gone!",
+   "266  - Deleted in Command v15.  Deprecated and gone!"
+  ]
+ ],
+ "nice": [],
+ "note": "32 hits in 2 files; must = every file and every hit."
+}

@@ -1,0 +1,30 @@
+namespace tally
+
+@derive(Copy)
+pub struct Count { words: i64, lines: i64 }
+
+pub fn count(text: str) -> Count {
+    let words: i64 = 0
+    let lines: i64 = 0
+    let inside = false
+    let i: u64 = 0
+    while i < text.len() {
+        let b = text.byte(i)
+        i = i + 1
+        if b == 10 { lines = lines + 1 }
+        if b == 32 || b == 10 {
+            inside = false
+        } else if !inside {
+            inside = true
+            words = words + 1
+        }
+    }
+    Count { words: words, lines: lines }
+}
+
+pub fn share(part: i64, all: i64) -> i64 { part * 100 / all }
+
+test "counts words" { assert count("one two  three").words == 3 }
+test "counts lines" { assert count("a\nb\n").lines == 2 }
+test "an empty text has nothing" { assert count("").words == 0 }
+test "a share is in percent" { assert share(1, 4) == 25 }

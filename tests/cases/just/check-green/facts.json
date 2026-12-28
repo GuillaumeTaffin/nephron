@@ -1,0 +1,14 @@
+{
+ "must": [
+  "All is well",
+  [
+   "format"
+  ],
+  "lint and types",
+  "unused code",
+  "tests",
+  "build of the page"
+ ],
+ "nice": [],
+ "note": "exit 0"
+}

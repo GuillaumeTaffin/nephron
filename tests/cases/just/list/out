@@ -1,0 +1,29 @@
+Available recipes:
+    check                    # Five inspectors at the same time, named in scripts/check.ts. One line from each, or all it has to say.
+    fix                      # Straighten what needs no thought: spaces, line breaks, the lint rules that repair themselves.
+    test *args               # vitest, on every package or on what you name: just test packages/port -t "spring tide".
+    build                    # Bundle the desk. The server hands out packages/desk/dist as it lies there.
+    e2e *args                # Chromium looks on while three ships come and go: just e2e berths -g "sails".
+    rig                      # Fit out a new clone with what pnpm-lock.yaml lists, a Chromium without windows, and .hooks for Git.
+
+    [quay]
+    run port="4711"          # Open the port, on 4711 unless you say otherwise. Every ship, order and berth goes into its event book.
+    rehearse port="4712"     # The same port with an empty book that nobody keeps, to play a storm or a strike.
+    morning                  # Ask duty roster, tide gauge, radio, crane and gate for a sign of life before the first ship.
+    gate name plate way="in" # A car at the barrier: just gate north HH-AB123 out. Answers with how many are inside.
+    spell sign               # A call sign as it goes over the radio: just spell DKXB gives Delta Kilo X-ray Bravo.
+    lamp words               # Dots and dashes for the signal lamp: just lamp "keep clear".
+
+    [books]
+    archive                  # Lay a duplicate of the event book in the archive. Seven days stay there, and the end of each month.
+    shelf                    # Read the spines in the archive, one book to a line.
+    reopen day               # Go on from an archived book: just reopen 2026-03-31. Today's book is overwritten, so archive it first.
+
+    [machines]
+    try-crane                # Drive the simulated crane through all moves that a steel one must master, brakes on and brakes off.
+    try-radio                # Feed the receiver AIS sentences, whole ones and torn ones.
+    try-gauge                # Water levels through the gauge, a garbled one among them.
+
+    [logbook]
+    messages since           # Commit messages from a point on, read by commitlint as the hook reads them: just messages HEAD~5.
+    stale                    # Which libraries have a newer version, without taking it.

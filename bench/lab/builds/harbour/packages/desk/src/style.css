@@ -1,0 +1,60 @@
+:root {
+  --ink: #12283a;
+  --paper: #f6f8f7;
+  --line: #c9d5d6;
+  --water: #0b6b8a;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.5 "Inter Variable",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+header {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  font-size: 20px;
+  margin: 0;
+}
+nav {
+  display: flex;
+  gap: 16px;
+}
+a {
+  color: var(--water);
+}
+svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.1em;
+}
+main {
+  padding: 24px;
+  max-width: 960px;
+}
+.berths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+.berths li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.chart {
+  height: 320px;
+}

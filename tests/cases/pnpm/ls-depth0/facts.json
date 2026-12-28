@@ -1,0 +1,27 @@
+{
+ "must": [
+  "@harbour/pass",
+  "@harbour/port",
+  "@harbour/testing",
+  "@harbour/backup",
+  "@harbour/client",
+  "@harbour/crane",
+  "@harbour/events",
+  "@harbour/gauge",
+  "@harbour/notices",
+  "@harbour/radio",
+  "@harbour/roster",
+  "@harbour/desk",
+  "@harbour/server",
+  "@harbour/root",
+  "effect@4.2.2",
+  "typescript@7.1.2",
+  "vite-plus@1.11.1",
+  "echarts@6.1.0",
+  "marked@18.4.4",
+  "knip@6.58.0",
+  "14 projects"
+ ],
+ "nice": [],
+ "note": "14 packages, each with its libraries"
+}

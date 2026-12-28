@@ -1,0 +1,1 @@
+pnpm exec vp test run packages/crane packages/pass packages/client packages/events packages/backup

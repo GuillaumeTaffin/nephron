@@ -1,0 +1,29 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/receipt.test.ts > writes the receipt as it did
+Error: Snapshot `writes the receipt as it did 1` mismatched
+
+- Expected
++ Received
+
+  {
+-   "paid": "cash",
++   "paid": null,
+    "receipt": "net
+  933.30
+  tax
+- 186.66",
++ 195.99",
+  }
+
+ ❯ packages/port/src/receipt.test.ts:6:77
+      4| it("writes the receipt as it did", () => {
+      5|   const { net, tax } = invoiceOf("H-9", "Alma", [{ what: "Berth", cent…
+      6|   expect({ receipt: `net\n${euros(net)}\ntax\n${euros(tax)}`, paid: nu…
+       |                                                                             ^
+      7|     {
+      8|       "paid": "cash",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

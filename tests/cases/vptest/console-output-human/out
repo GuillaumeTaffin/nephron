@@ -1,0 +1,38 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/harbour[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mhas room for 64 letters
+[22m[39msigns [33m64[39m
+signs [33m70[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2msays no more than “Notice” for "   \n\n"
+[22m[39msigns [33m5[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2msays no more than “Notice” for "* * *"
+[22m[39msigns [33m5[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a list
+[22m[39msigns [33m35[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a quotation
+[22m[39msigns [33m38[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of an underlined title
+[22m[39msigns [33m35[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a web address
+[22m[39msigns [33m26[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a word that no longer holds
+[22m[39msigns [33m23[39m
+
+[90mstdout[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of code
+[22m[39msigns [33m21[39m
+
+ [32m✓[39m packages/port/src/notice.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 15:15:02
+[2m   Duration [22m 233ms[2m (transform 39%, tests 35%, import 23%, worker 3%)[22m
+

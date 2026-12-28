@@ -1,0 +1,490 @@
+/// Runs one known command in the place of the shell: same arguments, same stdin, same exit, same
+/// signals. Its output is held back until it ends, shortened, then written. When holding it back could
+/// lose something (a signal arrives, it is too big, it takes too long), everything so far goes out as it
+/// is, and the rest follows live.
+namespace nephron.run
+
+/// Above this, nephron stops holding the output back and lets it through as it is.
+pub const HELD_MAX: u64 = 16777216
+/// Shown live, no more than this waits for a slow reader: then the command waits too, as it would without nephron.
+const WAITING_MAX: u64 = 262144
+/// What a pipe that has room takes without making the writer wait (PIPE_BUF).
+const SMALL_WRITE: u64 = 4096
+/// A command in the place of the shell is shown live from here on: it may be a server.
+const PATIENCE_MS: u64 = 120000
+/// And from here on when somebody may be waiting to answer it.
+const TALK_MS: u64 = 100
+/// Without a deadline, a command in a pipe is shown live from here on.
+pub const PIPE_PATIENCE_MS: u64 = 20000
+/// After a signal, how long a reader that does not read is given.
+const GRACE_MS: u64 = 100
+
+/// One output of the command: where nephron reads it, where it goes, and what is held of it.
+pub struct Stream {
+    from: i32
+    to: i32
+    data: std.bytes.Bytes
+    /// How much of `data` is written already.
+    sent: u64
+    /// Everything that came, held or not.
+    total: u64
+    /// Nobody takes it any more.
+    gone: bool
+    /// `to` is a file, which never makes nephron wait.
+    file: bool
+}
+
+pub struct Ran {
+    status: i32
+    streams: Vec<Stream>
+    /// The output goes out as it is, and nothing is held any more.
+    live: bool
+    /// The command has ended, and what it wrote is here.
+    ended: bool
+    /// An output could not be written, or the input not read: the reader misses something.
+    failed: bool
+    /// The signal that told nephron itself to stop, or 0.
+    stopped: i32
+    spawned_ns: u64
+    ended_ns: u64
+    started: bool
+}
+
+priv fn stream(from: i32, to: i32) -> Stream needs { nephron.sys.Posix } {
+    Stream { from, to, data: std.bytes.Bytes.new(), sent: 0, total: 0, gone: false, file: nephron.sys.has_place(to) }
+}
+
+priv fn Ran.new() -> Ran {
+    Ran { status: 0, streams: [], live: false, ended: false, failed: false, stopped: 0, spawned_ns: std.perf.now_ns(), ended_ns: 0, started: false }
+}
+
+const SIGINT: i32 = 2
+const SIGQUIT: i32 = 3
+const SIGTERM: i32 = 15
+priv const WATCHED: [i32; 4] = [1, 2, 3, 15]
+/// A file grew over the limit the caller set: the same number on Linux and macOS.
+const SIGXFSZ: i32 = 25
+/// `si_code` of a signal the kernel sent, as a terminal does for Ctrl-C: the command got it too.
+priv const SI_KERNEL: u32 = 128
+
+pub fn empty_set() -> std.sys.SigSet { std.sys.SigSet { words: [0; 16] } }
+
+priv fn child_ended() -> i32 { if std.os.linux() { 17 } else { 20 } }
+
+/// How the caller left the signals, to hand them to the command as they were.
+pub struct Before {
+    mask: std.sys.SigSet
+    handlers: [u64; 4]
+    child_ended: u64
+    too_big: u64
+}
+
+/// Notes the state of the signals, and sets two that could end badly. A caller may ignore the end of its
+/// children, and nephron inherits that: the exit of the command would be lost. And nephron's own small files must
+/// not kill it where files are limited in size.
+pub fn before() -> Before needs { std.sys.ProcSys } {
+    let clear = empty_set()
+    let mask = empty_set()
+    let _ = std.sys.ProcSys.sigmask(std.sys.SIG_BLOCK, mut clear, mut mask)
+    let handlers: [u64; 4] = [0; 4]
+    for i in 0..WATCHED.len() {
+        handlers[i] = std.sys.ProcSys.signal(WATCHED[i], std.os.SIG_DFL)
+        let _ = std.sys.ProcSys.signal(WATCHED[i], handlers[i])
+    }
+    Before {
+        mask, handlers,
+        child_ended: std.sys.ProcSys.signal(child_ended(), std.os.SIG_DFL),
+        too_big: std.sys.ProcSys.signal(SIGXFSZ, std.os.SIG_IGN),
+    }
+}
+
+/// Puts the signals back as they were, for the command.
+pub fn Before.restore(b: Before) needs { std.sys.ProcSys } {
+    let _ = std.sys.ProcSys.signal(child_ended(), b.child_ended)
+    let _ = std.sys.ProcSys.signal(SIGXFSZ, b.too_big)
+    if !std.os.linux() {
+        for i in 0..WATCHED.len() { let _ = std.sys.ProcSys.signal(WATCHED[i], b.handlers[i]) }
+    }
+    let mask = b.mask
+    let old = empty_set()
+    let _ = std.sys.ProcSys.sigmask(std.sys.SIG_SETMASK, mut mask, mut old)
+}
+
+/// Runs `argv` and holds its output. `merged`: both outputs go to one place, so they share one pipe and
+/// keep their order. `sig_fd` tells when a signal came.
+pub fn capture(argv: Vec<std.bytes.Bytes>, merged: bool, sig_fd: i32, was: Before) -> Ran needs { nephron.sys.Os } {
+    let ran = Ran.new()
+    let .Some(out) = nephron.sys.pipe() else { return ran }
+    let err = nephron.sys.Pipe { read: -1, write: out.write }
+    if !merged {
+        let .Some(second) = nephron.sys.pipe() else {
+            nephron.sys.close(out.read)
+            nephron.sys.close(out.write)
+            return ran
+        }
+        err = second
+    }
+    let canary = new_canary()
+    ran.spawned_ns = std.perf.now_ns()
+    let pid = nephron.sys.Posix.fork()
+    if pid == 0 {
+        // If nephron is killed outright, so is the command, as it would have been in its place.
+        if std.os.linux() { nephron.sys.die_with_parent() }
+        was.restore()
+        let code = try {
+            nephron.sys.Posix.dup2(out.write, 1)?
+            nephron.sys.Posix.dup2(err.write, 2)?
+            nephron.sys.become(argv)
+        } catch {
+            std.os.Errno { .. } => 126,
+        }
+        std.sys.ProcSys._exit(code.to_i32())
+    }
+    nephron.sys.close(out.write)
+    if !merged { nephron.sys.close(err.write) }
+    if pid > 0 {
+        ran.started = true
+        ran.streams.push(stream(out.read, 1))
+        if !merged { ran.streams.push(stream(err.read, 2)) }
+        attend(pid, sig_fd, mut canary, mut ran)
+        ran.ended_ns = std.perf.now_ns()
+    } else {
+        nephron.sys.close(out.read)
+        nephron.sys.close(err.read)
+    }
+    if canary > 0 {
+        let _ = std.sys.ProcSys.kill(canary, 9)
+        nephron.sys.reap(canary)
+    }
+    ran
+}
+
+/// A process that does nothing but die from a signal. One sent to the whole group ends it, and the command got
+/// that one too: handing it on would have the command clean up twice, or take the second for "at once".
+priv fn new_canary() -> i32 needs { nephron.sys.Os } {
+    if !std.os.linux() { return -1 }
+    let pid = nephron.sys.Posix.fork()
+    if pid != 0 { return pid }
+    nephron.sys.die_with_parent()
+    nephron.sys.no_dump()
+    // It must not hold anything open that somebody waits on.
+    nephron.sys.close_from(0)
+    for sig in WATCHED { let _ = std.sys.ProcSys.signal(sig, std.os.SIG_DFL) }
+    let none = empty_set()
+    let old = empty_set()
+    let _ = std.sys.ProcSys.sigmask(std.sys.SIG_SETMASK, mut none, mut old)
+    for _ in 0u64..1000000 { let _ = nephron.sys.wait_for(-1, 0, 3600000) }
+    std.sys.ProcSys._exit(0)
+    -1
+}
+
+priv fn reaped(pid: i32) -> bool needs { std.sys.ProcSys } {
+    if pid <= 0 { return false }
+    let status = std.sys.SpawnStatus { value: 0 }
+    try { std.sys.ProcSys.wait(pid, mut status, std.sys.WNOHANG)? == pid } catch { std.os.Errno { .. } => false }
+}
+
+/// True when the signal that just came went to the whole group.
+priv fn to_all(mut canary: i32) -> bool needs { nephron.sys.Os } {
+    for _ in 0u64..25 {
+        if canary <= 0 { return false }
+        if reaped(canary) {
+            canary = new_canary()
+            return true
+        }
+        let _ = nephron.sys.wait_for(-1, 0, 1)
+    }
+    false
+}
+
+@derive(Copy)
+struct Turn {
+    signal: bool
+    other: bool
+    /// Nothing happened.
+    idle: bool
+}
+
+/// Waits for something to do, at most `wait_ms`, and does it: takes what the command wrote, and, once live, passes
+/// on what the readers take. Never waits for one reader while another output or a signal could go on.
+priv fn turn(mut ran: Ran, sig_fd: i32, other_fd: i32, wait_ms: i32) -> Turn needs { nephron.sys.Os } {
+    let batch = std.os.poll_batch(sig_fd, std.os.POLLIN)
+    batch.items[1] = std.os.PollFd { fd: other_fd, events: std.os.POLLIN, revents: 0 }
+    for i in 0u64..2 {
+        let from: i32 = -1
+        let to: i32 = -1
+        if i < ran.streams.len() {
+            let waiting = ran.streams[i].data.len() - ran.streams[i].sent
+            if !ran.ended && (!ran.live || waiting < WAITING_MAX) { from = ran.streams[i].from }
+            // While all is held, only the reader's leaving matters: the command has to know at its next word.
+            if !ran.streams[i].gone && (!ran.live || waiting > 0) { to = ran.streams[i].to }
+        }
+        batch.items[2 + i] = std.os.PollFd { fd: from, events: std.os.POLLIN, revents: 0 }
+        batch.items[4 + i] = std.os.PollFd { fd: to, events: if ran.live { std.os.POLLOUT } else { 0 }, revents: 0 }
+    }
+    let ready = try {
+        std.os.Libc.poll(mut batch, std.ffi.CNfds.from_u64(6), wait_ms)?
+    } catch {
+        std.os.Errno { .. } => 0,
+    }
+    if ready <= 0 { return Turn { signal: false, other: false, idle: true } }
+    for i in 0..ran.streams.len() { if batch.items[2 + i].revents != 0 { take(mut ran, i) } }
+    for i in 0..ran.streams.len() {
+        if batch.items[4 + i].revents == 0 { continue }
+        if (batch.items[4 + i].events & std.os.POLLOUT) != 0 { put(mut ran, i) } else { ran.live = true }
+    }
+    Turn { signal: batch.items[0].revents != 0, other: batch.items[1].revents != 0, idle: false }
+}
+
+/// Reads until the command ends, passing on the signals it did not get itself.
+priv fn attend(pid: i32, sig_fd: i32, mut canary: i32, mut ran: Ran) needs { nephron.sys.Os } {
+    let pid_fd = nephron.sys.watch_process(pid)
+    let status = std.sys.SpawnStatus { value: 0 }
+    let patience = if nephron.sys.conversation() { TALK_MS } else { PATIENCE_MS }
+    loop {
+        let spent = (std.perf.now_ns() - ran.spawned_ns) / 1000000
+        if spent >= patience || held(ran) > HELD_MAX { ran.live = true }
+        let wait: i32 = if pid_fd < 0 { 10 } else if ran.live { -1 } else { (patience - spent).to_i32() }
+        let t = turn(mut ran, sig_fd, pid_fd, wait)
+        if t.signal { pass_on(sig_fd, pid, mut canary, mut ran) }
+        if pid_fd < 0 || t.other {
+            let done = try {
+                std.sys.ProcSys.wait(pid, mut status, std.sys.WNOHANG)? == pid
+            } catch {
+                std.os.Errno { code } => {
+                    // Its exit cannot be known: anything but success.
+                    if code != std.os.EINTR { status.value = 256 }
+                    code != std.os.EINTR
+                },
+            }
+            if done { break }
+        }
+        continue
+    }
+    nephron.sys.close(pid_fd)
+    ran.status = status.value
+    for i in 0..ran.streams.len() { drain(mut ran, i) }
+    ran.ended = true
+}
+
+/// What a pipe can hold at most: the command wrote no more than this before its end.
+const PIPE_MAX: u64 = 1048576
+
+/// Takes what is in the pipe, and does not wait for others that still hold it open.
+priv fn drain(mut ran: Ran, i: u64) needs { nephron.sys.Os } {
+    let start = ran.streams[i].total
+    while ran.streams[i].from >= 0 && ran.streams[i].total - start < PIPE_MAX && nephron.sys.wait_for(ran.streams[i].from, std.os.POLLIN, 0) {
+        take(mut ran, i)
+    }
+}
+
+priv fn held(ran: Ran) -> u64 {
+    let total: u64 = 0
+    for s in ran.streams { total += s.data.len() }
+    total
+}
+
+priv fn take(mut ran: Ran, i: u64) needs { nephron.sys.Os } {
+    if ran.streams[i].from < 0 { return }
+    let from = ran.streams[i].data.len()
+    let got = nephron.sys.read_some(ran.streams[i].from, mut ran.streams[i].data)
+    ran.streams[i].total += ran.streams[i].data.len() - from
+    if got is .Broken {
+        // What is known so far is not all there was: show it as it is.
+        ran.live = true
+        ran.failed = true
+    }
+    if got is .End || got is .Broken { shut(mut ran, i) }
+}
+
+priv fn shut(mut ran: Ran, i: u64) needs { nephron.sys.Os } {
+    nephron.sys.close(ran.streams[i].from)
+    ran.streams[i].from = -1
+}
+
+/// Writes a part of what waits for one reader, no more than it takes at once.
+priv fn put(mut ran: Ran, i: u64) needs { nephron.sys.Os } {
+    let size = ran.streams[i].data.len()
+    let at = ran.streams[i].sent
+    let to = if ran.streams[i].file || size - at < SMALL_WRITE { size } else { at + SMALL_WRITE }
+    match nephron.sys.write_some(ran.streams[i].to, ran.streams[i].data.view_of()[at..to]) {
+        .Some(n) => { ran.streams[i].sent = at + n },
+        .None => {
+            // Nobody takes it. The command finds out at its next word, as it would have.
+            ran.failed = true
+            ran.streams[i].gone = true
+            ran.streams[i].sent = size
+            shut(mut ran, i)
+        },
+    }
+    let sent = ran.streams[i].sent
+    if sent == size {
+        ran.streams[i].data.clear()
+        ran.streams[i].sent = 0
+    } else if sent > WAITING_MAX && size - sent < WAITING_MAX {
+        let rest = std.bytes.Bytes.with_capacity(size - sent)
+        rest.push_bytes(ran.streams[i].data.view_of()[sent..size])
+        ran.streams[i].data = rest
+        ran.streams[i].sent = 0
+    }
+}
+
+/// Writes all there is, now that the command has ended. A signal ends it early only when nobody reads.
+pub fn deliver(mut ran: Ran, sig_fd: i32) needs { nephron.sys.Os } {
+    ran.live = true
+    ran.ended = true
+    let last: u64 = 0
+    loop {
+        let waiting = false
+        for s in ran.streams { if s.data.len() > s.sent { waiting = true } }
+        if !waiting { return }
+        let now = std.perf.now_ns() / 1000000
+        if last > 0 && now >= last {
+            ran.failed = true
+            return
+        }
+        let t = turn(mut ran, if last > 0 { -1 } else { sig_fd }, -1, if last > 0 { (last - now).to_i32() } else { -1 })
+        if t.signal {
+            let came = signal_from(sig_fd)
+            if came.number > 0 {
+                ran.stopped = came.number
+                last = now + GRACE_MS
+            }
+        }
+        continue
+    }
+}
+
+@derive(Copy)
+struct Came {
+    number: i32
+    code: u32
+}
+
+/// Which signal is waiting. 0 when none is.
+priv fn signal_from(sig_fd: i32) -> Came needs { nephron.sys.Os } {
+    let info = std.os.SignalfdSiginfo { words: [0; 32] }
+    let number: i32 = if std.os.linux() {
+        provide { std.os.EpollSys } {
+            try {
+                if std.os.EpollSys.signalfd_read(sig_fd, mut info, 128)? == 128 { info.words[0].to_i32() } else { 0 }
+            } catch {
+                std.os.Errno { .. } => 0,
+            }
+        }
+    } else {
+        SIGTERM
+    }
+    Came { number, code: info.words[2] }
+}
+
+/// A signal came: something wants the command to stop, and may soon insist. Hand it on, unless the command
+/// got it already, and show what there is.
+priv fn pass_on(sig_fd: i32, pid: i32, mut canary: i32, mut ran: Ran) needs { nephron.sys.Os } {
+    let came = signal_from(sig_fd)
+    if came.number == 0 { return }
+    let from_terminal = came.code == SI_KERNEL && (came.number == SIGINT || came.number == SIGQUIT)
+    if !from_terminal && !to_all(mut canary) {
+        let _ = std.sys.ProcSys.kill(pid, came.number)
+    }
+    ran.live = true
+}
+
+/// Holds what a command writes into a pipe to nephron, `git diff | nephron pipe git-diff`, until all of it is there. The
+/// command belongs to the shell. `until`: when to stop waiting, in milliseconds since 1970. An agent's shell
+/// gives a command a time limit, and then shows what came so far: it has to be there. `live`: hold nothing.
+pub fn follow(until: Option<i64>, sig_fd: i32, live: bool) -> Ran needs { nephron.sys.Os, std.sys.Clock, std.sys.Fs } {
+    let ran = Ran.new()
+    ran.started = true
+    ran.live = live
+    ran.streams.push(stream(0, 1))
+    let patience: u64 = match until {
+        .Some(at) => {
+            let now = std.sys.Clock.wall().ns / 1000000
+            if at > now { (at - now).to_u64() } else { 0 }
+        },
+        .None => PIPE_PATIENCE_MS,
+    }
+    let idle: u64 = 50
+    let checked = ran.spawned_ns
+    while ran.streams[0].from >= 0 {
+        let spent = (std.perf.now_ns() - ran.spawned_ns) / 1000000
+        if spent >= patience || held(ran) > HELD_MAX { ran.live = true }
+        let wait = if !ran.live && patience - spent < idle { patience - spent + 1 } else { idle }
+        let t = turn(mut ran, sig_fd, -1, wait.to_i32())
+        if t.signal {
+            // The command got the same signal, or decides by itself. nephron shows what there is and goes on; told
+            // twice, it stops.
+            let came = signal_from(sig_fd)
+            if came.number > 0 {
+                if ran.stopped > 0 { break }
+                ran.stopped = came.number
+                ran.live = true
+            }
+        }
+        idle = if !t.idle { 50 } else if idle < 1000 { idle * 2 } else { idle }
+        // The command may have ended and left something behind that holds the pipe, silent or not.
+        if t.idle || std.perf.now_ns() - checked > 500000000 {
+            checked = std.perf.now_ns()
+            if nephron.sys.alone() {
+                drain(mut ran, 0)
+                break
+            }
+        }
+    }
+    ran.ended_ns = std.perf.now_ns()
+    ran.ended = true
+    ran
+}
+
+/// Something the command left behind still writes to its output. In the shell it would go on writing
+/// there, so a small copy of nephron stays and lets it through.
+pub fn leave_open(ran: Ran) needs { nephron.sys.Os } {
+    let open = false
+    for s in ran.streams { if s.from >= 0 && !s.gone { open = true } }
+    if !open || nephron.sys.Posix.fork() != 0 { return }
+    let from: [i32; 2] = [-1, -1]
+    for i in 0..ran.streams.len() { from[i] = ran.streams[i].from }
+    // Nothing else stays open here: somebody may wait for its end.
+    if from[0] != 0 && from[1] != 0 { nephron.sys.close(0) }
+    nephron.sys.close_but(from[0], from[1])
+    for i in 0u64..2 { if from[i] < 0 { nephron.sys.close(i.to_i32() + 1) } }
+    let chunk = std.bytes.Bytes.new()
+    while from[0] >= 0 || from[1] >= 0 {
+        let batch = std.os.poll_batch(from[0], std.os.POLLIN)
+        batch.items[1] = std.os.PollFd { fd: from[1], events: std.os.POLLIN, revents: 0 }
+        let _ = try { std.os.Libc.poll(mut batch, std.ffi.CNfds.from_u64(2), -1)? } catch { std.os.Errno { .. } => 0 }
+        for i in 0u64..2 {
+            if batch.items[i].revents == 0 || from[i] < 0 { continue }
+            chunk.clear()
+            let got = nephron.sys.read_some(from[i], mut chunk)
+            if got is .End || got is .Broken || !nephron.sys.write_all(i.to_i32() + 1, chunk.view_of()) {
+                nephron.sys.close(from[i])
+                nephron.sys.close(i.to_i32() + 1)
+                from[i] = -1
+            }
+        }
+    }
+    std.sys.ProcSys._exit(0)
+}
+
+/// Ends nephron the way the command ended: its exit code, or the same signal.
+pub fn end_as(status: i32) -> u8 needs { nephron.sys.Os, std.sys.Process } {
+    match std.sys.wait_exit(status) {
+        .Code { code } => code,
+        .Signal { number } => die(number.to_i32()),
+        .Unknown => 1,
+    }
+}
+
+/// Ends nephron by the signal `number`.
+pub fn die(number: i32) -> u8 needs { nephron.sys.Os, std.sys.Process } {
+    // The command left its core dump, if any. nephron leaves none.
+    nephron.sys.no_dump()
+    let _ = std.sys.ProcSys.signal(number, std.os.SIG_DFL)
+    let all = empty_set()
+    let old = empty_set()
+    let _ = std.sys.ProcSys.sigmask(std.sys.SIG_SETMASK, mut all, mut old)
+    let _ = std.sys.ProcSys.kill(std.sys.Process.pid().to_i32(), number)
+    128 + number.to_u8()
+}

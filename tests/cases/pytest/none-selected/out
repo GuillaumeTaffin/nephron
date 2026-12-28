@@ -1,0 +1,7 @@
+============================= test session starts ==============================
+platform linux -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/own/bakery
+configfile: pytest.ini
+collected 5 items / 5 deselected / 0 selected
+
+============================ 5 deselected in 0.04s =============================

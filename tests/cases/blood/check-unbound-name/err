@@ -1,0 +1,4 @@
+[load] rejected unbound_name: shares is not bound; did you mean tally.share? (src/tally.blood) at src/tally.blood:30:39
+  --> src/tally.blood:30:39
+   |
+30 | test "a share is in percent" { assert shares(1, 4) == 25 }

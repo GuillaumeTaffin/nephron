@@ -1,0 +1,10 @@
+{
+ "must": [
+  "main -> main",
+  "2785faa"
+ ],
+ "nice": [
+  "../shop.git"
+ ],
+ "note": "stderr"
+}

@@ -1,0 +1,10 @@
+{
+ "must": [
+  "no matching tests",
+  "nothinglikeit"
+ ],
+ "nice": [
+  "executed=0"
+ ],
+ "note": "exit 2: nothing ran, never to be told as green"
+}

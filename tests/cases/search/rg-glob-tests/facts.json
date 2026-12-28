@@ -1,0 +1,97 @@
+{
+ "must": [
+  "apps/server/src/git/Layers/GitCore.test.ts",
+  "apps/desktop/src/confirmDialog.test.ts",
+  "apps/desktop/src/updateState.test.ts",
+  "apps/desktop/src/rotatingFileSink.test.ts",
+  "apps/desktop/src/updateMachine.test.ts",
+  "apps/desktop/src/runtimeArch.test.ts",
+  "packages/contracts/src/providerRuntime.test.ts",
+  "packages/contracts/src/terminal.test.ts",
+  "packages/contracts/src/provider.test.ts",
+  "packages/contracts/src/git.test.ts",
+  "packages/shared/src/shell.test.ts",
+  "packages/shared/src/model.test.ts",
+  "packages/shared/src/Net.test.ts",
+  [
+   "229:  describe(\"shell process execution\", () => {",
+   "229: describe(\"shell process execution\", () => {",
+   "229:describe(\"shell process execution\", () => {",
+   "229  describe(\"shell process execution\", () => {"
+  ],
+  [
+   "16:describe(\"showDesktopConfirmDialog\", () => {",
+   "16: describe(\"showDesktopConfirmDialog\", () => {",
+   "16:describe(\"showDesktopConfirmDialog\", () => {",
+   "16  describe(\"showDesktopConfirmDialog\", () => {"
+  ],
+  [
+   "27:describe(\"shouldBroadcastDownloadProgress\", () => {",
+   "27: describe(\"shouldBroadcastDownloadProgress\", () => {",
+   "27:describe(\"shouldBroadcastDownloadProgress\", () => {",
+   "27  describe(\"shouldBroadcastDownloadProgress\", () => {"
+  ],
+  [
+   "22:describe(\"RotatingFileSink\", () => {",
+   "22: describe(\"RotatingFileSink\", () => {",
+   "22:describe(\"RotatingFileSink\", () => {",
+   "22  describe(\"RotatingFileSink\", () => {"
+  ],
+  [
+   "22:describe(\"updateMachine\", () => {",
+   "22: describe(\"updateMachine\", () => {",
+   "22:describe(\"updateMachine\", () => {",
+   "22  describe(\"updateMachine\", () => {"
+  ],
+  [
+   "5:describe(\"resolveDesktopRuntimeInfo\", () => {",
+   "5: describe(\"resolveDesktopRuntimeInfo\", () => {",
+   "5:describe(\"resolveDesktopRuntimeInfo\", () => {",
+   "5  describe(\"resolveDesktopRuntimeInfo\", () => {"
+  ],
+  [
+   "8:describe(\"ProviderRuntimeEvent\", () => {",
+   "8: describe(\"ProviderRuntimeEvent\", () => {",
+   "8:describe(\"ProviderRuntimeEvent\", () => {",
+   "8  describe(\"ProviderRuntimeEvent\", () => {"
+  ],
+  [
+   "29:describe(\"TerminalOpenInput\", () => {",
+   "29: describe(\"TerminalOpenInput\", () => {",
+   "29:describe(\"TerminalOpenInput\", () => {",
+   "29  describe(\"TerminalOpenInput\", () => {"
+  ],
+  [
+   "9:describe(\"ProviderSessionStartInput\", () => {",
+   "9: describe(\"ProviderSessionStartInput\", () => {",
+   "9:describe(\"ProviderSessionStartInput\", () => {",
+   "9  describe(\"ProviderSessionStartInput\", () => {"
+  ],
+  [
+   "14:describe(\"GitCreateWorktreeInput\", () => {",
+   "14: describe(\"GitCreateWorktreeInput\", () => {",
+   "14:describe(\"GitCreateWorktreeInput\", () => {",
+   "14  describe(\"GitCreateWorktreeInput\", () => {"
+  ],
+  [
+   "5:describe(\"extractPathFromShellOutput\", () => {",
+   "5: describe(\"extractPathFromShellOutput\", () => {",
+   "5:describe(\"extractPathFromShellOutput\", () => {",
+   "5  describe(\"extractPathFromShellOutput\", () => {"
+  ],
+  [
+   "13:describe(\"normalizeModelSlug\", () => {",
+   "13: describe(\"normalizeModelSlug\", () => {",
+   "13:describe(\"normalizeModelSlug\", () => {",
+   "13  describe(\"normalizeModelSlug\", () => {"
+  ],
+  [
+   "47:  describe(\"Net helpers\", () => {",
+   "47: describe(\"Net helpers\", () => {",
+   "47:describe(\"Net helpers\", () => {",
+   "47  describe(\"Net helpers\", () => {"
+  ]
+ ],
+ "nice": [],
+ "note": "42 hits in 13 files; must = every file, and the first hit of each."
+}

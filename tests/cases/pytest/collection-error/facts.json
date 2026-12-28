@@ -1,0 +1,11 @@
+{
+ "must": [
+  "cannot import name 'loaves' from 'bakery'",
+  "tests/test_bakery.py:3",
+  "1 error"
+ ],
+ "nice": [
+  "Did you mean: 'loafs'?"
+ ],
+ "note": "exit 2: no test ran"
+}

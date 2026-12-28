@@ -1,0 +1,1 @@
+find apps/server/src/orchestration packages -name '*.test.ts' -not -path '*/node_modules/*'

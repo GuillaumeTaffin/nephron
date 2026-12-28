@@ -1,0 +1,11 @@
+{
+ "must": [
+  "main",
+  [
+   "nothing to commit, working tree clean",
+   "clean"
+  ]
+ ],
+ "nice": [],
+ "note": "the branch, and that it is clean"
+}

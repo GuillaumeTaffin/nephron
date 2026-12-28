@@ -1,0 +1,8 @@
+{
+ "must": [
+  "unknown command 'fmt'",
+  "formatting is not implemented yet"
+ ],
+ "nice": [],
+ "note": "exit 2; the usage is noise"
+}

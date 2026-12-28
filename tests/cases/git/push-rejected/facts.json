@@ -1,0 +1,12 @@
+{
+ "must": [
+  "rejected",
+  "main",
+  "fetch first"
+ ],
+ "nice": [
+  "git pull",
+  "../shop.git"
+ ],
+ "note": "exit 1: nothing was pushed"
+}

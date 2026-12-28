@@ -1,0 +1,10 @@
+{
+ "must": [
+  "notes.txt",
+  "src/admin/two words.ts",
+  "src/admin/users.ts",
+  "src/new-file.ts"
+ ],
+ "nice": [],
+ "note": ""
+}

@@ -1,0 +1,11 @@
+diff --git a/src/price.ts b/src/price.ts
+index f7d3a58..cc097a1 100644
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -7,5 +7,5 @@ export function linePrice(unit: Cents, quantity: number): Cents {
+ }
+ 
+ export function format(cents: Cents, currency = "EUR"): string {
+-  return `${(cents / 100).toFixed(2)} ${currency}`;
++  return `${(cents / 100).toFixed(3)} ${currency}`;
+ }

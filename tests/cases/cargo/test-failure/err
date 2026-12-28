@@ -1,0 +1,4 @@
+   Compiling meter v0.1.0 (/work/own/meter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src/lib.rs (target/debug/build/meter/3a954b8ba6913104/out/meter-3a954b8ba6913104)
+error: test failed, to rerun pass `--lib`

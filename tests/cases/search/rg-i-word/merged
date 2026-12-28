@@ -1,0 +1,37 @@
+apps/server/src/codexAppServerManager.ts:35:  timeout: ReturnType<typeof setTimeout>;
+apps/server/src/codexAppServerManager.ts:983:      clearTimeout(pending.timeout);
+apps/server/src/codexAppServerManager.ts:1257:    clearTimeout(pending.timeout);
+apps/server/src/codexAppServerManager.ts:1278:      const timeout = setTimeout(() => {
+apps/server/src/codexAppServerManager.ts:1285:        timeout,
+apps/server/src/codexAppServerManager.ts:1538:    timeout: CODEX_VERSION_CHECK_TIMEOUT_MS,
+apps/server/src/codexAppServerManager.test.ts:788:        }, { timeout: 120_000, interval: 1_000 });
+apps/server/src/codexAppServerManager.test.ts:828:        }, { timeout: 120_000, interval: 1_000 });
+apps/server/src/git/Layers/CodexTextGeneration.test.ts:299:          branch: "fix/session-timeout",
+apps/server/src/git/Layers/CodexTextGeneration.test.ts:308:          message: "Fix timeout behavior.",
+apps/server/src/git/Layers/CodexTextGeneration.test.ts:311:        expect(generated.branch).toBe("fix/session-timeout");
+apps/web/src/wsTransport.ts:9:  timeout: ReturnType<typeof setTimeout>;
+apps/web/src/wsTransport.ts:60:      const timeout = setTimeout(() => {
+apps/web/src/wsTransport.ts:68:        timeout,
+apps/web/src/wsTransport.ts:98:      clearTimeout(pending.timeout);
+apps/web/src/wsTransport.ts:165:    clearTimeout(pending.timeout);
+apps/web/src/wsTransport.ts:194:      // Give up after timeout (the pending request will time out on its own)
+apps/web/src/components/desktopUpdate.logic.test.ts:44:      message: "network timeout",
+apps/web/src/components/desktopUpdate.logic.test.ts:59:      message: "shutdown timeout",
+apps/web/src/components/ChatView.browser.tsx:423:      timeout: 4_000,
+apps/web/src/components/ChatView.browser.tsx:440:      timeout: 8_000,
+apps/web/src/components/ChatView.browser.tsx:510:      timeout: 8_000,
+apps/web/src/components/ChatView.browser.tsx:544:      timeout: 4_000,
+apps/web/src/components/ChatView.browser.tsx:854:        { timeout: 8_000, interval: 16 },
+apps/web/src/components/ChatView.browser.tsx:903:        { timeout: 8_000, interval: 16 },
+apps/web/src/components/ChatView.browser.tsx:919:        { timeout: 8_000, interval: 16 },
+apps/web/src/components/ChatView.browser.tsx:956:        { timeout: 8_000, interval: 16 },
+apps/server/src/git/Layers/GitCore.test.ts:580:                  detail: "simulated fetch timeout",
+apps/server/src/git/Layers/GitCore.test.ts:1655:                  detail: "timeout",
+apps/desktop/scripts/smoke-test.mjs:29:const timeout = setTimeout(() => {
+apps/desktop/scripts/smoke-test.mjs:34:  clearTimeout(timeout);
+apps/web/src/components/ChatView.tsx:2000:    const timeout = window.setTimeout(() => {
+apps/web/src/components/ChatView.tsx:2007:      window.clearTimeout(timeout);
+apps/web/src/components/GitActionsControl.tsx:295:          timeout: 0,
+apps/web/src/components/GitActionsControl.tsx:303:          timeout: 0,
+apps/web/src/components/GitActionsControl.tsx:314:          timeout: 0,
+apps/web/src/components/GitActionsControl.tsx:356:          timeout: 0,

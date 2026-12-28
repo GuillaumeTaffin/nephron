@@ -1,0 +1,6 @@
+[fd error]: regex parse error:
+    (
+    ^
+error: unclosed group
+
+Note: You can search for literal substrings with '--fixed-strings' or literal strings with '--exact' options (instead of a regular expression). Alternatively, you can also use the '--glob' option to match on a glob pattern.

@@ -1,0 +1,9 @@
+{
+ "must": [
+  "Missing script: tset"
+ ],
+ "nice": [
+  "ERR_PNPM_NO_SCRIPT"
+ ],
+ "note": "exit 1"
+}

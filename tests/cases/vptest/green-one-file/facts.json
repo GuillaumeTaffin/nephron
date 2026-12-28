@@ -1,0 +1,10 @@
+{
+ "must": [
+  "10 passed",
+  [
+   "1 passed"
+  ]
+ ],
+ "nice": [],
+ "note": "seen as an agent, vitest prints no line for a green file"
+}

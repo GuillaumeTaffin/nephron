@@ -1,0 +1,15 @@
+{
+ "must": [
+  "src/later.js:4:9",
+  "no-cond-assign",
+  "no-unused-vars",
+  "no-debugger",
+  "src/later.js:2:19",
+  [
+   "5 warnings and 0 errors",
+   "5 warnings"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 0 with warnings"
+}

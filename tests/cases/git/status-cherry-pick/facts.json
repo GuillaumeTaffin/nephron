@@ -1,0 +1,14 @@
+{
+ "must": [
+  "main",
+  "cherry-picking commit 6c616e2",
+  "both modified",
+  "src/price.ts",
+  "scratch.txt"
+ ],
+ "nice": [
+  "git cherry-pick --continue",
+  "git cherry-pick --abort"
+ ],
+ "note": ""
+}

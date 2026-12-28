@@ -1,0 +1,39 @@
+{
+ "must": [
+  ".docs",
+  ".git",
+  ".github",
+  ".gitignore",
+  ".oxfmtrc.json",
+  ".oxlintrc.json",
+  ".plans",
+  ".vscode",
+  "AGENTS.md",
+  "CLAUDE.md -> AGENTS.md",
+  "CONTRIBUTING.md",
+  "KEYBINDINGS.md",
+  "LICENSE",
+  "README.md",
+  "REMOTE.md",
+  "TODO.md",
+  "apps",
+  "assets",
+  "bun.lock",
+  "docs",
+  "package.json",
+  "packages",
+  "scripts",
+  "tsconfig.base.json",
+  "turbo.json",
+  "vitest.config.ts"
+ ],
+ "nice": [
+  "250408",
+  "2989",
+  "2904",
+  "2841",
+  "2468",
+  "1947"
+ ],
+ "note": "26 lines of entries; must = every name. "
+}

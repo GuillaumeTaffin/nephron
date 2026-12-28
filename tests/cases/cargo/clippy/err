@@ -1,0 +1,45 @@
+    Checking meter v0.1.0 (/work/own/meter)
+warning: unneeded `return` statement
+  --> src/lib.rs:32:118
+   |
+32 | pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } return n == 0; }
+   |                                                                                                                      ^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+   = note: `#[warn(clippy::needless_return)]` on by default
+help: remove `return`
+   |
+32 - pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } return n == 0; }
+32 + pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } n == 0}
+   |
+
+warning: length comparison to zero
+  --> src/lib.rs:32:38
+   |
+32 | pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } return n == 0; }
+   |                                      ^^^^^^^^^^^^ help: using `is_empty` is clearer and more explicit: `v.is_empty()`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#len_zero
+   = note: `#[warn(clippy::len_zero)]` on by default
+
+warning: the loop variable `i` is only used to index `v`
+  --> src/lib.rs:32:92
+   |
+32 | pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } return n == 0; }
+   |                                                                                            ^^^^^^^^^^
+   |
+note: for this index operation
+  --> src/lib.rs:32:110
+   |
+32 | pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } return n == 0; }
+   |                                                                                                              ^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+   = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator
+   |
+32 - pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for i in 0..v.len() { n += v[i]; } return n == 0; }
+32 + pub fn all(v: Vec<i32>) -> bool { if v.len() == 0 { return true; } let mut n = 0; for <item> in &v { n += v[i]; } return n == 0; }
+   |
+
+warning: `meter` (lib) generated 3 warnings (run `cargo clippy --fix --lib -p meter -- ` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s

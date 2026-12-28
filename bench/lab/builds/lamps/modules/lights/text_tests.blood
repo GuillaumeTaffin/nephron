@@ -1,0 +1,23 @@
+namespace lights
+
+test "a gap is a space, a tab or a dot in the middle, but no letter" {
+    assert is_gap(' ') && is_gap('\t') && is_gap(160) && is_gap(183) && !is_gap('F')
+}
+test "a digit" { assert is_digit('0') && is_digit('9') && !is_digit('a') }
+test "letters are counted one by one" { assert letters("Fl(2)").len() == 5 }
+test "a letter with an accent is one letter" { assert letters("Île").len() == 3 }
+test "the gaps around a text" {
+    let (start, end) = bounds(letters("  Fl 4s "))
+    assert start == 2 && end == 7
+}
+test "a text of gaps has no inside" {
+    let (start, end) = bounds(letters("   "))
+    assert start == end
+}
+test "after the gaps" { assert after_gaps(letters("Fl   W"), 2) == 5 }
+test "the end of a word" { assert word_end(letters("Oc(2) R"), 0) == 5 }
+test "the start of the last word" { assert last_word(letters("Iso G 4s"), 8) == 6 }
+test "words of a light" { assert words("Fl(2) W 10s") == ["Fl(2)", "W", "10s"] }
+test "words of nothing" { assert words("").len() == 0 }
+test "words between dots" { assert words("Q·R").len() == 2 }
+test "a word can stop at a comma" { assert is_stop(',') && is_stop(' ') && !is_stop('x') }

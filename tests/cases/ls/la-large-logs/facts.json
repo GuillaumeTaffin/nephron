@@ -1,0 +1,21 @@
+{
+ "must": [
+  "archive",
+  "current.log",
+  "error.log",
+  ".rotate.lock",
+  "app-2024-01-01.log",
+  "app-2024-01-02.log",
+  "app-2024-01-03.log",
+  "app-2024-01-04.log"
+ ],
+ "nice": [
+  "50",
+  "50",
+  "50",
+  "50",
+  "50",
+  "50"
+ ],
+ "note": "904 lines of entries; must = some names of a large folder (those that differ from the rest, the first, the last, the sub-folders); what is cut must be said to be cut. "
+}

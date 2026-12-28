@@ -1,0 +1,448 @@
+apps
+├── desktop
+│   ├── resources
+│   │   ├── icon.icns
+│   │   ├── icon.ico
+│   │   └── icon.png
+│   ├── scripts
+│   │   ├── dev-electron.mjs
+│   │   ├── electron-launcher.mjs
+│   │   ├── smoke-test.mjs
+│   │   └── start-electron.mjs
+│   ├── src
+│   │   ├── confirmDialog.test.ts
+│   │   ├── confirmDialog.ts
+│   │   ├── fixPath.ts
+│   │   ├── main.ts
+│   │   ├── preload.ts
+│   │   ├── rotatingFileSink.test.ts
+│   │   ├── runtimeArch.test.ts
+│   │   ├── runtimeArch.ts
+│   │   ├── updateMachine.test.ts
+│   │   ├── updateMachine.ts
+│   │   ├── updateState.test.ts
+│   │   └── updateState.ts
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── tsdown.config.ts
+│   └── turbo.jsonc
+├── marketing
+│   ├── public
+│   │   ├── apple-touch-icon.png
+│   │   ├── favicon-16x16.png
+│   │   ├── favicon-32x32.png
+│   │   ├── favicon.ico
+│   │   ├── icon.png
+│   │   └── screenshot.jpeg
+│   ├── src
+│   │   └── pages
+│   │       └── index.astro
+│   ├── astro.config.mjs
+│   ├── package.json
+│   └── tsconfig.json
+├── server
+│   ├── integration
+│   │   ├── fixtures
+│   │   │   └── providerRuntime.ts
+│   │   ├── OrchestrationEngineHarness.integration.ts
+│   │   ├── orchestrationEngine.integration.test.ts
+│   │   ├── providerService.integration.test.ts
+│   │   └── TestProviderAdapter.integration.ts
+│   ├── scripts
+│   │   └── cli.ts
+│   ├── src
+│   │   ├── checkpointing
+│   │   │   ├── Layers
+│   │   │   │   ├── CheckpointDiffQuery.test.ts
+│   │   │   │   ├── CheckpointDiffQuery.ts
+│   │   │   │   └── CheckpointStore.ts
+│   │   │   ├── Services
+│   │   │   │   ├── CheckpointDiffQuery.ts
+│   │   │   │   └── CheckpointStore.ts
+│   │   │   ├── Diffs.test.ts
+│   │   │   ├── Diffs.ts
+│   │   │   ├── Errors.ts
+│   │   │   └── Utils.ts
+│   │   ├── git
+│   │   │   ├── Layers
+│   │   │   │   ├── CodexTextGeneration.test.ts
+│   │   │   │   ├── CodexTextGeneration.ts
+│   │   │   │   ├── GitCore.test.ts
+│   │   │   │   ├── GitCore.ts
+│   │   │   │   ├── GitHubCli.test.ts
+│   │   │   │   ├── GitHubCli.ts
+│   │   │   │   ├── GitManager.test.ts
+│   │   │   │   ├── GitManager.ts
+│   │   │   │   ├── GitService.test.ts
+│   │   │   │   └── GitService.ts
+│   │   │   ├── Services
+│   │   │   │   ├── GitCore.ts
+│   │   │   │   ├── GitHubCli.ts
+│   │   │   │   ├── GitManager.ts
+│   │   │   │   ├── GitService.ts
+│   │   │   │   └── TextGeneration.ts
+│   │   │   ├── Errors.ts
+│   │   │   └── isRepo.ts
+│   │   ├── orchestration
+│   │   │   ├── Layers
+│   │   │   │   ├── CheckpointReactor.test.ts
+│   │   │   │   ├── CheckpointReactor.ts
+│   │   │   │   ├── OrchestrationEngine.test.ts
+│   │   │   │   ├── OrchestrationEngine.ts
+│   │   │   │   ├── OrchestrationReactor.test.ts
+│   │   │   │   ├── OrchestrationReactor.ts
+│   │   │   │   ├── ProjectionPipeline.test.ts
+│   │   │   │   ├── ProjectionPipeline.ts
+│   │   │   │   ├── ProjectionSnapshotQuery.test.ts
+│   │   │   │   ├── ProjectionSnapshotQuery.ts
+│   │   │   │   ├── ProviderCommandReactor.test.ts
+│   │   │   │   ├── ProviderCommandReactor.ts
+│   │   │   │   ├── ProviderRuntimeIngestion.test.ts
+│   │   │   │   └── ProviderRuntimeIngestion.ts
+│   │   │   ├── Services
+│   │   │   │   ├── CheckpointReactor.ts
+│   │   │   │   ├── OrchestrationEngine.ts
+│   │   │   │   ├── OrchestrationReactor.ts
+│   │   │   │   ├── ProjectionPipeline.ts
+│   │   │   │   ├── ProjectionSnapshotQuery.ts
+│   │   │   │   ├── ProviderCommandReactor.ts
+│   │   │   │   └── ProviderRuntimeIngestion.ts
+│   │   │   ├── commandInvariants.test.ts
+│   │   │   ├── commandInvariants.ts
+│   │   │   ├── decider.projectScripts.test.ts
+│   │   │   ├── decider.ts
+│   │   │   ├── Errors.ts
+│   │   │   ├── projector.test.ts
+│   │   │   ├── projector.ts
+│   │   │   └── Schemas.ts
+│   │   ├── persistence
+│   │   │   ├── Layers
+│   │   │   │   ├── OrchestrationCommandReceipts.ts
+│   │   │   │   ├── OrchestrationEventStore.test.ts
+│   │   │   │   ├── OrchestrationEventStore.ts
+│   │   │   │   ├── ProjectionCheckpoints.ts
+│   │   │   │   ├── ProjectionPendingApprovals.ts
+│   │   │   │   ├── ProjectionProjects.ts
+│   │   │   │   ├── ProjectionState.ts
+│   │   │   │   ├── ProjectionThreadActivities.ts
+│   │   │   │   ├── ProjectionThreadMessages.test.ts
+│   │   │   │   ├── ProjectionThreadMessages.ts
+│   │   │   │   ├── ProjectionThreadProposedPlans.ts
+│   │   │   │   ├── ProjectionThreadSessions.ts
+│   │   │   │   ├── ProjectionThreads.ts
+│   │   │   │   ├── ProjectionTurns.ts
+│   │   │   │   ├── ProviderSessionRuntime.ts
+│   │   │   │   └── Sqlite.ts
+│   │   │   ├── Migrations
+│   │   │   │   ├── 001_OrchestrationEvents.ts
+│   │   │   │   ├── 002_OrchestrationCommandReceipts.ts
+│   │   │   │   ├── 003_CheckpointDiffBlobs.ts
+│   │   │   │   ├── 004_ProviderSessionRuntime.ts
+│   │   │   │   ├── 005_Projections.ts
+│   │   │   │   ├── 006_ProjectionThreadSessionRuntimeModeColumns.ts
+│   │   │   │   ├── 007_ProjectionThreadMessageAttachments.ts
+│   │   │   │   ├── 008_ProjectionThreadActivitySequence.ts
+│   │   │   │   ├── 009_ProviderSessionRuntimeMode.ts
+│   │   │   │   ├── 010_ProjectionThreadsRuntimeMode.ts
+│   │   │   │   ├── 011_OrchestrationThreadCreatedRuntimeMode.ts
+│   │   │   │   ├── 012_ProjectionThreadsInteractionMode.ts
+│   │   │   │   └── 013_ProjectionThreadProposedPlans.ts
+│   │   │   ├── Services
+│   │   │   │   ├── OrchestrationCommandReceipts.ts
+│   │   │   │   ├── OrchestrationEventStore.ts
+│   │   │   │   ├── ProjectionCheckpoints.ts
+│   │   │   │   ├── ProjectionPendingApprovals.ts
+│   │   │   │   ├── ProjectionProjects.ts
+│   │   │   │   ├── ProjectionState.ts
+│   │   │   │   ├── ProjectionThreadActivities.ts
+│   │   │   │   ├── ProjectionThreadMessages.ts
+│   │   │   │   ├── ProjectionThreadProposedPlans.ts
+│   │   │   │   ├── ProjectionThreadSessions.ts
+│   │   │   │   ├── ProjectionThreads.ts
+│   │   │   │   ├── ProjectionTurns.ts
+│   │   │   │   └── ProviderSessionRuntime.ts
+│   │   │   ├── Errors.ts
+│   │   │   ├── Migrations.ts
+│   │   │   ├── NodeSqliteClient.test.ts
+│   │   │   └── NodeSqliteClient.ts
+│   │   ├── provider
+│   │   │   ├── Layers
+│   │   │   │   ├── CodexAdapter.test.ts
+│   │   │   │   ├── CodexAdapter.ts
+│   │   │   │   ├── EventNdjsonLogger.test.ts
+│   │   │   │   ├── EventNdjsonLogger.ts
+│   │   │   │   ├── ProviderAdapterRegistry.test.ts
+│   │   │   │   ├── ProviderAdapterRegistry.ts
+│   │   │   │   ├── ProviderHealth.test.ts
+│   │   │   │   ├── ProviderHealth.ts
+│   │   │   │   ├── ProviderService.test.ts
+│   │   │   │   ├── ProviderService.ts
+│   │   │   │   ├── ProviderSessionDirectory.test.ts
+│   │   │   │   └── ProviderSessionDirectory.ts
+│   │   │   ├── Services
+│   │   │   │   ├── CodexAdapter.ts
+│   │   │   │   ├── ProviderAdapterRegistry.ts
+│   │   │   │   ├── ProviderAdapter.ts
+│   │   │   │   ├── ProviderHealth.ts
+│   │   │   │   ├── ProviderService.ts
+│   │   │   │   └── ProviderSessionDirectory.ts
+│   │   │   ├── codexCliVersion.ts
+│   │   │   └── Errors.ts
+│   │   ├── telemetry
+│   │   │   ├── Layers
+│   │   │   │   ├── AnalyticsService.test.ts
+│   │   │   │   └── AnalyticsService.ts
+│   │   │   ├── Services
+│   │   │   │   └── AnalyticsService.ts
+│   │   │   └── Identify.ts
+│   │   ├── terminal
+│   │   │   ├── Layers
+│   │   │   │   ├── BunPTY.ts
+│   │   │   │   ├── Manager.test.ts
+│   │   │   │   ├── Manager.ts
+│   │   │   │   ├── NodePTY.test.ts
+│   │   │   │   └── NodePTY.ts
+│   │   │   └── Services
+│   │   │       ├── Manager.ts
+│   │   │       └── PTY.ts
+│   │   ├── attachmentPaths.ts
+│   │   ├── attachmentStore.test.ts
+│   │   ├── attachmentStore.ts
+│   │   ├── codexAppServerManager.test.ts
+│   │   ├── codexAppServerManager.ts
+│   │   ├── config.ts
+│   │   ├── imageMime.test.ts
+│   │   ├── imageMime.ts
+│   │   ├── index.ts
+│   │   ├── keybindings.test.ts
+│   │   ├── keybindings.ts
+│   │   ├── logger.ts
+│   │   ├── main.test.ts
+│   │   ├── main.ts
+│   │   ├── open.test.ts
+│   │   ├── open.ts
+│   │   ├── os-jank.ts
+│   │   ├── processRunner.test.ts
+│   │   ├── processRunner.ts
+│   │   ├── projectFaviconRoute.test.ts
+│   │   ├── projectFaviconRoute.ts
+│   │   ├── serverLayers.ts
+│   │   ├── serverLogger.ts
+│   │   ├── workspaceEntries.chunking.test.ts
+│   │   ├── workspaceEntries.test.ts
+│   │   ├── workspaceEntries.ts
+│   │   ├── wsServer.test.ts
+│   │   └── wsServer.ts
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── tsdown.config.ts
+│   └── turbo.jsonc
+└── web
+    ├── public
+    │   ├── apple-touch-icon.png
+    │   ├── favicon-16x16.png
+    │   ├── favicon-32x32.png
+    │   ├── favicon.ico
+    │   └── mockServiceWorker.js
+    ├── src
+    │   ├── components
+    │   │   ├── ui
+    │   │   │   ├── alert-dialog.tsx
+    │   │   │   ├── alert.tsx
+    │   │   │   ├── autocomplete.tsx
+    │   │   │   ├── badge.tsx
+    │   │   │   ├── button.tsx
+    │   │   │   ├── card.tsx
+    │   │   │   ├── checkbox.tsx
+    │   │   │   ├── collapsible.tsx
+    │   │   │   ├── combobox.tsx
+    │   │   │   ├── command.tsx
+    │   │   │   ├── dialog.tsx
+    │   │   │   ├── empty.tsx
+    │   │   │   ├── fieldset.tsx
+    │   │   │   ├── field.tsx
+    │   │   │   ├── form.tsx
+    │   │   │   ├── group.tsx
+    │   │   │   ├── input-group.tsx
+    │   │   │   ├── input.tsx
+    │   │   │   ├── kbd.tsx
+    │   │   │   ├── label.tsx
+    │   │   │   ├── menu.tsx
+    │   │   │   ├── popover.tsx
+    │   │   │   ├── radio-group.tsx
+    │   │   │   ├── scroll-area.tsx
+    │   │   │   ├── select.tsx
+    │   │   │   ├── separator.tsx
+    │   │   │   ├── sheet.tsx
+    │   │   │   ├── sidebar.tsx
+    │   │   │   ├── skeleton.tsx
+    │   │   │   ├── spinner.tsx
+    │   │   │   ├── switch.tsx
+    │   │   │   ├── textarea.tsx
+    │   │   │   ├── toast.logic.test.ts
+    │   │   │   ├── toast.logic.ts
+    │   │   │   ├── toast.tsx
+    │   │   │   ├── toggle-group.tsx
+    │   │   │   ├── toggle.tsx
+    │   │   │   └── tooltip.tsx
+    │   │   ├── BranchToolbarBranchSelector.tsx
+    │   │   ├── BranchToolbar.logic.test.ts
+    │   │   ├── BranchToolbar.logic.ts
+    │   │   ├── BranchToolbar.tsx
+    │   │   ├── ChatMarkdown.tsx
+    │   │   ├── ChatView.browser.tsx
+    │   │   ├── ChatView.tsx
+    │   │   ├── composerFooterLayout.test.ts
+    │   │   ├── composerFooterLayout.ts
+    │   │   ├── ComposerPromptEditor.tsx
+    │   │   ├── ComposerPullRequestCommandMenu.tsx
+    │   │   ├── desktopUpdate.logic.test.ts
+    │   │   ├── desktopUpdate.logic.ts
+    │   │   ├── DiffPanel.tsx
+    │   │   ├── DiffWorkerPoolProvider.tsx
+    │   │   ├── GitActionsControl.logic.test.ts
+    │   │   ├── GitActionsControl.logic.ts
+    │   │   ├── GitActionsControl.tsx
+    │   │   ├── Icons.tsx
+    │   │   ├── PlanSidebar.tsx
+    │   │   ├── ProjectScriptsControl.tsx
+    │   │   ├── Sidebar.logic.test.ts
+    │   │   ├── Sidebar.logic.ts
+    │   │   ├── Sidebar.tsx
+    │   │   ├── ThreadTerminalDrawer.tsx
+    │   │   ├── timelineHeight.test.ts
+    │   │   └── timelineHeight.ts
+    │   ├── hooks
+    │   │   ├── useMediaQuery.ts
+    │   │   ├── useTheme.ts
+    │   │   └── useTurnDiffSummaries.ts
+    │   ├── lib
+    │   │   ├── diffRendering.test.ts
+    │   │   ├── diffRendering.ts
+    │   │   ├── gitReactQuery.test.ts
+    │   │   ├── gitReactQuery.ts
+    │   │   ├── lruCache.test.ts
+    │   │   ├── lruCache.ts
+    │   │   ├── projectReactQuery.ts
+    │   │   ├── projectScriptKeybindings.test.ts
+    │   │   ├── projectScriptKeybindings.ts
+    │   │   ├── providerReactQuery.test.ts
+    │   │   ├── providerReactQuery.ts
+    │   │   ├── serverReactQuery.ts
+    │   │   ├── terminalStateCleanup.test.ts
+    │   │   ├── terminalStateCleanup.ts
+    │   │   ├── turnDiffTree.test.ts
+    │   │   ├── turnDiffTree.ts
+    │   │   ├── utils.test.ts
+    │   │   └── utils.ts
+    │   ├── routes
+    │   │   ├── _chat.$threadId.tsx
+    │   │   ├── _chat.index.tsx
+    │   │   ├── _chat.settings.tsx
+    │   │   ├── _chat.tsx
+    │   │   └── __root.tsx
+    │   ├── appSettings.test.ts
+    │   ├── appSettings.ts
+    │   ├── branding.ts
+    │   ├── chat-scroll.test.ts
+    │   ├── chat-scroll.ts
+    │   ├── composerDraftStore.test.ts
+    │   ├── composerDraftStore.ts
+    │   ├── composer-editor-mentions.test.ts
+    │   ├── composer-editor-mentions.ts
+    │   ├── composer-logic.test.ts
+    │   ├── composer-logic.ts
+    │   ├── contextMenuFallback.ts
+    │   ├── diffRouteSearch.test.ts
+    │   ├── diffRouteSearch.ts
+    │   ├── env.ts
+    │   ├── historyBootstrap.test.ts
+    │   ├── historyBootstrap.ts
+    │   ├── index.css
+    │   ├── keybindings.test.ts
+    │   ├── keybindings.ts
+    │   ├── main.tsx
+    │   ├── markdown-links.test.ts
+    │   ├── markdown-links.ts
+    │   ├── nativeApi.ts
+    │   ├── pendingUserInput.test.ts
+    │   ├── pendingUserInput.ts
+    │   ├── projectScripts.test.ts
+    │   ├── projectScripts.ts
+    │   ├── proposedPlan.test.ts
+    │   ├── proposedPlan.ts
+    │   ├── pullRequestReference.test.ts
+    │   ├── pullRequestReference.ts
+    │   ├── router.ts
+    │   ├── routeTree.gen.ts
+    │   ├── session-logic.test.ts
+    │   ├── session-logic.ts
+    │   ├── store.test.ts
+    │   ├── store.ts
+    │   ├── terminalActivity.test.ts
+    │   ├── terminalActivity.ts
+    │   ├── terminal-links.test.ts
+    │   ├── terminal-links.ts
+    │   ├── terminalStateStore.test.ts
+    │   ├── terminalStateStore.ts
+    │   ├── truncateTitle.test.ts
+    │   ├── truncateTitle.ts
+    │   ├── types.ts
+    │   ├── vite-env.d.ts
+    │   ├── vscode-icons-language-associations.json
+    │   ├── vscode-icons-manifest.json
+    │   ├── vscode-icons.test.ts
+    │   ├── vscode-icons.ts
+    │   ├── worktreeCleanup.test.ts
+    │   ├── worktreeCleanup.ts
+    │   ├── wsNativeApi.test.ts
+    │   ├── wsNativeApi.ts
+    │   ├── wsTransport.test.ts
+    │   └── wsTransport.ts
+    ├── components.json
+    ├── index.html
+    ├── package.json
+    ├── tsconfig.json
+    ├── turbo.jsonc
+    ├── vite.config.ts
+    └── vitest.browser.config.ts
+packages
+├── contracts
+│   ├── src
+│   │   ├── baseSchemas.ts
+│   │   ├── editor.ts
+│   │   ├── git.test.ts
+│   │   ├── git.ts
+│   │   ├── index.ts
+│   │   ├── ipc.ts
+│   │   ├── keybindings.test.ts
+│   │   ├── keybindings.ts
+│   │   ├── model.ts
+│   │   ├── orchestration.test.ts
+│   │   ├── orchestration.ts
+│   │   ├── project.ts
+│   │   ├── providerRuntime.test.ts
+│   │   ├── providerRuntime.ts
+│   │   ├── provider.test.ts
+│   │   ├── provider.ts
+│   │   ├── server.ts
+│   │   ├── terminal.test.ts
+│   │   ├── terminal.ts
+│   │   ├── ws.test.ts
+│   │   └── ws.ts
+│   ├── package.json
+│   └── tsconfig.json
+└── shared
+    ├── src
+    │   ├── git.ts
+    │   ├── logging.ts
+    │   ├── model.test.ts
+    │   ├── model.ts
+    │   ├── Net.test.ts
+    │   ├── Net.ts
+    │   ├── shell.test.ts
+    │   └── shell.ts
+    ├── package.json
+    └── tsconfig.json
+
+49 directories, 397 files

@@ -1,0 +1,11 @@
+{
+ "must": [
+  "passed=4",
+  [
+   "failed=0",
+   "ok"
+  ]
+ ],
+ "nice": [],
+ "note": "stdout when green, stderr when not"
+}

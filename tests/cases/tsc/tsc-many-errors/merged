@@ -1,0 +1,425 @@
+packages/port/src/berth.test.ts(16,23): error TS2345: Argument of type '{ readonly id: "K1"; readonly quay: "Kanal"; readonly length: 420; readonly depth: 16.5; readonly takes: readonly ["container"]; } | { readonly id: "K2"; readonly quay: "Kanal"; readonly length: 210; readonly depth: 11; readonly takes: ...; } | ... | ...' is not assignable to parameter of type 'Berth'.
+  Type '{ readonly id: "K1"; readonly quay: "Kanal"; readonly length: 420; readonly depth: 16.5; readonly takes: readonly ["container"]; }' is not assignable to type 'Berth'.
+    Types of property 'id' are incompatible.
+      Type 'string' is not assignable to type 'number'.
+packages/port/src/berth.test.ts(26,20): error TS2345: Argument of type '({ readonly id: "K1"; readonly quay: "Kanal"; readonly length: 420; readonly depth: 16.5; readonly takes: readonly ["container"]; } | { readonly id: "K2"; readonly quay: "Kanal"; readonly length: 210; readonly depth: 11; readonly takes: ...; } | ... | ... | ...)[]' is not assignable to parameter of type 'readonly Berth[]'.
+  Type '{ readonly id: "K1"; readonly quay: "Kanal"; readonly length: 420; readonly depth: 16.5; readonly takes: readonly ["container"]; } | { readonly id: "K2"; readonly quay: "Kanal"; readonly length: 210; readonly depth: 11; readonly takes: ...; } | ... | ... | ...' is not assignable to type 'Berth'.
+    Type '{ readonly id: "K1"; readonly quay: "Kanal"; readonly length: 420; readonly depth: 16.5; readonly takes: readonly ["container"]; }' is not assignable to type 'Berth'.
+      Types of property 'id' are incompatible.
+        Type 'string' is not assignable to type 'number'.
+packages/port/src/berth.ts(26,67): error TS2339: Property 'localeCompare' does not exist on type 'number'.
+packages/port/src/clock.test.ts(39,21): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/clock.test.ts(39,30): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/clock.test.ts(40,21): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/clock.test.ts(40,30): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/container.ts(18,56): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/container.ts(18,63): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/draught.test.ts(6,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/draught.test.ts(7,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/draught.test.ts(8,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(9,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(10,5): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(12,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(13,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(14,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(16,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(19,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(20,5): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(22,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(23,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(25,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(27,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(27,13): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(27,45): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(27,57): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(27,86): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(29,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(30,5): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(32,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(33,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(34,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(36,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(38,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(38,23): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(38,52): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(39,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(39,23): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(39,54): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(40,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(40,13): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(40,43): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(41,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(41,13): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(41,43): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(42,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(42,13): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(42,43): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(42,55): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(44,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(45,5): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(47,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(48,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(49,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(50,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(52,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(52,13): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(52,43): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(95,7): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(95,15): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(95,45): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(96,7): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(96,15): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(96,45): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(97,7): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(97,15): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(97,47): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(97,59): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(97,71): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(98,7): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(98,15): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(98,45): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(98,57): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(99,7): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(99,15): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(99,44): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(100,7): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.test.ts(100,15): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(100,47): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/events.test.ts(102,24): error TS2345: Argument of type '{ readonly at: 90; readonly source: { by: string; }; readonly _tag: "Moored"; readonly call: "c9"; readonly berth: "K1"; readonly from?: never; readonly to?: never; readonly text?: never; readonly report?: never; readonly order?: never; readonly why?: never; } | ... 4 more ... | ...' is not assignable to parameter of type 'Happening'.
+  Type '{ readonly at: 90; readonly source: { by: string; }; readonly _tag: "Moored"; readonly call: "c9"; readonly berth: "K1"; readonly from?: never; readonly to?: never; readonly text?: never; readonly report?: never; readonly order?: never; readonly why?: never; }' is not assignable to type 'Happening'.
+    Type '{ readonly at: 90; readonly source: { by: string; }; readonly _tag: "Moored"; readonly call: "c9"; readonly berth: "K1"; readonly from?: never; readonly to?: never; readonly text?: never; readonly report?: never; readonly order?: never; readonly why?: never; }' is not assignable to type '{ readonly at: Date; readonly source: Source; } & Moored'.
+      Type '{ readonly at: 90; readonly source: { by: string; }; readonly _tag: "Moored"; readonly call: "c9"; readonly berth: "K1"; readonly from?: never; readonly to?: never; readonly text?: never; readonly report?: never; readonly order?: never; readonly why?: never; }' is not assignable to type '{ readonly at: Date; readonly source: Source; }'.
+        Types of property 'at' are incompatible.
+          Type 'number' is not assignable to type 'Date'.
+packages/port/src/events.ts(75,36): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+packages/port/src/events.ts(82,41): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+packages/port/src/events.ts(88,53): error TS2345: Argument of type 'Date' is not assignable to parameter of type 'number'.
+packages/port/src/events.ts(104,28): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/events.ts(110,28): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/events.ts(111,9): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+packages/port/src/events.ts(116,28): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/events.ts(119,29): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/events.ts(121,29): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/events.ts(124,28): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/events.ts(127,28): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/examples.ts(6,11): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(6,23): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(6,37): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(8,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(9,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(10,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(16,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(17,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(18,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(23,12): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(23,25): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(23,40): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(27,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(27,19): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(28,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(28,19): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(29,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(29,19): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(30,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(30,19): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(31,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/examples.ts(31,19): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.test.ts(17,7): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.test.ts(18,7): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.test.ts(25,43): error TS2345: Argument of type '{ what: string; cents: number; }[]' is not assignable to parameter of type 'readonly Due[]'.
+  Type '{ what: string; cents: number; }' is not assignable to type 'Due'.
+    Types of property 'what' are incompatible.
+      Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.test.ts(26,43): error TS2345: Argument of type '{ what: string; cents: number; }[]' is not assignable to parameter of type 'readonly Due[]'.
+  Type '{ what: string; cents: number; }' is not assignable to type 'Due'.
+    Types of property 'what' are incompatible.
+      Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.test.ts(32,56): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.test.ts(33,31): error TS2345: Argument of type '{ ship: string; berth: string; from: number; to: number; }' is not assignable to parameter of type 'Stay'.
+  Type '{ ship: string; berth: string; from: number; to: number; }' is not assignable to type 'Span'.
+    Types of property 'from' are incompatible.
+      Type 'number' is not assignable to type 'string'.
+packages/port/src/invoice.ts(29,12): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.ts(29,20): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/invoice.ts(35,45): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/invoice.ts(35,68): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/log.test.ts(11,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(12,5): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(14,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(15,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(16,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(18,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(21,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(22,5): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(24,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(25,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(27,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(29,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(29,36): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(29,65): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(30,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(30,36): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(30,66): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(31,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(31,26): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(31,57): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(33,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(34,5): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(36,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(37,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(38,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(39,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(41,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(41,26): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(41,57): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(41,69): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(41,81): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(42,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(42,26): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(42,55): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(42,67): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(43,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(43,26): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(43,57): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(44,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(44,26): error TS2322: Type '{ by: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(44,57): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(45,5): error TS2322: Type 'number' is not assignable to type 'Date'.
+packages/port/src/log.test.ts(45,26): error TS2322: Type '{ by: string; desk: string; }' is not assignable to type 'Source'.
+  Types of property 'by' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/log.test.ts(45,54): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.ts(13,24): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/log.ts(16,3): error TS2322: Type 'string | number' is not assignable to type 'string'.
+  Type 'number' is not assignable to type 'string'.
+packages/port/src/log.ts(16,29): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+packages/port/src/log.ts(20,45): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+packages/port/src/log.ts(23,12): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.ts(31,30): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(34,30): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(37,30): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(39,37): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(41,40): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(43,30): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(45,30): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(50,21): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/log.ts(50,34): error TS2322: Type 'number | null' is not assignable to type 'string | null'.
+  Type 'number' is not assignable to type 'string'.
+packages/port/src/log.ts(50,48): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/log.ts(53,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.ts(53,13): error TS2345: Argument of type 'Date' is not assignable to parameter of type 'number'.
+packages/port/src/log.ts(54,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.ts(55,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/log.ts(65,28): error TS2365: Operator '>' cannot be applied to types 'Date' and 'number'.
+packages/port/src/log.ts(65,49): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+packages/port/src/manifest.test.ts(5,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/manifest.test.ts(6,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/manifest.ts(26,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/manifest.ts(27,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/merge.test.ts(7,22): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/merge.test.ts(7,49): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(7,72): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(8,22): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/merge.test.ts(8,49): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(8,72): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(9,23): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/merge.test.ts(9,51): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(9,74): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(51,9): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/merge.test.ts(53,9): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.test.ts(54,9): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/merge.ts(7,3): error TS2322: Type 'Map<number, Stay>' is not assignable to type 'ReadonlyMap<string, Stay>'.
+  Types of property 'forEach' are incompatible.
+    Type '(callbackfn: (value: Stay, key: number, map: Map<number, Stay>) => void, thisArg?: any) => void' is not assignable to type '(callbackfn: (value: Stay, key: string, map: ReadonlyMap<string, Stay>) => void, thisArg?: any) => void'.
+      Types of parameters 'callbackfn' and 'callbackfn' are incompatible.
+        Types of parameters 'key' and 'key' are incompatible.
+          Type 'number' is not assignable to type 'string'.
+packages/port/src/pilot.test.ts(8,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(8,31): error TS2322: Type '{ from: number; to: number; }' is not assignable to type 'Span'.
+  Types of property 'from' are incompatible.
+    Type 'number' is not assignable to type 'string'.
+packages/port/src/pilot.test.ts(9,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(9,29): error TS2322: Type '{ from: number; to: number; }' is not assignable to type 'Span'.
+  Types of property 'from' are incompatible.
+    Type 'number' is not assignable to type 'string'.
+packages/port/src/pilot.test.ts(13,3): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/pilot.test.ts(14,3): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/pilot.test.ts(23,21): error TS2345: Argument of type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; } | { readonly id: "northern-star"; readonly name: "Northern Star"; readonly flag: "DK"; readonly kind: "container"; readonly length: 366; readonly draught: 15.5; } | ... | ...' is not assignable to parameter of type 'Ship'.
+  Type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; }' is not assignable to type 'Ship'.
+    Types of property 'id' are incompatible.
+      Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(29,11): error TS2345: Argument of type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(30,11): error TS2345: Argument of type '{ readonly id: "northern-star"; readonly name: "Northern Star"; readonly flag: "DK"; readonly kind: "container"; readonly length: 366; readonly draught: 15.5; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(39,11): error TS2345: Argument of type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(40,11): error TS2345: Argument of type '{ readonly id: "kestrel"; readonly name: "Kestrel"; readonly flag: "GB"; readonly kind: "container"; readonly length: 148; readonly draught: 8.6; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(41,11): error TS2345: Argument of type '{ readonly id: "northern-star"; readonly name: "Northern Star"; readonly flag: "DK"; readonly kind: "container"; readonly length: 366; readonly draught: 15.5; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(47,11): error TS2345: Argument of type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.test.ts(48,11): error TS2345: Argument of type '{ readonly id: "selma"; readonly name: "Selma"; readonly flag: "DE"; readonly kind: "ferry"; readonly length: 121; readonly draught: 5.4; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/pilot.ts(24,51): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/pilot.ts(24,62): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/pilot.ts(33,16): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+packages/port/src/plan.test.ts(7,3): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/plan.test.ts(9,3): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.test.ts(10,3): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.test.ts(39,53): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+packages/port/src/plan.test.ts(48,42): error TS2345: Argument of type '{ from: number; to: number; }' is not assignable to parameter of type 'Span'.
+  Types of property 'from' are incompatible.
+    Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.test.ts(55,18): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/plan.test.ts(55,61): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.test.ts(55,67): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.ts(9,3): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(9,14): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(9,28): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(9,37): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(9,58): error TS2339: Property 'localeCompare' does not exist on type 'number'.
+packages/port/src/plan.ts(18,33): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/plan.ts(18,60): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.ts(18,71): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.ts(25,3): error TS2322: Type '{ ship: number; berth: string; from: number; to: number; }[]' is not assignable to type 'readonly Stay[]'.
+  Type '{ ship: number; berth: string; from: number; to: number; }' is not assignable to type 'Stay'.
+    Type '{ ship: number; berth: string; from: number; to: number; }' is not assignable to type 'Span'.
+      Types of property 'from' are incompatible.
+        Type 'number' is not assignable to type 'string'.
+packages/port/src/plan.ts(26,27): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/plan.ts(27,40): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(27,57): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(37,43): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/plan.ts(37,72): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/plan.ts(38,19): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/plan.ts(38,29): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/queue.test.ts(7,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(8,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(9,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(10,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(11,5): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(25,31): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(34,21): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/queue.test.ts(42,26): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/shift.test.ts(20,22): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(20,45): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(25,29): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(25,52): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(34,22): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(34,33): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(38,31): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.test.ts(38,37): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.ts(12,59): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.ts(12,65): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.ts(19,27): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/shift.ts(20,25): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/shift.ts(21,42): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.ts(22,5): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/shift.ts(28,27): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/shift.ts(28,51): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/ship.ts(32,12): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/ship.ts(32,28): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/ship.ts(32,34): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/tariff.test.ts(12,19): error TS2345: Argument of type '{ readonly id: "kestrel"; readonly name: "Kestrel"; readonly flag: "GB"; readonly kind: "container"; readonly length: 148; readonly draught: 8.6; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/tariff.test.ts(13,19): error TS2345: Argument of type '{ readonly id: "kestrel"; readonly name: "Kestrel"; readonly flag: "GB"; readonly kind: "container"; readonly length: 148; readonly draught: 8.6; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/tariff.test.ts(16,19): error TS2345: Argument of type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/tariff.ts(25,7): error TS2322: Type 'string' is not assignable to type 'number'.
+packages/port/src/tariff.ts(26,5): error TS2322: Type '{ what: string; cents: number; }' is not assignable to type 'Due'.
+  Types of property 'what' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/tariff.ts(27,5): error TS2322: Type '{ what: string; cents: number; }' is not assignable to type 'Due'.
+  Types of property 'what' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/tide.test.ts(39,51): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/tide.test.ts(39,69): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+packages/port/src/tide.ts(27,20): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/tide.ts(27,26): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/tide.ts(31,35): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/tide.ts(31,41): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/tug.test.ts(14,18): error TS2345: Argument of type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; } | { readonly id: "northern-star"; readonly name: "Northern Star"; readonly flag: "DK"; readonly kind: "container"; readonly length: 366; readonly draught: 15.5; } | ... | ...' is not assignable to parameter of type 'Ship'.
+  Type '{ readonly id: "alma"; readonly name: "Alma"; readonly flag: "NO"; readonly kind: "tanker"; readonly length: 183; readonly draught: 11.2; }' is not assignable to type 'Ship'.
+    Types of property 'id' are incompatible.
+      Type 'string' is not assignable to type 'number'.
+packages/port/src/tug.test.ts(18,18): error TS2345: Argument of type '{ id: "alma"; name: "Alma"; flag: "NO"; length: 183; draught: 11.2; kind: "tug"; }' is not assignable to parameter of type 'Ship'.
+  Types of property 'id' are incompatible.
+    Type 'string' is not assignable to type 'number'.
+packages/port/src/weather.test.ts(38,32): error TS2345: Argument of type '{ from: number; to: number; knots: number; }[]' is not assignable to parameter of type 'readonly Gust[]'.
+  Type '{ from: number; to: number; knots: number; }' is not assignable to type 'Gust'.
+    Type '{ from: number; to: number; knots: number; }' is not assignable to type 'Span'.
+      Types of property 'from' are incompatible.
+        Type 'number' is not assignable to type 'string'.
+packages/port/src/weather.test.ts(44,31): error TS2345: Argument of type '{ from: number; to: number; knots: number; }[]' is not assignable to parameter of type 'readonly Gust[]'.
+  Type '{ from: number; to: number; knots: number; }' is not assignable to type 'Gust'.
+    Type '{ from: number; to: number; knots: number; }' is not assignable to type 'Span'.
+      Types of property 'from' are incompatible.
+        Type 'number' is not assignable to type 'string'.
+packages/port/src/weather.test.ts(45,29): error TS2345: Argument of type '{ from: number; to: number; knots: number; }[]' is not assignable to parameter of type 'readonly Gust[]'.
+  Type '{ from: number; to: number; knots: number; }' is not assignable to type 'Gust'.
+    Type '{ from: number; to: number; knots: number; }' is not assignable to type 'Span'.
+      Types of property 'from' are incompatible.
+        Type 'number' is not assignable to type 'string'.
+packages/port/src/weather.ts(28,68): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/weather.ts(28,79): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+packages/port/src/weather.ts(32,54): error TS2322: Type 'number' is not assignable to type 'string'.
+packages/port/src/weather.ts(32,67): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.

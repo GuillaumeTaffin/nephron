@@ -1,0 +1,8 @@
+query-v2 test scope=workspace
+lights.a colour is always written (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in lights:lights.a colour is always written (modules/lights/light_tests.blood:49)
+"Is W 4s 12m 8M" != "Iso W 4s 12m 8M"
+
+  rerun: blood test 'lights.a colour is always written' --engine native
+listed=0 picked=58 executed=58 passed=57 failed=1 skipped=0 refused=0
+error: recipe `test` failed on line 18 with exit code 1

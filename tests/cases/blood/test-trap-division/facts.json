@@ -1,0 +1,15 @@
+{
+ "must": [
+  "division_by_zero",
+  "tally.share",
+  "src/tally.blood:25",
+  [
+   "passed=4 failed=1",
+   "failed=1"
+  ]
+ ],
+ "nice": [
+  "blood test "
+ ],
+ "note": "exit 1, all on stderr; the rerun line is nice"
+}

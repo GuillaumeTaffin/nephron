@@ -1,0 +1,47 @@
+{
+ "must": [
+  "packages/port/src/merge.ts",
+  [
+   "packages/port/src/callsign.ts:49:1"
+  ],
+  "no-debugger",
+  "packages/crane/src/contract.ts",
+  "packages/server/src/desk.ts",
+  "@harbour/crane",
+  "@harbour/gauge",
+  "@harbour/notices",
+  "@harbour/radio",
+  "@harbour/roster",
+  "@harbour/testing",
+  "@effect/platform-node",
+  "vite-plus",
+  "packages/server/package.json:11:6",
+  "packages/server/package.json:13:6",
+  "packages/server/package.json:14:6",
+  "packages/server/package.json:17:6",
+  "packages/server/package.json:18:6",
+  "packages/crane/package.json:12:6",
+  "packages/events/package.json:13:6",
+  "packages/events/package.json:14:6",
+  "packages/server/package.json:22:6",
+  "packages/server/package.json:24:6",
+  "pause",
+  "Crew",
+  "packages/port/src/shift.ts:30:14",
+  "packages/port/src/shift.ts:31:13",
+  "notice.test.ts:8:33",
+  "has room for 64 letters",
+  "Fog over the outer roads: ferries to F\u00f6hr sail every second hour",
+  "Fog over the outer roads: ferries to F\u00f6hr sail every\u2026",
+  "1 failed",
+  [
+   "4 of 5 failed"
+  ]
+ ],
+ "nice": [
+  "build of the page",
+  "just fix",
+  "425 passed"
+ ],
+ "note": "exit 1: four checks out of five fail, each with the output of its own tool"
+}

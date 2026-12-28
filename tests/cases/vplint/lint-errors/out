@@ -1,0 +1,13 @@
+packages/port/src/anchor.ts:3:9: error eslint(no-unused-vars): Variable 'spare' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
+packages/port/src/anchor.ts:2:22: error eslint(no-restricted-globals): Unexpected use of 'console'. The rules of the port reach nothing outside: hand the value in. See the README. help: Use a local variable or function parameter instead of the restricted global.
+packages/port/src/anchor.ts:1:29: error typescript(no-explicit-any): Unexpected `any`. Specify a different type. help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+packages/port/src/anchor.ts:2:13: error eslint(eqeqeq): Expected === and instead saw == help: Prefer === operator
+packages/port/src/anchor.ts:2:22: error eslint(no-console): Unexpected console statement. help: Delete this console statement.
+packages/port/src/anchor.ts:2:35: error typescript(no-non-null-assertion): Forbidden non-null assertion. help: Consider using the optional chain operator `?.` instead. `x!.y` is equivalent to `x.y` at runtime and will throw if `x` is `null` or `undefined`, but `x?.y` will return `undefined`.
+packages/port/src/anchor.ts:4:3: error eslint(no-debugger): `debugger` statement is not allowed help: Remove the debugger statement
+packages/port/src/anchor.ts:2:22: error typescript(TS2584): Cannot find name 'console'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+packages/port/src/anchor.ts:3:9: error typescript(TS6133): 'spare' is declared but its value is never read.
+packages/port/src/anchor.ts:2:22: error typescript(no-unsafe-call): Unsafe call of a(n) `error` type typed value.
+packages/port/src/anchor.ts:2:30: error typescript(no-unsafe-member-access): Unsafe member access .warn on an `error` typed value.
+packages/port/src/anchor.ts:5:3: error typescript(no-unsafe-return): Unsafe return of a value of type `any`. help: Returned expression has type `any`. Return a safely typed value or narrow the value before returning it.
+packages/port/src/anchor.ts:5:16: error typescript(no-unsafe-member-access): Unsafe member access .links on an `any` value.

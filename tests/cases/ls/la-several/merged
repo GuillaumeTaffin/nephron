@@ -1,0 +1,58 @@
+apps/desktop/src:
+total 100
+drwxrwxr-x 2 adaex adaex  4096 Dec 28 14:39 .
+drwxrwxr-x 5 adaex adaex  4096 Dec 28 14:39 ..
+-rw-rw-r-- 1 adaex adaex  1646 Dec 28 14:39 confirmDialog.test.ts
+-rw-rw-r-- 1 adaex adaex   692 Dec 28 14:39 confirmDialog.ts
+-rw-rw-r-- 1 adaex adaex   379 Dec 28 14:39 fixPath.ts
+-rw-rw-r-- 1 adaex adaex 41105 Dec 28 14:39 main.ts
+-rw-rw-r-- 1 adaex adaex  2041 Dec 28 14:39 preload.ts
+-rw-rw-r-- 1 adaex adaex  2148 Dec 28 14:39 rotatingFileSink.test.ts
+-rw-rw-r-- 1 adaex adaex  1394 Dec 28 14:39 runtimeArch.test.ts
+-rw-rw-r-- 1 adaex adaex  1111 Dec 28 14:39 runtimeArch.ts
+-rw-rw-r-- 1 adaex adaex  4369 Dec 28 14:39 updateMachine.test.ts
+-rw-rw-r-- 1 adaex adaex  3509 Dec 28 14:39 updateMachine.ts
+-rw-rw-r-- 1 adaex adaex  3706 Dec 28 14:39 updateState.test.ts
+-rw-rw-r-- 1 adaex adaex  1474 Dec 28 14:39 updateState.ts
+
+packages/contracts/src:
+total 184
+drwxrwxr-x 2 adaex adaex  4096 Dec 28 14:39 .
+drwxrwxr-x 3 adaex adaex  4096 Dec 28 14:39 ..
+-rw-rw-r-- 1 adaex adaex  2023 Dec 28 14:39 baseSchemas.ts
+-rw-rw-r-- 1 adaex adaex   628 Dec 28 14:39 editor.ts
+-rw-rw-r-- 1 adaex adaex  1716 Dec 28 14:39 git.test.ts
+-rw-rw-r-- 1 adaex adaex  7216 Dec 28 14:39 git.ts
+-rw-rw-r-- 1 adaex adaex   358 Dec 28 14:39 index.ts
+-rw-rw-r-- 1 adaex adaex  5773 Dec 28 14:39 ipc.ts
+-rw-rw-r-- 1 adaex adaex  3825 Dec 28 14:39 keybindings.test.ts
+-rw-rw-r-- 1 adaex adaex  3429 Dec 28 14:39 keybindings.ts
+-rw-rw-r-- 1 adaex adaex  2078 Dec 28 14:39 model.ts
+-rw-rw-r-- 1 adaex adaex  6908 Dec 28 14:39 orchestration.test.ts
+-rw-rw-r-- 1 adaex adaex 32369 Dec 28 14:39 orchestration.ts
+-rw-rw-r-- 1 adaex adaex  1478 Dec 28 14:39 project.ts
+-rw-rw-r-- 1 adaex adaex  1982 Dec 28 14:39 provider.test.ts
+-rw-rw-r-- 1 adaex adaex  4583 Dec 28 14:39 provider.ts
+-rw-rw-r-- 1 adaex adaex  4249 Dec 28 14:39 providerRuntime.test.ts
+-rw-rw-r-- 1 adaex adaex 35676 Dec 28 14:39 providerRuntime.ts
+-rw-rw-r-- 1 adaex adaex  2499 Dec 28 14:39 server.ts
+-rw-rw-r-- 1 adaex adaex  4761 Dec 28 14:39 terminal.test.ts
+-rw-rw-r-- 1 adaex adaex  5113 Dec 28 14:39 terminal.ts
+-rw-rw-r-- 1 adaex adaex  2202 Dec 28 14:39 ws.test.ts
+-rw-rw-r-- 1 adaex adaex  6527 Dec 28 14:39 ws.ts
+
+scripts:
+total 112
+drwxrwxr-x  3 adaex adaex  4096 Dec 28 14:39 .
+drwxrwxr-x 12 adaex adaex  4096 Dec 28 14:39 ..
+-rw-rw-r--  1 adaex adaex 25816 Dec 28 14:39 build-desktop-artifact.ts
+-rw-rw-r--  1 adaex adaex  8384 Dec 28 14:39 dev-runner.test.ts
+-rw-rw-r--  1 adaex adaex 17588 Dec 28 14:39 dev-runner.ts
+drwxrwxr-x  2 adaex adaex  4096 Dec 28 14:39 lib
+-rw-rw-r--  1 adaex adaex  2702 Dec 28 14:39 merge-mac-update-manifests.test.ts
+-rw-rw-r--  1 adaex adaex  8639 Dec 28 14:39 merge-mac-update-manifests.ts
+-rw-rw-r--  1 adaex adaex   559 Dec 28 14:39 package.json
+-rw-rw-r--  1 adaex adaex  3436 Dec 28 14:39 release-smoke.ts
+-rw-rw-r--  1 adaex adaex  5333 Dec 28 14:39 sync-vscode-icons.mjs
+-rw-rw-r--  1 adaex adaex   334 Dec 28 14:39 tsconfig.json
+-rw-rw-r--  1 adaex adaex  2950 Dec 28 14:39 update-release-package-versions.ts

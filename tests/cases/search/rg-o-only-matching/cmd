@@ -1,0 +1,1 @@
+rg -no 'VITE_[A-Z_]+' scripts

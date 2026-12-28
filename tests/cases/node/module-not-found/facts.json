@@ -1,0 +1,10 @@
+{
+ "must": [
+  "Cannot find package 'ms'",
+  "src/hours.js"
+ ],
+ "nice": [
+  "ERR_MODULE_NOT_FOUND"
+ ],
+ "note": "exit 1: the libraries are not installed"
+}

@@ -1,0 +1,20 @@
+{
+ "must": [
+  "tests/test_bakery.py",
+  "test_loaves[2000-4]",
+  "test_dough",
+  "assert 5 == 4",
+  "2 failed",
+  "3 passed",
+  [
+   "tests/test_bakery.py:13",
+   "bakery.py:13:"
+  ]
+ ],
+ "nice": [
+  "5 = loaves(2000)",
+  "2150.0 == 1650",
+  "tests/test_bakery.py:17"
+ ],
+ "note": "exit 1"
+}

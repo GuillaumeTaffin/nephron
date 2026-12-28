@@ -1,0 +1,10 @@
+{
+ "must": [
+  "src/a.ts",
+  "src/b.ts",
+  "src/c.ts",
+  "CRLF will be replaced by LF"
+ ],
+ "nice": [],
+ "note": "exit 0 with warnings"
+}

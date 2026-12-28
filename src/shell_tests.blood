@@ -1,0 +1,656 @@
+namespace nephron.shell
+
+priv fn sample_route(words: Vec<str>, known: Vec<bool>, _fed: bool) -> Form {
+    if words.is_empty() || !known[0] { return .Skip }
+    match words[0] {
+        "git" | "just" | "vitest" => .Prefix(words[0].clone())
+        "grep" | "rg" | "find" | "ls" => .Pipe(words[0].clone())
+        _ => .Skip
+    }
+}
+
+// An empty second column means no edit. Check the second pass as well.
+priv fn check_lines(rows: Vec<(str, str)>) {
+    for row in rows {
+        let actual = rewrite(row.0, "nephron", .Wrapped, sample_route)
+        if (actual.clone() ?? "") != row.1 { dbg(actual.clone()) }
+        if row.1.is_empty() {
+            assert actual == .None
+        } else {
+            assert actual == .Some(row.1.clone())
+            assert rewrite(row.1, "nephron", .Wrapped, sample_route) == .None
+        }
+    }
+}
+
+test "shell lists and whitespace" {
+    check_lines([
+        ("git status", "nephron git status"),
+        ("just test", "nephron just test"),
+        ("vitest run", "nephron vitest run"),
+        ("  git  add -A  ", "  nephron git  add -A  "),
+        ("\tgit\tlog\n", "\tnephron git\tlog\n"),
+        ("cd x && git status; git log|head -20; just", "cd x && nephron git status; git log|(set -o pipefail; head -20 | nephron pipe git); nephron just"),
+        ("git diff||git show", "nephron git diff||nephron git show"),
+        ("git diff&&git show", "nephron git diff&&nephron git show"),
+        ("git diff;git show;", "nephron git diff;nephron git show;"),
+        ("pwd\n\ngit branch\njust\n", "pwd\n\nnephron git branch\nnephron just\n"),
+        ("false ||\n git log", "false ||\n nephron git log"),
+        ("git\\ status", ""),
+        ("git log \\\n   --oneline", "nephron git log \\\n   --oneline"),
+        ("git diff && \\\n git show", "nephron git diff && \\\n nephron git show"),
+        ("git diff # git log && '", "nephron git diff # git log && '"),
+        ("# git\n  git status # ok\n", "# git\n  nephron git status # ok\n"),
+        ("git #end\\\njust", "nephron git #end\\\nnephron just"),
+        ("git -C café status; echo 你好", "nephron git -C café status; echo 你好"),
+        ("echo '🍏'; git log -- '🍏.txt'", "echo '🍏'; nephron git log -- '🍏.txt'"),
+        ("! git diff --quiet", "! nephron git diff --quiet"),
+        ("! grep -q x f", "! (set -o pipefail; grep -q x f 2>&1 | nephron pipe grep)"),
+        ("!git", ""),
+        ("echo git status", ""),
+        ("", ""),
+        (" \t\n#", ""),
+    ])
+}
+
+test "shell pipelines and redirects" {
+    check_lines([
+        ("rg -n foo src", "set -o pipefail; rg -n foo src 2>&1 | nephron pipe rg"),
+        ("ls", "set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        (" find . -type f  # x", "set -o pipefail;  find . -type f 2>&1 | nephron pipe find  # x"),
+        ("git log | head -20", "git log | (set -o pipefail; head -20 | nephron pipe git)"),
+        ("git log |& head", "git log |& (set -o pipefail; head | nephron pipe git)"),
+        ("git log|grep msg", "git log|(set -o pipefail; grep msg 2>&1 | nephron pipe grep)"),
+        ("cat x | git apply", "cat x | nephron git apply"),
+        ("cat x | grep foo", "cat x | (set -o pipefail; grep foo 2>&1 | nephron pipe grep)"),
+        ("cat x |& rg foo", "cat x |& (set -o pipefail; rg foo 2>&1 | nephron pipe rg)"),
+        ("cat x |\n rg foo", "cat x |\n (set -o pipefail; rg foo 2>&1 | nephron pipe rg)"),
+        ("grep a|grep b|head", "grep a|grep b|(set -o pipefail; head | nephron pipe grep)"),
+        ("ls|sort|grep z", "ls|sort|(set -o pipefail; grep z 2>&1 | nephron pipe grep)"),
+        ("git show>out", ""),
+        ("rg x >> out", ""),
+        ("git show >|log", ""),
+        ("git log 1>log", ""),
+        ("git log 1>&2", ""),
+        ("git log >&2", ""),
+        ("git log >&7", ""),
+        ("git log >&-", ""),
+        ("git diff 01>out", ""),
+        ("git diff &>log", ""),
+        ("rg a &>>log", ""),
+        ("rg a 2>&1 > log", ""),
+        ("git a >x 2>&1; git b", "git a >x 2>&1; nephron git b"),
+        // That file is not for the agent.
+        ("git a 2>err", ""),
+        ("git a 2>>err", ""),
+        ("2>err git a", ""),
+        ("git a 2>/dev/null", "nephron git a 2>/dev/null"),
+        ("git a2>err", ""),
+        ("git '2'>err", ""),
+        ("git 2 >err", ""),
+        ("git a 2>&1", "nephron git a 2>&1"),
+        ("grep x 2>&1", "set -o pipefail; grep x 2>&1 | nephron pipe grep"),
+        ("rg a 2>/dev/null", "set -o pipefail; rg a 2>/dev/null | nephron pipe rg"),
+        ("2>err rg a", "set -o pipefail; 2>err rg a | nephron pipe rg"),
+        ("git apply 0<patch", "nephron git apply 0<patch"),
+        ("grep x <file", "set -o pipefail; grep x <file 2>&1 | nephron pipe grep"),
+        ("grep x <<< 'x y'", "set -o pipefail; grep x <<< 'x y' 2>&1 | nephron pipe grep"),
+        ("git a &", ""),
+        ("git a && git b & wait", ""),
+        ("git a 2>", ""),
+        ("git a &&", ""),
+        ("git a |", ""),
+        ("git a || # later", ""),
+    ])
+}
+
+test "shell words and quoting" {
+    check_lines([
+        ("'git' diff", ""),
+        ("g'it' status", ""),
+        ("\"git\" status", ""),
+        ("g\\it log", ""),
+        ("g\\\nit log", ""),
+        ("$$cmd log", ""),
+        ("g*t log", ""),
+        ("/bin/git log", ""),
+        ("./git diff", ""),
+        ("~/bin/git", ""),
+        ("git show 'x|y; z'", "nephron git show 'x|y; z'"),
+        ("git add \"a b\" ''", "nephron git add \"a b\" ''"),
+        ("git grep $$'ab\\tcd'", "nephron git grep $$'ab\\tcd'"),
+        ("git grep $$'a\\'b'", "nephron git grep $$'a\\'b'"),
+        ("git show a\\;b\\|c", "nephron git show a\\;b\\|c"),
+        ("git add *.md", "nephron git add *.md"),
+        ("git log \"$$branch\"", "nephron git log \"$$branch\""),
+        ("git show $${ref}", "nephron git show $${ref}"),
+        ("rg '#?;|' .", "set -o pipefail; rg '#?;|' . 2>&1 | nephron pipe rg"),
+        ("rg 'a\nb' .", "set -o pipefail; rg 'a\nb' . 2>&1 | nephron pipe rg"),
+        ("git show '", ""),
+        ("git show \"", ""),
+        ("git show a\\", ""),
+        ("git show $$'a\\'", ""),
+        ("git show; echo 'oops", ""),
+        ("git \0 log", ""),
+        ("git a; echo \"$$?\"", "nephron git a; echo \"$$?\""),
+        ("rg $$?", ""),
+        ("rg $$RANDOM", ""),
+        ("git log; echo $$PIPESTATUS", ""),
+    ])
+}
+
+test "shell wrappers" {
+    check_lines([
+        ("LC_ALL=C git log", "LC_ALL=C nephron git log"),
+        ("A=1 B='x y' git log", "A=1 B='x y' nephron git log"),
+        ("LC_ALL=C grep f", "set -o pipefail; LC_ALL=C grep f 2>&1 | nephron pipe grep"),
+        ("command git log", "command nephron git log"),
+        ("command -- git diff", "command -- nephron git diff"),
+        ("command -v git", ""),
+        ("time git status", "time nephron git status"),
+        ("time -p git status", "time -p nephron git status"),
+        ("nice git diff", "nice nephron git diff"),
+        ("nice -n 10 git diff", "nice -n 10 nephron git diff"),
+        ("nice -n -5 git log", "nice -n -5 nephron git log"),
+        ("nice -n bad git diff", ""),
+        ("nice -X git diff", ""),
+        ("env CI=1 git status", "env CI=1 nephron git status"),
+        ("env A='b c' just build", "env A='b c' nephron just build"),
+        ("env -i git status", ""),
+        ("timeout 10 git status", "timeout 10 nephron git status"),
+        ("timeout -k 2s 3.5m git diff", "timeout -k 2s 3.5m nephron git diff"),
+        ("timeout --foreground --signal=INT 20s just", "timeout --foreground --signal=INT 20s nephron just"),
+        ("timeout -s KILL 1h rg x", "set -o pipefail; timeout -s KILL 1h rg x 2>&1 | nephron pipe rg"),
+        ("timeout --weird 4 git status", ""),
+        ("timeout git status", ""),
+        ("timeout $$t git status", ""),
+        ("mise exec -- git log", "mise exec -- nephron git log"),
+        ("mise exec node@20 -- vitest run", "mise exec node@20 -- nephron vitest run"),
+        ("mise exec --bad -- git diff", ""),
+        ("mise exec git diff", ""),
+        ("stdbuf -oL -e0 git log", "stdbuf -oL -e0 nephron git log"),
+        ("stdbuf -o L rg x", "set -o pipefail; stdbuf -o L rg x 2>&1 | nephron pipe rg"),
+        ("stdbuf --output=L git status", "stdbuf --output=L nephron git status"),
+        ("stdbuf --bad git status", ""),
+        ("CI=1 timeout 5 nice -n 1 env X=y git log", "CI=1 timeout 5 nice -n 1 env X=y nephron git log"),
+        ("sudo git log", ""),
+        ("xargs git show", ""),
+        ("watch git status", ""),
+        ("nohup git log", ""),
+        ("ssh host git status", ""),
+        ("docker exec c git log", ""),
+        ("bash -c 'git log; rg foo'", ""),
+        ("rtk git status", ""),
+        ("nephron git log", ""),
+        ("nice nephron git log", ""),
+        ("nephron git log; git diff", "nephron git log; nephron git diff"),
+    ])
+}
+
+test "shell conditional lists and rejected syntax" {
+    check_lines([
+        ("if git diff --quiet; then just build; fi", "if nephron git diff --quiet; then nephron just build; fi"),
+        ("if git a;then rg x;else git b;fi", "if nephron git a;then (set -o pipefail; rg x 2>&1 | nephron pipe rg);else nephron git b;fi"),
+        ("if\n git log\nthen\n just run\nelif git diff; then ls; fi", "if\n nephron git log\nthen\n nephron just run\nelif nephron git diff; then (set -o pipefail; ls 2>&1 | nephron pipe ls); fi"),
+        ("if true; then if false; then git log; fi; fi && git show", "if true; then if false; then nephron git log; fi; fi && nephron git show"),
+        ("if git log; then rg a; fi | cat", ""),
+        ("if git a; then git b; fi >log", ""),
+        ("if git log; then git b", ""),
+        ("if git log; fi", ""),
+        ("git x; fi", ""),
+        ("(git status) | head", ""),
+        ("{ git diff; } >log", ""),
+        ("git a; (git b", ""),
+        ("for x in 1 2; do git show; done | cat", ""),
+        ("while true; do rg x; done >log", ""),
+        ("case $$x in git) git a;; esac", ""),
+        ("((i++)); git log", ""),
+        ("a=(foo; git); git show", ""),
+        ("echo $$(git show)", ""),
+        ("git show $$(git rev-parse HEAD)", "nephron git show $$(git rev-parse HEAD)"),
+        ("echo `git status`", ""),
+        ("cat <(git show)", ""),
+        ("tee >(rg x)", ""),
+        ("git add !(foo)", ""),
+        ("git add {a", ""),
+        ("exec >log; git status", ""),
+        ("exec 2>&1; git status", ""),
+        ("alias git=x; git log", ""),
+        ("set -o posix; git log", ""),
+        ("shopt -s extglob; git log", ""),
+        ("setopt foo; git log", ""),
+        ("function git { :; }; git status", ""),
+        ("git() { :; }; git status", ""),
+        ("command eval foo; git log", ""),
+        ("PATH=bin git status", "PATH=bin nephron git status"),
+    ])
+}
+
+test "shell loops, groups and conditions" {
+    check_lines([
+        ("for x in 1 2; do git show; done", "for x in 1 2; do nephron git show; done"),
+        (r"for x in $(git ls-files | head); do git log $x; done; git a", r"for x in $(git ls-files | head); do nephron git log $x; done; nephron git a"),
+        (r"while read -r f; do git diff $f; done < list", r"while read -r f; do nephron git diff $f; done < list"),
+        ("until git status; do :; done", "until nephron git status; do :; done"),
+        ("while git a; do git b; done 2>err; git c", "while git a; do git b; done 2>err; nephron git c"),
+        ("cat x | while read f; do git a; done | cat; git b", "cat x | while read f; do git a; done | cat; nephron git b"),
+        ("for x; do git a; done", ""),
+        ("for ((;;)); do git a; done", ""),
+        ("for x in a; do git a; fi", ""),
+        ("for x in a; done", ""),
+        ("while true; done", ""),
+        ("while true; then git a; done", ""),
+        ("do git a; done", ""),
+        ("(git a)", "(nephron git a)"),
+        ("(cd x && (git a; git b)); git c", "(cd x && (nephron git a; nephron git b)); nephron git c"),
+        ("{ git a; git b; }", "{ nephron git a; nephron git b; }"),
+        ("{ git a; } 2>&1 | cat; git b", "{ git a; } 2>&1 | cat; nephron git b"),
+        ("(git a) >x; git b", "(git a) >x; nephron git b"),
+        ("(git a) x", ""),
+        ("git a)", ""),
+        ("(git a; }", ""),
+        ("{ git a; )", ""),
+        ("()", ""),
+        ("git a & git b", "git a & nephron git b"),
+        ("cd x && git a & git b", "cd x && git a & nephron git b"),
+        ("for x in 1; do git a & done; wait; git b", "for x in 1; do git a & done; wait; nephron git b"),
+        ("[[ a || git ]] && git show", "[[ a || git ]] && nephron git show"),
+        (r"[[ -f x && $y == z* ]] && git show", r"[[ -f x && $y == z* ]] && nephron git show"),
+        (r"[[ $x =~ ^(a|b)$ ]] && git show", ""),
+        ("[[ a; git show", ""),
+    ])
+}
+
+test "shell lines that set something for the rest" {
+    check_lines([
+        // The file may have made a function of any name, which `nephron git` would not call.
+        ("source ./activate; git log", ""),
+        (". ./activate && git log", ""),
+        ("git diff; . ./activate && git log", "nephron git diff; . ./activate && git log"),
+        ("'eval' foo; git log", ""),
+        ("set -e; git diff", "set -e; nephron git diff"),
+        ("set -euo pipefail; rg x", "set -euo pipefail; (set -o pipefail; rg x 2>&1 | nephron pipe rg)"),
+        ("set -x; git diff", ""),
+        ("set -- a; git diff", ""),
+        ("set -e && git diff", ""),
+        ("git diff && set -e", ""),
+        ("if a; then set -e; fi; git diff", ""),
+        (r"export PATH=bin:$PATH; git status", r"export PATH=bin:$PATH; nephron git status"),
+        (r"X=$(rg a | tail -1); rg $X", r"X=$(rg a | tail -1); (set -o pipefail; rg $X 2>&1 | nephron pipe rg)"),
+    ])
+    let open: Vec<(str, str)> = [
+        // What the file does to pipefail is not known, nor what it makes of `git`.
+        (". ./e; git diff", ""),
+        ("cat x | head; . ./e; ls", ""),
+        ("ls; . ./e; git diff", "set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; . ./e; git diff"),
+        ("ls; . ./e && cd x && git diff", "set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; . ./e && cd x && git diff"),
+        (". ./e; git diff; cat x | head", ""),
+        (". ./e && git diff; cat x | head", ""),
+        ("set -e; ls; cat x | head; ls", "set -e; set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; cat x | head; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        ("set -euo pipefail; ls; cat x | head; ls", "set -euo pipefail; ls 2>&1 | nephron pipe ls; cat x | head; ls 2>&1 | nephron pipe ls"),
+        ("set -o pipefail; ls; set +o pipefail; ls; cat x | head", "set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; cat x | head"),
+        // A loop or a group stays as it is, and the rest does not.
+        ("for x in 1; do ls; done; git diff", "for x in 1; do ls; done; set -o pipefail; git diff 2>&1 | nephron pipe git"),
+        ("(ls)", ""),
+        (r"X=$(a | b) && ls", r"X=$(a | b) && set -o pipefail && ls 2>&1 | nephron pipe ls"),
+        (r"ls; X=$(a | b)", r"set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; X=$(a | b)"),
+        // "$?" sees the command, and not a "set" in front of it.
+        (r"ls; echo $?", r"set -o pipefail; ls 2>&1 | nephron pipe ls; echo $?"),
+        (r"cat x | head; echo $?; ls", r"cat x | head; echo $?; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        (r"ls; echo $? | cat", ""),
+        // And so does the first status of a pipeline.
+        (r"ls; echo ${PIPESTATUS[0]}", r"set -o pipefail; ls 2>&1 | nephron pipe ls; echo ${PIPESTATUS[0]}"),
+        (r"ls | tail -3; echo ${PIPESTATUS[0]} $?", r"ls | tail -3 | nephron pipe ls; echo ${PIPESTATUS[0]} $?"),
+        (r"ls | tail -3; echo ${PIPESTATUS[1]}", ""),
+        (r"ls | tail -3; echo ${PIPESTATUS[@]}", ""),
+        ("echo PIPESTATUS; ls", ""),
+        ("a; echo PIPESTATUS; ls", "a; echo PIPESTATUS; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        ("./a; echo PIPESTATUS; ls", "set -o pipefail; ./a; echo PIPESTATUS; ls 2>&1 | nephron pipe ls"),
+        // A word nobody knows may be a function of the shell, with a pipeline in it.
+        ("ls; a", "set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; a"),
+        ("ls && a && ls", "set -o pipefail; ls 2>&1 | nephron pipe ls && set +o pipefail && a && set -o pipefail && ls 2>&1 | nephron pipe ls"),
+        (". ./e; a; git diff", ""),
+        (". ./e && git diff && a", ""),
+        (". ./e; git diff; a", ""),
+        (r"ls; for f in ${PIPESTATUS[@]}; do a; done", ""),
+        (r"ls; for f in $(false | true); do a; done", r"set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; for f in $(false | true); do a; done"),
+        // What a file or a test would find there is what nephron changes.
+        ("ls; cat <<E >f\n$$(a | b)\nE", ""),
+        ("ls; cat <<E >f\n`a`\nE", ""),
+        ("ls; cat <<'E' >f\n$$(a | b)\nE", "set -o pipefail; ls 2>&1 | nephron pipe ls; cat <<'E' >f\n$$(a | b)\nE"),
+        ("ls; [[ -o pipefail ]] && a", ""),
+        ("ls; test -o pipefail && a", ""),
+        // A name that nothing has ends the shell, and must not end a child of it only.
+        (r"set -u; ls $x; git a", r"set -u; ls $x; set -o pipefail; git a 2>&1 | nephron pipe git"),
+        (r"set -u; set +u; ls $x", ""),
+        ("ls; set +u 2>none/e", ""),
+        ("ls; [[ -o PIPE_FAIL ]] && a", ""),
+        ("ls; test -o pipe\"fail\"; a | b", ""),
+        (r"ls; for f in $(test -o pipefail); do a; done", ""),
+        (r"ls; echo $SHELLOPTS", ""),
+        ("ls; cat <<E >f\n$${#PIPESTATUS[@]}\nE", ""),
+        ("ls; { a | b; } >\"$$?\"", ""),
+        (r"ls; { a; } >$(b | c)", ""),
+        (r"ls; { a | b; } >$x", r"set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; { a | b; } >$x"),
+        (r"ls; for f in $((PIPESTATUS)); do a | b; done", ""),
+        (r"ls; ./a; echo $((status)) | b", ""),
+        (r"ls; ./a; echo $status | b", ""),
+        (r"ls; git status | b", r"set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; git status | b"),
+        (r". ./e; ls $x", ""),
+    ]
+    for row in open {
+        let new = rewrite(row.0, "nephron", .Open, all_pipe)
+        if (new.clone() ?? "") != row.1 { dbg(new.clone()) }
+        if row.1.is_empty() { assert new == .None } else { assert new == .Some(row.1.clone()) }
+    }
+}
+
+// `head`, `sort` and the like write lines of what they read: what is left is still the output of the command in front.
+test "shell what is left of an output" {
+    check_lines([
+        ("rg -n x src | head -50", "rg -n x src | (set -o pipefail; head -50 | nephron pipe rg)"),
+        ("rg x 2>/dev/null | head -n 50", "rg x 2>/dev/null | (set -o pipefail; head -n 50 | nephron pipe rg)"),
+        ("rg x|head -n50", "rg x|(set -o pipefail; head -n50 | nephron pipe rg)"),
+        ("rg x | tail -n +5 | head -c 4000", "rg x | tail -n +5 | (set -o pipefail; head -c 4000 | nephron pipe rg)"),
+        ("rg x | grep -v 'a b' | sort -u | cut -c1-200", "rg x | grep -v 'a b' | sort -u | (set -o pipefail; cut -c1-200 | nephron pipe rg)"),
+        ("just check 2>&1 | tee log | tail -30", "just check 2>&1 | tee log | (set -o pipefail; tail -30 | nephron pipe just)"),
+        ("rg x | cat", "rg x | (set -o pipefail; cat | nephron pipe rg)"),
+        ("rg x | sed -n '1,80p'", "rg x | (set -o pipefail; sed -n '1,80p' | nephron pipe rg)"),
+        ("rg x | sed -n 5p", "rg x | (set -o pipefail; sed -n 5p | nephron pipe rg)"),
+        ("rg x | sed -n '1,$$p'", ""),
+        ("rg x | sed -n '/a/p'", ""),
+        ("rg x | sed -n 'p'", ""),
+        ("cd a && rg x | head; echo done", "cd a && rg x | (set -o pipefail; head | nephron pipe rg); echo done"),
+        ("(rg x | head)", "(rg x | (set -o pipefail; head | nephron pipe rg))"),
+        ("for f in a; do rg $$f | head -3; done", "for f in a; do rg $$f | (set -o pipefail; head -3 | nephron pipe rg); done"),
+        ("rg x | sort", "rg x | (set -o pipefail; sort | nephron pipe rg)"),
+        ("rg x | tee log", "rg x | (set -o pipefail; tee log | nephron pipe rg)"),
+        // The lines of a test run belong together.
+        ("just check | sort", ""),
+        ("just check | sort | head", ""),
+        ("just check | cut -c1-80", ""),
+        // It writes something else, or waits for more.
+        ("rg x | wc -l", ""),
+        ("rg x | sort | uniq -c", ""),
+        ("rg x | sort | uniq -c | head", ""),
+        ("rg x | cut -d: -f1", ""),
+        ("rg x | cut -d: -f1 | sort -u", ""),
+        ("rg x | sort -k2 | head", ""),
+        ("rg x | sed s/a/b/ | head", ""),
+        ("rg x | tail -f", ""),
+        ("rg x | head -q", ""),
+        ("rg x | head -n", ""),
+        ("rg x | head -n $$N", ""),
+        ("rg x | head -20 file", ""),
+        ("rg x | cat - b", ""),
+        // Another program or a file gets it.
+        ("rg x | head > f", ""),
+        ("rg x | head | jq .", ""),
+        ("rg x | head &", ""),
+        ("(rg x | head) | wc -l", ""),
+        ("{ rg x; } | head", ""),
+        ("(rg x) | head", ""),
+        // An output of its own.
+        ("rg x; echo a | head", "(set -o pipefail; rg x 2>&1 | nephron pipe rg); echo a | head"),
+        ("rg x | wc -l; echo a | head", ""),
+    ])
+    let open: Vec<(str, str)> = [
+        ("rg x | head", "rg x | head | nephron pipe rg"),
+        ("rg x | head; ls", "rg x | head | nephron pipe rg; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        ("ls; rg x | head", "set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; rg x | head | nephron pipe rg"),
+        ("cd a && rg x | head -3 && ls", "cd a && rg x | head -3 | nephron pipe rg && set -o pipefail && ls 2>&1 | nephron pipe ls"),
+        ("ls || rg x | head", "ls || rg x | head | nephron pipe rg"),
+        ("! rg x | head", "! rg x | head | nephron pipe rg"),
+        ("set -o pipefail; rg x | head; ls", "set -o pipefail; rg x | head | nephron pipe rg; ls 2>&1 | nephron pipe ls"),
+        (". ./e; rg x | head", ". ./e; rg x | head | nephron pipe rg"),
+        ("for f in a; do rg x | head; done", ""),
+        ("(rg x | head)", ""),
+        // These may fail, and here they have no shell of their own.
+        ("rg x | sort", ""),
+        ("rg x | tee log", ""),
+        ("rg x | sort -u | head", "rg x | sort -u | head | nephron pipe rg"),
+        ("rg x | sed -n 0p", ""),
+        ("rg x | sed -n '0,5p'", ""),
+        ("rg x | sed -n '1,5p'", "rg x | sed -n '1,5p' | nephron pipe rg"),
+        ("rg x | cut -c1-0", ""),
+        ("rg x | cut -c1-9", "rg x | cut -c1-9 | nephron pipe rg"),
+        ("rg x | head -n 99999999999999999999", ""),
+        ("rg x | head --5", ""),
+        ("rg x | head -1 -2", ""),
+        ("rg x | head -n 5 -q", ""),
+        ("rg x | head -1 2>e", ""),
+        ("rg x | head -1 2>/dev/null", "rg x | head -1 2>/dev/null | nephron pipe rg"),
+        // What was there before the line, and "set" would change.
+        ("echo $$?; ls", ""),
+        ("if [[ $$? == 1 ]]; then echo a; fi; ls", ""),
+        ("ls; echo $$?", "set -o pipefail; ls 2>&1 | nephron pipe ls; echo $$?"),
+        ("make; echo $$?; ls", "set -o pipefail; make; echo $$?; ls 2>&1 | nephron pipe ls"),
+    ]
+    for row in open {
+        let new = rewrite(row.0, "nephron", .Open, all_pipe)
+        if (new.clone() ?? "") != row.1 { dbg(new.clone()) }
+        if row.1.is_empty() { assert new == .None } else { assert new == .Some(row.1.clone()) }
+    }
+}
+
+// "((" is arithmetic.
+test "shell a filter first in parentheses" {
+    check_lines([
+        ("(ls)", "( (set -o pipefail; ls 2>&1 | nephron pipe ls))"),
+        ("(ls -la); git a", "( (set -o pipefail; ls -la 2>&1 | nephron pipe ls)); nephron git a"),
+        ("( ls)", "( (set -o pipefail; ls 2>&1 | nephron pipe ls))"),
+        ("(ls && rg x) || echo no", "( (set -o pipefail; ls 2>&1 | nephron pipe ls) && (set -o pipefail; rg x 2>&1 | nephron pipe rg)) || echo no"),
+        ("((ls))", ""),
+        ("$$(ls)", ""),
+    ])
+}
+
+test "shell expansions that end where they end" {
+    check_lines([
+        (r"git show ${x//a/b}", r"nephron git show ${x//a/b}"),
+        ("git show \"$${x%/*}\" $${#x} $$$$ $$!", "nephron git show \"$${x%/*}\" $${#x} $$$$ $$!"),
+        (r"git show ${x:=a}", ""),
+        (r"git show ${x:-$y}", ""),
+        (r"rg ${x:?}; rg y", r"rg ${x:?}; (set -o pipefail; rg y 2>&1 | nephron pipe rg)"),
+        (r"git show $((1<<2))", r"nephron git show $((1<<2))"),
+        (r"git show $((1<<2)", ""),
+        // One sets something, the other ends the shell.
+        (r"ls $((++i)); rg $((1/0))", ""),
+        ("git add {a,b} x{1..3}", "nephron git add {a,b} x{1..3}"),
+        ("rg \"foo$$\" src", "set -o pipefail; rg \"foo$$\" src 2>&1 | nephron pipe rg"),
+        (r"rg $(git log)", r"set -o pipefail; rg $(git log) 2>&1 | nephron pipe rg"),
+        (r"rg $(git log | tail -1)", ""),
+        (r"rg $(git log --grep=$?)", ""),
+        (r"grep x <$(echo input)", r"set -o pipefail; grep x <$(echo input) 2>&1 | nephron pipe grep"),
+        (r"git show $(git log | cat)", r"nephron git show $(git log | cat)"),
+        (r"git show $(git $(git log))", r"nephron git show $(git $(git log))"),
+        ("git show $$(echo \"a)\" ')' \\) \"$$(echo ')')\")", "nephron git show $$(echo \"a)\" ')' \\) \"$$(echo ')')\")"),
+        ("git show $$(a # )\n)", ""),
+        ("git show $$(cat <<E\n)\nE\n)", ""),
+        ("git a; cat <<EOF\n$${LINENO}\nEOF", ""),
+        ("git a; cat <<EOF\n$$HOME $$(x | y)\nEOF\ngit b", "nephron git a; cat <<EOF\n$$HOME $$(x | y)\nEOF\nnephron git b"),
+    ])
+}
+
+test "shell heredocs" {
+    check_lines([
+        ("git apply <<PATCH\nrg x\nPATCH\ngit log", "nephron git apply <<PATCH\nrg x\nPATCH\nnephron git log"),
+        ("cat <<EOF\ngit status\nEOF", ""),
+        ("cat <<'DONE'\n'git status; (\nDONE\nrg x", "cat <<'DONE'\n'git status; (\nDONE\n(set -o pipefail; rg x 2>&1 | nephron pipe rg)"),
+        ("cat <<\"END\"\ngit log\nEND\ngit show", "cat <<\"END\"\ngit log\nEND\nnephron git show"),
+        ("cat <<-EOF\n\tgit status\n\tEOF\ngit a", "cat <<-EOF\n\tgit status\n\tEOF\nnephron git a"),
+        ("cat <<\\EOF\ngit a\nEOF\njust", "cat <<\\EOF\ngit a\nEOF\nnephron just"),
+        ("cat <<A <<'B'\ngit log\nA\nrg x\nB\njust", "cat <<A <<'B'\ngit log\nA\nrg x\nB\nnephron just"),
+        ("cat <<A; git log <<B\nrg x\nA\ngit x\nB\ngit x", "cat <<A; nephron git log <<B\nrg x\nA\ngit x\nB\nnephron git x"),
+        ("grep a <<EOF\ngit x\nEOF", ""),
+        ("rg a <<'EOF'\nrg x\nEOF\ngit log", "rg a <<'EOF'\nrg x\nEOF\nnephron git log"),
+        ("cat <<EOF\ngit x", ""),
+        ("git apply <<EOF\nx\nEOF", "nephron git apply <<EOF\nx\nEOF"),
+        ("cat <<EOF\nx\\\nEOF\ngit status\nEOF", ""),
+        ("cat <<'EOF'\nx\\\nEOF\ngit status", "cat <<'EOF'\nx\\\nEOF\nnephron git status"),
+    ])
+}
+
+test "shell additional safety checks" {
+    check_lines([
+        ("A+=1 exec >f; git status", ""),
+        ("time A=1 exec >f; git log", ""),
+        ("A\\\n=1 exec >f; git log", ""),
+        ("A=1 command eval foo; rg", ""),
+        ("rg -n a ; cat <<EOF\n$$_\nEOF", ""),
+        ("!<input grep x", ""),
+        ("stdbuf -oops git status", ""),
+        ("timeout -silly 5 git status", ""),
+        ("timeout -knope 1 git log", ""),
+        ("timeout --signal=bad 4 git log", ""),
+        ("timeout -sTERM -k2s 5 git status", "timeout -sTERM -k2s 5 nephron git status"),
+        ("timeout --kill-after=2s 5 git status", "timeout --kill-after=2s 5 nephron git status"),
+        ("stdbuf --input=0 --error=L git log", "stdbuf --input=0 --error=L nephron git log"),
+        ("[ -f x ] && git diff", "[ -f x ] && nephron git diff"),
+        ("[ -d .git ] || git init", "[ -d .git ] || nephron git init"),
+        ("rg $$RAN\\\nDOM", ""),
+        ("git a; path=b; git show", "nephron git a; path=b; nephron git show"),
+        ("if<file rg; then git; fi", ""),
+        ("if true;then<file rg; fi", ""),
+    ])
+}
+
+test "shell expansions and status" {
+    check_lines([
+        ("git show \"$$(git rev-parse HEAD)\"", "nephron git show \"$$(git rev-parse HEAD)\""),
+        ("git show `git rev-parse HEAD`", "nephron git show `git rev-parse HEAD`"),
+        ("git diff \"$$(git merge-base HEAD main)\"", "nephron git diff \"$$(git merge-base HEAD main)\""),
+        ("git log -- \"$$(pwd)/foo\"", "nephron git log -- \"$$(pwd)/foo\""),
+        ("$$(git rev-parse HEAD) git x", ""),
+        ("rg x >$$(echo out)", ""),
+        ("git show $$(git status", ""),
+        ("git show `git status", ""),
+        ("git show $$(case x in x) git ;; esac)", ""),
+        ("rg foo; echo $$?", "(set -o pipefail; rg foo 2>&1 | nephron pipe rg); echo $$?"),
+        ("rg \"$${?}\"", ""),
+        ("V=$$? rg foo", ""),
+        ("rg foo 2>$$?", ""),
+        ("rg '$$?'", "set -o pipefail; rg '$$?' 2>&1 | nephron pipe rg"),
+        ("git show $$?", "nephron git show $$?"),
+    ])
+}
+
+test "shell open and wrapped pipe filters" {
+    check_lines([
+        ("rg x && grep foo", "(set -o pipefail; rg x 2>&1 | nephron pipe rg) && (set -o pipefail; grep foo 2>&1 | nephron pipe grep)"),
+        ("rg x 2>err && grep foo 2>&1", "(set -o pipefail; rg x 2>err | nephron pipe rg) && (set -o pipefail; grep foo 2>&1 | nephron pipe grep)"),
+        ("rg x; git log | head", "(set -o pipefail; rg x 2>&1 | nephron pipe rg); git log | (set -o pipefail; head | nephron pipe git)"),
+        ("rg foo || ls -l", "(set -o pipefail; rg foo 2>&1 | nephron pipe rg) || (set -o pipefail; ls -l 2>&1 | nephron pipe ls)"),
+        ("time grep x", ""),
+        ("time -p rg x", ""),
+        ("rg x; echo pipefail", "(set -o pipefail; rg x 2>&1 | nephron pipe rg); echo pipefail"),
+        ("rg x; echo PIPESTATUS", "(set -o pipefail; rg x 2>&1 | nephron pipe rg); echo PIPESTATUS"),
+        ("rg x 2>>log", "set -o pipefail; rg x 2>>log | nephron pipe rg"),
+        ("rg x 2>|log", "set -o pipefail; rg x 2>|log | nephron pipe rg"),
+        ("rg x; ls >file", "(set -o pipefail; rg x 2>&1 | nephron pipe rg); ls >file"),
+        ("rg x | head", "rg x | (set -o pipefail; head | nephron pipe rg)"),
+        ("rg x # git | head", "set -o pipefail; rg x 2>&1 | nephron pipe rg # git | head"),
+    ])
+}
+
+test "routing sees decoded literals and raw dynamic words" {
+    let input = "A=1 timeout 5 env B=c git -C 'a b' d\\ e \"f\\q\" g''h $'i\\nj' 2>/dev/null \"$$branch\" *.txt $${ref} ''"
+    let actual = rewrite(input, "'/path with space/nephron'", .Wrapped) { words, known, _ =>
+        if words == ["git", "-C", "a b", "d e", "f\\q", "gh", "i\nj", "\"$$branch\"", "*.txt", "$${ref}", ""]
+            && known == [true, true, true, true, true, true, true, false, false, false, true] {
+            Form.Prefix("x")
+        } else {
+            Form.Skip
+        }
+    }
+    assert actual == .Some("A=1 timeout 5 env B=c '/path with space/nephron' git -C 'a b' d\\ e \"f\\q\" g''h $'i\\nj' 2>/dev/null \"$$branch\" *.txt $${ref} ''")
+}
+
+test "custom key and shell-quoted executable" {
+    let path = "'/opt/nephron bin/nephron'"
+    let actual = rewrite("rg x", path, .Wrapped) { _, _, _ => Form.Pipe("search") }
+    assert actual == .Some("set -o pipefail; rg x 2>&1 | '/opt/nephron bin/nephron' pipe search")
+    assert rewrite("'/opt/nephron bin/nephron' git log", path, .Wrapped, sample_route) == .None
+    let unsafe_key = rewrite("rg x", path, .Wrapped) { _, _, _ => Form.Pipe("a; echo b") }
+    assert unsafe_key == .None
+}
+
+test "an opaque command substitution is raw and never a command to route" {
+    let actual = rewrite("git show \"$(git rev-parse HEAD)\"", "nephron", .Wrapped) { words, known, _ =>
+        if words == ["git", "show", "\"$(git rev-parse HEAD)\""] && known == [true, true, false] {
+            Form.Prefix("x")
+        } else {
+            Form.Skip
+        }
+    }
+    assert actual == .Some("nephron git show \"$(git rev-parse HEAD)\"")
+}
+
+priv fn all_pipe(words: Vec<str>, known: Vec<bool>, _fed: bool) -> Form {
+    if words.is_empty() || !known[0] { return .Skip }
+    match words[0] {
+        "git" | "rg" | "grep" | "ls" => .Pipe(words[0].clone())
+        _ => .Skip
+    }
+}
+
+test "open pipelines preserve the original words and merge stderr once" {
+    let input = "cd src && git diff && LC_ALL=C rg -n x 2>err; ls 2>&1"
+    let want = "set -o pipefail; cd src && git diff 2>&1 | nephron pipe git && LC_ALL=C rg -n x 2>err | nephron pipe rg; ls 2>&1 | nephron pipe ls"
+    assert rewrite(input, "nephron", .Open, all_pipe) == .Some(want.clone())
+    let apart = "cd src && (set -o pipefail; git diff 2>&1 | nephron pipe git) && (set -o pipefail; LC_ALL=C rg -n x 2>err | nephron pipe rg); (set -o pipefail; ls 2>&1 | nephron pipe ls)"
+    assert rewrite(input, "nephron", .Wrapped, all_pipe) == .Some(apart)
+    assert rewrite(want, "nephron", .Open, all_pipe) == .None
+    assert rewrite(want, "nephron", .Wrapped, all_pipe) == .None
+}
+
+test "open refuses to change existing pipeline semantics" {
+    let lines: Vec<str> = [
+        "cat x | grep foo", "git diff || cat x |& head", "set foo; rg foo",
+        "rg foo; trap - EXIT", "! rg foo",
+        "if cat x | grep foo; then git diff; fi",
+        "git diff; echo $$PIPESTATUS",
+        "time git diff", "time -p grep foo",
+    ]
+    for line in lines {
+        assert rewrite(line, "nephron", .Open, all_pipe) == .None
+    }
+    assert rewrite("git diff; cat x | head", "nephron", .Wrapped, all_pipe) ==
+        .Some("(set -o pipefail; git diff 2>&1 | nephron pipe git); cat x | head")
+    assert rewrite("git diff >out; ls", "nephron", .Open, all_pipe) ==
+        .Some("set -o pipefail; git diff >out; ls 2>&1 | nephron pipe ls")
+    assert rewrite("time git diff; ls", "nephron", .Open, all_pipe) ==
+        .Some("set -o pipefail; time git diff; ls 2>&1 | nephron pipe ls")
+}
+
+
+test "open keeps the status of the line's own pipelines" {
+    let rows: Vec<(str, str)> = [
+        ("git diff; cat x | head", "set -o pipefail; git diff 2>&1 | nephron pipe git; set +o pipefail; cat x | head"),
+        ("cat x | head; git diff", "cat x | head; set -o pipefail; git diff 2>&1 | nephron pipe git"),
+        ("cd a && git diff && cat x | head", "cd a && set -o pipefail && git diff 2>&1 | nephron pipe git && set +o pipefail && cat x | head"),
+        ("cd a && cat x | head && git diff", "cd a && cat x | head && set -o pipefail && git diff 2>&1 | nephron pipe git"),
+        ("git diff && cat x | head; ls; cat y | wc", "set -o pipefail; git diff 2>&1 | nephron pipe git && set +o pipefail && cat x | head; set -o pipefail; ls 2>&1 | nephron pipe ls; set +o pipefail; cat y | wc"),
+        ("git diff\ncat x | head\nls", "set -o pipefail; git diff 2>&1 | nephron pipe git\nset +o pipefail; cat x | head\nset -o pipefail; ls 2>&1 | nephron pipe ls"),
+        ("git diff || cat x | head; ls", "git diff || cat x | head; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        ("git diff || ls; cat x | head", "set -o pipefail; git diff 2>&1 | nephron pipe git || ls 2>&1 | nephron pipe ls; set +o pipefail; cat x | head"),
+        ("if git diff; then ls; fi; cat x | head", "set -o pipefail; if git diff 2>&1 | nephron pipe git; then ls 2>&1 | nephron pipe ls; fi; set +o pipefail; cat x | head"),
+        ("cat x | grep foo; ls", "cat x | grep foo; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+        ("rg foo; ! git diff", "set -o pipefail; rg foo 2>&1 | nephron pipe rg; ! git diff"),
+        ("git reset -q; cat x | head; ls", "set -o pipefail; git reset -q 2>&1 | nephron pipe git; set +o pipefail; cat x | head; set -o pipefail; ls 2>&1 | nephron pipe ls"),
+    ]
+    for row in rows {
+        assert rewrite(row.0, "nephron", .Open, all_pipe) == .Some(row.1.clone())
+        assert rewrite(row.1, "nephron", .Open, all_pipe) == .None
+    }
+}
+
+priv fn no_git(words: Vec<str>, _known: Vec<bool>, _fed: bool) -> Form {
+    if words[0] == "git" { .Refuse } else { .Prefix(words[0].clone()) }
+}
+
+test "a line can be refused as a whole" {
+    for line in ["ls && git push", "git push | cat; ls", "ls; git log > x", "ls; timeout 3 git push"] {
+        assert rewrite(line, "nephron", .Wrapped, no_git) == .None
+    }
+}

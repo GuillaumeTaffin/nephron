@@ -1,0 +1,17 @@
+{
+ "must": [
+  "rebase in progress",
+  "5840b47",
+  "feature/discount",
+  "src/price.ts",
+  "both modified",
+  "6c616e2"
+ ],
+ "nice": [
+  "git rebase --continue",
+  "git rebase --abort",
+  "e8f2169",
+  "1 remaining command"
+ ],
+ "note": "a rebase stopped at 1 of 2"
+}

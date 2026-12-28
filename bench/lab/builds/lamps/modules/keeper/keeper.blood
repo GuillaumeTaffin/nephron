@@ -1,0 +1,49 @@
+/// Reads a list of lights, one record each: name, light, miles away.
+namespace keeper
+
+/// One line of the list.
+pub struct Entry {
+    name: str
+    light: lights.Light
+    miles: u64
+}
+
+/// The entries of a list. A record that cannot be read is left out.
+pub fn entries(list: str) -> Vec<Entry> {
+    let found: Vec<Entry> = []
+    for line in list.lines() {
+        if entry(line) is .Some(one) { found.push(one) }
+    }
+    found
+}
+
+pub fn entry(line: str) -> Option<Entry> {
+    let cells = line.split(",")
+    if cells.len() != 3 { return .None }
+    try {
+        let light = lights.read(cells[1])?
+        let (miles, _) = lights.measure(cells[2].trim())?
+        .Some(Entry { name: cells[0].trim(), light: light, miles: miles })
+    } catch { lights.Unreadable { .. } => .None }
+}
+
+/// What the program prints for one entry.
+pub fn report(one: Entry, tenths: u64) -> str {
+    let state = if !lights.is_seen(one.light, one.miles) {
+        "too far"
+    } else if lights.is_lit(one.light, tenths) {
+        "on"
+    } else {
+        "off"
+    }
+    "${one.name}: ${lights.show(one.light)}, $state"
+}
+
+/// Prints the lights of the list on standard input, as they are at this moment.
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let list = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let tenths = std.sys.Clock.wall().ns.to_u64() / 100_000_000
+        for one in entries(list) { std.sys.Stdio.write_out("${report(one, tenths)}\n")? }
+    }
+}

@@ -1,0 +1,5 @@
+packages/port/src/clock.test.ts(2,14): error TS2305: Module '"./clock.ts"' has no exported member 'lasting'.
+packages/port/src/index.ts(4,14): error TS2305: Module '"./clock.ts"' has no exported member 'lasting'.
+packages/port/src/moves.ts(1,10): error TS2305: Module '"./clock.ts"' has no exported member 'lasting'.
+packages/port/src/queue.ts(2,10): error TS2305: Module '"./clock.ts"' has no exported member 'lasting'.
+packages/port/src/tariff.ts(1,10): error TS2305: Module '"./clock.ts"' has no exported member 'lasting'.

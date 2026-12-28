@@ -1,0 +1,16 @@
+{
+ "must": [
+  "No newline at end of file",
+  "README.md",
+  "src/stock.ts",
+  "src/version.ts",
+  "no newline",
+  "return    stock.get(sku) ?? 0;",
+  "return    true;",
+  "return stock.get(sku) ?? 0;",
+  "return true;",
+  "export const VERSION = \"1.1.0\";"
+ ],
+ "nice": [],
+ "note": "3 files, 7 changed lines; must = every changed file and every changed line. only blanks change in stock.ts (tab for spaces) and version.ts (CR at the end): a filter that trims would show the same line twice"
+}

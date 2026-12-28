@@ -1,0 +1,17 @@
+{
+ "must": [
+  "kiosk",
+  "ms",
+  "2.1.3",
+  "oxlint",
+  "rimraf",
+  "typescript",
+  "5.9.3",
+  "lockfileVersion"
+ ],
+ "nice": [
+  "1.60.0",
+  "3.0.2"
+ ],
+ "note": "a lock file: names and versions matter, hashes do not"
+}

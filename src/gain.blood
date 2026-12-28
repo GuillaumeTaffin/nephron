@@ -1,0 +1,457 @@
+/// `nephron gain`: what nephron saved, for which commands and days, and the time it added.
+namespace nephron.gain
+
+/// Past this, the agent itself cuts what a line wrote, and nephron must not claim what would never have been shown.
+/// Claude Code, whose lines nephron changes to a pipe: 30,000 characters. Codex, and anybody else: 10,000 tokens.
+priv fn limit(piped: bool) -> u64 { if piped { nephron.shape.SHOWN_WHOLE } else { CODEX_SHOWS } }
+
+const CODEX_SHOWS: u64 = 40000
+/// What Claude Code shows of a line past its limit, with the path of a file that has the rest.
+const PREVIEW: u64 = 2200
+/// And what it shows of a command that failed. nephron cannot see that from its pipe, so it assumes the least for the
+/// commands that build and test.
+const FAILED: u64 = 10000
+
+/// How much the agent shows of `size` bytes, when the commands nephron read on that line wrote `whole`.
+priv fn shown_of(size: u64, whole: u64, piped: bool) -> u64 {
+    if whole <= limit(piped) { size } else { size * (if piped { PREVIEW } else { CODEX_SHOWS }) / whole }
+}
+
+/// How much of an output counts, on a line the agent shows.
+priv fn counted(size: u64, key: str, piped: bool) -> u64 {
+    if piped && nephron.route.slow(key) { least(size, FAILED) } else { size }
+}
+
+/// A guess that holds well enough for code and logs in English. Only the agent's own tokenizer knows.
+const BYTES_PER_TOKEN: u64 = 4
+
+@derive(Copy)
+struct Sum {
+    runs: u64
+    from: u64
+    to: u64
+    ran_us: u64
+    added_us: u64
+}
+
+const ZERO: Sum = Sum { runs: 0, from: 0, to: 0, ran_us: 0, added_us: 0 }
+
+struct Row {
+    name: str
+    sum: Sum
+}
+
+struct Report {
+    all: Sum
+    /// What the commands and nephron wrote, all of it.
+    raw: u64
+    shown: u64
+    /// Outputs of lines too long for the agent, in none of the other sums: what it would have shown, and what it does
+    /// with nephron.
+    long: Sum
+    /// What these wrote.
+    long_raw: u64
+    commands: Vec<Row>
+    days: Vec<Row>
+    /// Commands nephron started and did not look at, by name.
+    passed: Vec<Row>
+    changed: u64
+    left: u64
+    /// How long nephron added in the middle of the runs.
+    added_median_us: u64
+    first: i64
+    last: Vec<nephron.ledger.Entry>
+}
+
+const LATEST: u64 = 10
+
+pub fn main(args: Vec<std.bytes.Bytes>) -> u8 needs { nephron.World } {
+    let json = false
+    let since: i64 = 0
+    let i: u64 = 1
+    while i < args.len() {
+        let word = std.text.from_utf8_lossy(args[i].view_of())
+        if word == "--json" {
+            json = true
+        } else if word == "--days" && i + 1 < args.len() {
+            i += 1
+            let days = std.num.parse_i64(std.text.from_utf8_lossy(args[i].view_of())) catch {
+                std.Malformed { .. } | std.Overflow { .. } => return nephron.complain("--days needs a number")
+            }
+            if days < 0 || days > 36500 { return nephron.complain("--days needs a number up to 36500") }
+            since = nephron.now_ms() - days * 86400000
+        } else {
+            let usage = "nephron gain [--json] [--days <n>]"
+            return if word == "--help" || word == "-h" { nephron.say("$usage\n") } else { nephron.complain("gain does not know `$word`: $usage") }
+        }
+        i += 1
+    }
+    let r = report(nephron.ledger.read(), since)
+    if !nephron.store.works() {
+        nephron.complain("nothing can be kept here: none of these can be written by you alone: ${std.text.join(nephron.store.places(), ", ")}. nephron then cuts nothing, only says things shorter, and counts nothing")
+    }
+    nephron.say(if json { as_json(r) } else { as_text(r) })
+}
+
+priv fn least(a: u64, b: u64) -> u64 { if a < b { a } else { b } }
+
+/// Below zero where the agent got more to read than it would have.
+priv fn saved(s: Sum) -> i64 { s.from.to_i64() - s.to.to_i64() }
+
+priv fn add(mut rows: Vec<Row>, name: str, one: Sum) {
+    for row in mut rows {
+        if row.name == name {
+            row.sum = Sum {
+                runs: row.sum.runs + one.runs, from: row.sum.from + one.from, to: row.sum.to + one.to,
+                ran_us: row.sum.ran_us + one.ran_us, added_us: row.sum.added_us + one.added_us,
+            }
+            return
+        }
+    }
+    rows.push(Row { name: name.clone(), sum: one })
+}
+
+// The commands of one shell line.
+@derive(Copy)
+priv struct Line {
+    ended: i64
+    raw: u64
+    shown: u64
+    // What of these the report has been through.
+    raw_done: u64 = 0
+    shown_done: u64 = 0
+}
+
+// Commands of one process group are of one line, unless so much time went by that the number was used again.
+priv const SAME_LINE_MS: i64 = 600000
+
+// The lines, and for each entry which one it is of.
+priv fn lines_of(entries: Vec<nephron.ledger.Entry>, mut line_of: Vec<u64>) -> Vec<Line> {
+    let lines: Vec<Line> = []
+    let latest: Map<i32, u64> = Map.new()
+    for e in entries {
+        if e.key == nephron.ledger.HOOK_CHANGED || e.key == nephron.ledger.HOOK_LEFT {
+            // The next line starts here, also for an agent that gives its lines no group of their own.
+            let _ = latest.remove(e.group)
+            line_of.push(0)
+            continue
+        }
+        let raw = e.raw ?? 0
+        let n = latest.get(e.group) ?? lines.len()
+        if e.group == 0 || n == lines.len() || e.at - lines[n].ended > SAME_LINE_MS {
+            line_of.push(lines.len())
+            latest.insert(e.group, lines.len())
+            lines.push(Line { ended: e.at, raw, shown: e.shown })
+        } else {
+            line_of.push(n)
+            lines[n] = Line { ended: e.at, raw: lines[n].raw + raw, shown: lines[n].shown + e.shown }
+        }
+    }
+    lines
+}
+
+priv fn report(entries: Vec<nephron.ledger.Entry>, since: i64) -> Report {
+    let line_of: Vec<u64> = []
+    let lines = lines_of(entries, mut line_of)
+    let r = Report { all: ZERO, raw: 0, shown: 0, long: ZERO, long_raw: 0, commands: [], days: [], passed: [], changed: 0, left: 0, added_median_us: 0, first: 0, last: [] }
+    let added: Vec<u64> = []
+    let total: Vec<Row> = []
+    for n in 0..entries.len() {
+        let e: view nephron.ledger.Entry = entries[n]
+        if e.at < since { continue }
+        if r.first == 0 { r.first = e.at }
+        if e.key == nephron.ledger.HOOK_CHANGED {
+            r.changed += 1
+            continue
+        }
+        if e.key == nephron.ledger.HOOK_LEFT {
+            r.left += 1
+            continue
+        }
+        match e.raw {
+            .None => add(mut r.passed, e.key, Sum { runs: 1, from: 0, to: 0, ran_us: 0, added_us: e.added_us }),
+            .Some(raw) => {
+                let line = lines[line_of[n]]
+                added.push(e.added_us)
+                if line.raw > limit(e.piped) {
+                    // Up to its end less up to its start: so the parts of a line add up to what is shown of it.
+                    let raw_done = line.raw_done + raw
+                    let shown_done = line.shown_done + e.shown
+                    r.long = Sum {
+                        runs: r.long.runs + 1,
+                        from: r.long.from + shown_of(raw_done, line.raw, e.piped) - shown_of(line.raw_done, line.raw, e.piped),
+                        to: r.long.to + shown_of(shown_done, line.shown, e.piped) - shown_of(line.shown_done, line.shown, e.piped),
+                        ran_us: r.long.ran_us + e.ran_us, added_us: r.long.added_us + e.added_us,
+                    }
+                    lines[line_of[n]] = Line { ended: line.ended, raw: line.raw, shown: line.shown, raw_done, shown_done }
+                    r.long_raw += raw
+                } else {
+                    let one = Sum {
+                        runs: 1, from: counted(raw, e.key, e.piped), to: counted(e.shown, e.key, e.piped),
+                        ran_us: e.ran_us, added_us: e.added_us,
+                    }
+                    add(mut total, "", one)
+                    add(mut r.commands, e.key, one)
+                    add(mut r.days, day(e.at), one)
+                }
+                r.raw += raw
+                r.shown += e.shown
+                r.last.push(entries[n].clone())
+            },
+        }
+    }
+    if total.len() > 0 { r.all = total[0].sum }
+    added.sort()
+    if added.len() > 0 { r.added_median_us = added[added.len() / 2] }
+    // Most saved first, then most run.
+    r.commands.sort_by { a, b => if saved(a.sum) == saved(b.sum) { b.sum.runs.cmp(a.sum.runs) } else { saved(b.sum).cmp(saved(a.sum)) } }
+    r.passed.sort_by { a, b => b.sum.runs.cmp(a.sum.runs) }
+    r
+}
+
+priv fn date_of(ms: i64) -> std.time.Date {
+    let days = ms / 86400000
+    // A broken clock is no reason to stop.
+    std.time.civil_from_days(if days >= 0 && days < 100000 { days } else { 0 })
+}
+
+priv fn day(ms: i64) -> str {
+    let d = date_of(ms)
+    "${d.year}-${two(d.month.to_u64())}-${two(d.day.to_u64())}"
+}
+
+priv fn clock(ms: i64) -> str {
+    let minutes = ((ms / 60000) % 1440).to_u64()
+    "${two(minutes / 60)}:${two(minutes % 60)}"
+}
+
+priv fn two(n: u64) -> str { if n < 10 { "0$n" } else { "$n" } }
+
+/// `1,234,567`
+priv fn thousands(n: u64) -> str {
+    let digits = "$n"
+    let out = ""
+    for i in 0..digits.len() {
+        if i > 0 && (digits.len() - i) % 3 == 0 { out.push(",") }
+        out.push(digits[i..i + 1])
+    }
+    out
+}
+
+/// `940 B`, `23.6 KB`, `8.9 MB`
+priv fn size(n: u64) -> str {
+    if n < 1000 { return "$n B" }
+    if n < 1000000 { return "${n / 1000}.${n % 1000 / 100} KB" }
+    "${n / 1000000}.${n % 1000000 / 100000} MB"
+}
+
+priv fn time(us: u64) -> str {
+    if us < 1000000 { return "${us / 1000}.${us % 1000 / 100} ms" }
+    "${us / 1000000}.${us % 1000000 / 100000} s"
+}
+
+/// How much less `to` is than `from`, in percent. `+12%` when it is more.
+priv fn percent(from: u64, to: u64) -> str {
+    if from == 0 || to == from { return "0%" }
+    let tenths = (if to > from { to - from } else { from - to }) * 1000 / from
+    let text = if tenths < 100 { "${tenths / 10}.${tenths % 10}%" } else { "${(tenths + 5) / 10}%" }
+    if to > from { "+$text" } else { text }
+}
+
+priv fn right(text: str, width: u64) -> str {
+    let out = ""
+    for _ in text.len()..if width > text.len() { width } else { text.len() } { out.push(" ") }
+    out.push(text)
+    out
+}
+
+priv fn left(text: str, width: u64) -> str {
+    let out = text.clone()
+    while out.len() < width { out.push(" ") }
+    out
+}
+
+priv fn table(mut out: str, title: str, rows: Vec<Row>) {
+    out.push("\n${left(title, 22)}    runs       from         to   less   share of the saving\n")
+    let whole: i64 = 0
+    for row in rows { if saved(row.sum) > 0 { whole += saved(row.sum) } }
+    for row in rows {
+        let s = row.sum
+        let share: u64 = if saved(s) <= 0 { 0 } else { ((saved(s) * 100 + whole / 2) / whole).to_u64() }
+        let bar = ""
+        for _ in 0..(share + 2) / 5 { bar.push("█") }
+        let tail = if share > 0 { "  ${right("$share%", 4)}${if bar.is_empty() { "" } else { " $bar" }}" } else { "" }
+        out.push("  ${left(row.name, 20)} ${right(thousands(s.runs), 7)} ${right(size(s.from), 10)} ${right(size(s.to), 10)} ${right(percent(s.from, s.to), 6)}$tail\n")
+    }
+}
+
+priv fn as_text(r: Report) -> str {
+    if r.all.runs + r.long.runs == 0 && r.passed.len() == 0 && r.changed + r.left == 0 {
+        return "Nothing yet. Run a command through nephron, such as `nephron git diff`, or have an agent do it: `nephron init claude --dry-run`.\n"
+    }
+    let out = ""
+    let a = r.all
+    out.push("Since ${day(r.first)}, nephron read ${nephron.text.count(a.runs + r.long.runs, "output", "outputs")}${if r.long.runs > 0 { "; ${r.long.runs} of a line too long for the agent ${if r.long.runs == 1 { "is" } else { "are" }} apart, below" } else { "" }}.\n\n")
+    if a.runs > 0 {
+        out.push("  output  ${size(a.from)} from these commands became ${size(a.to)}: ${size(a.from - a.to)} less, ${percent(a.from, a.to)}\n")
+        out.push("  tokens  about ${thousands((a.from - a.to) / BYTES_PER_TOKEN)} fewer (4 bytes for a token, a guess)\n")
+    }
+    if a.runs + r.long.runs > 0 { out.push("  time    ${time(r.added_median_us)} added to a command in the middle case, ${time(a.added_us + r.long.added_us)} to all; they ran for ${time(a.ran_us + r.long.ran_us)}\n") }
+    if r.last.len() > 0 {
+        if a.runs > 0 {
+            table(mut out, "By command", r.commands)
+            table(mut out, "By day (UTC)", r.days)
+        }
+        out.push("\nLatest\n")
+        let from = if r.last.len() > LATEST { r.last.len() - LATEST } else { 0 }
+        for i in from..r.last.len() {
+            let e = r.last[i]
+            let raw = e.raw ?? 0
+            let full = if e.id == "-" { "" } else { "  nephron show ${e.id}" }
+            out.push("  ${day(e.at)} ${clock(e.at)}  ${left(e.key, 18)} ${right(size(raw), 9)} -> ${left(size(e.shown), 9)} ${right(percent(raw, e.shown), 6)}$full\n")
+        }
+    }
+    out.push("\nNot in these numbers\n")
+    if r.changed + r.left > 0 {
+        out.push("  The hook read ${thousands(r.changed + r.left)} shell lines, and ${thousands(r.left)} of them (${percent(r.changed + r.left, r.changed)}) had nothing for nephron.\n")
+    }
+    if r.passed.len() > 0 {
+        let runs: u64 = 0
+        let names = ""
+        for i in 0..r.passed.len() {
+            runs += r.passed[i].sum.runs
+            if i < 6 { names.push("${if i > 0 { ", " } else { "" }}${r.passed[i].name} ${r.passed[i].sum.runs}") }
+        }
+        if r.passed.len() > 6 { names.push(", and others") }
+        out.push("  ${nephron.text.count(runs, "command", "commands")} nephron only started, without reading their output: $names.\n")
+    }
+    if r.long.runs > 0 {
+        out.push("  ${nephron.text.count(r.long.runs, "output", "outputs")}, ${size(r.long_raw)}, of lines so long that the agent cuts them itself: it would have shown ${size(r.long.from)} of them, and shows ${size(r.long.to)} with nephron.\n")
+    }
+    if r.raw != a.from + r.long_raw { out.push("  What a test or a build wrote past 10,000 characters: when one fails, Claude Code shows no more.\n") }
+    out.push("  What agents cut themselves, with `| head` or `| tail`, and what other commands wrote on the same line: nephron does not see it.\n")
+    out
+}
+
+@derive(std.Json)
+struct JsonSum {
+    name: str
+    runs: u64
+    bytes_from: u64
+    bytes_to: u64
+    ran_us: u64
+    added_us: u64
+}
+
+@derive(std.Json)
+struct JsonRun {
+    at_ms: i64
+    command: str
+    bytes_from: u64
+    bytes_to: u64
+    ran_us: u64
+    added_us: u64
+    id: Option<str>
+}
+
+@derive(std.Json)
+struct JsonReport {
+    since_ms: i64
+    /// The outputs of lines the agent shows. The commands and the days add up to it.
+    total: JsonSum
+    tokens_saved_estimate: i64
+    bytes_per_token: u64
+    added_us_median: u64
+    /// What all the commands wrote, and what nephron made of it.
+    bytes_written_from: u64
+    bytes_written_to: u64
+    /// Outputs of lines the agent cuts itself, in none of the sums above: what it would have shown, and what it shows.
+    long_outputs: JsonSum
+    commands: Vec<JsonSum>
+    days: Vec<JsonSum>
+    not_read: Vec<JsonSum>
+    hook_lines_changed: u64
+    hook_lines_left_alone: u64
+    latest: Vec<JsonRun>
+}
+
+priv fn plain(name: str, s: Sum) -> JsonSum {
+    JsonSum { name: name.clone(), runs: s.runs, bytes_from: s.from, bytes_to: s.to, ran_us: s.ran_us, added_us: s.added_us }
+}
+
+priv fn as_json(r: Report) -> str {
+    let out = JsonReport {
+        since_ms: r.first, total: plain("total", r.all),
+        tokens_saved_estimate: saved(r.all) / BYTES_PER_TOKEN.to_i64(), bytes_per_token: BYTES_PER_TOKEN,
+        added_us_median: r.added_median_us, bytes_written_from: r.raw, bytes_written_to: r.shown,
+        long_outputs: plain("lines too long for the agent", r.long),
+        commands: [], days: [], not_read: [], hook_lines_changed: r.changed, hook_lines_left_alone: r.left, latest: [],
+    }
+    for row in r.commands { out.commands.push(plain(row.name, row.sum)) }
+    for row in r.days { out.days.push(plain(row.name, row.sum)) }
+    for row in r.passed { out.not_read.push(plain(row.name, row.sum)) }
+    let from = if r.last.len() > 50 { r.last.len() - 50 } else { 0 }
+    for i in from..r.last.len() {
+        let e = r.last[i]
+        out.latest.push(JsonRun {
+            at_ms: e.at, command: e.key.clone(), bytes_from: e.raw ?? 0, bytes_to: e.shown, ran_us: e.ran_us, added_us: e.added_us,
+            id: if e.id == "-" { .None } else { .Some(e.id.clone()) },
+        })
+    }
+    "${std.json.encode(out)}\n"
+}
+
+priv fn entry(at: i64, key: str, raw: Option<u64>, shown: u64) -> nephron.ledger.Entry {
+    nephron.ledger.Entry { at, key: key.clone(), raw, shown, ran_us: 10, added_us: 900, code: 0, id: "-" }
+}
+
+test "sums, with long outputs counted up to what an agent shows" {
+    let day0: i64 = 1766880000000
+    let r = report([
+        entry(day0, "rg", .Some(1000), 600), entry(day0 + 86400000, "git-diff", .Some(100000), 20000),
+        entry(day0 + 86400001, "rg", .Some(1000), 1000), entry(day0, "node", .None, 0),
+        entry(day0, nephron.ledger.HOOK_LEFT, .None, 0),
+    ], 0)
+    assert r.all.runs == 2 && r.all.from == 2000 && r.all.to == 1600 && r.raw == 102000
+    assert r.commands.len() == 1 && r.commands[0].sum.runs == 2
+    assert r.long.runs == 1 && r.long.from == 40000 && r.long.to == 20000
+    assert r.days.len() == 2 && r.days[0].name == "2025-12-28"
+    assert r.passed.len() == 1 && r.left == 1
+    let text = as_text(r)
+    assert text.contains("  output  2.0 KB from these commands became 1.6 KB: 400 B less, 20%\n  tokens  about 100 fewer")
+    assert text.contains("  1 output, 100.0 KB, of lines so long that the agent cuts them itself: it would have shown 40.0 KB of them, and shows 20.0 KB with nephron.\n")
+    assert report([entry(day0, "rg", .Some(1000), 600)], day0 + 1).all.runs == 0
+}
+
+test "what Claude Code would have shown as 2 KB is no saving" {
+    let e = entry(1766880000000, "git-diff", .Some(70841), 15546)
+    e.piped = true
+    let r = report([e], 0)
+    assert r.all.runs == 0 && r.long.from == 2200 && r.long.to == 15546 && r.long.runs == 1
+    assert as_text(r).contains("it would have shown 2.2 KB of them, and shows 15.5 KB with nephron") && !as_text(r).contains("By command")
+    assert counted(12000, "vitest", true) == 10000 && counted(12000, "rg", true) == 12000 && counted(12000, "vitest", false) == 12000
+    // "rg a && rg b": two outputs an agent shows whole, but not one after the other.
+    let one = entry(1766880000000, "rg", .Some(18980), 9000)
+    one.piped = true
+    one.group = 4242
+    let two = one.clone()
+    two.at += 40
+    let both = report([one.clone(), two.clone()], 0)
+    assert both.all.runs == 0 && both.long.from == 2200 && both.long.to == 18000 && both.long.runs == 2
+    two.raw = .Some(18979)
+    assert report([one.clone(), two.clone()], 0).long.from == 2200
+    two.raw = .Some(18980)
+    two.at += SAME_LINE_MS
+    assert report([one.clone(), two.clone()], 0).all.from == 37960
+    // The hook reads a line before it runs: what follows is of another one.
+    two.at = one.at + 40
+    let hook = entry(one.at + 20, nephron.ledger.HOOK_CHANGED, .None, 0)
+    hook.group = 4242
+    assert report([one.clone(), hook, two.clone()], 0).all.from == 37960
+}
+
+test "numbers as people read them" {
+    assert thousands(1234567) == "1,234,567" && thousands(999) == "999" && thousands(1000) == "1,000"
+    assert size(23587) == "23.5 KB" && size(12) == "12 B" && time(1234) == "1.2 ms"
+    assert percent(1000, 250) == "75%" && percent(1000, 957) == "4.3%" && percent(0, 0) == "0%" && percent(5, 9) == "+80%"
+}

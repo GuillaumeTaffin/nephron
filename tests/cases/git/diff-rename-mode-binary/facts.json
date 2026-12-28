@@ -1,0 +1,23 @@
+{
+ "must": [
+  [
+   "old mode 100644",
+   "100644 => 100755",
+   "new mode 100755"
+  ],
+  "src/stock.ts",
+  [
+   "Binary files a/logo.bin and b/logo.bin differ",
+   "logo.bin"
+  ],
+  "README.md",
+  "logo.bin",
+  "src/inventory.ts",
+  "export function countOf(sku: string): number {",
+  "const left = countOf(sku) - count;",
+  "export function inStock(sku: string): number {",
+  "const left = inStock(sku) - count;"
+ ],
+ "nice": [],
+ "note": "3 files, 4 changed lines; must = every changed file and every changed line. "
+}

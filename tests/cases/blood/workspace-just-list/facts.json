@@ -1,0 +1,17 @@
+{
+ "must": [
+  "check",
+  "test",
+  "build",
+  "run",
+  "light",
+  "names",
+  "show",
+  "slowest",
+  "blood",
+  "vendor",
+  "chartroom"
+ ],
+ "nice": [],
+ "note": "every recipe name"
+}

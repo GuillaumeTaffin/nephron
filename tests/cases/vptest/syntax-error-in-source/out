@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/log.test.ts (0 test)
+ ❯ packages/port/src/merge.test.ts (0 test)
+ ❯ packages/port/src/plan.test.ts (0 test)
+ ❯ packages/port/src/shift.test.ts (0 test)
+ ❯ packages/port/src/tide.test.ts (0 test)
+ ❯ packages/port/src/pilot.test.ts (0 test)
+ ❯ packages/port/src/queue.test.ts (0 test)
+ ❯ packages/port/src/invoice.test.ts (0 test)
+ ❯ packages/port/src/weather.test.ts (0 test)
+ ❯ packages/port/src/clock.test.ts (0 test)
+ ❯ packages/port/src/tariff.test.ts (0 test)
+ ❯ packages/port/src/moves.test.ts (0 test)
+
+ Test Files  12 failed | 13 passed (25)
+      Tests  150 passed (150)
+   Start at  15:14:38
+   Duration  2.22s (tests 67%, transform 13%, import 12%, worker 8%)
+
+    Isolate  25 workers spawned · ~118ms startup each (spawn + environment, per file)
+             at least ~864ms faster with isolate: false — reuses workers across files instead of one per file
+

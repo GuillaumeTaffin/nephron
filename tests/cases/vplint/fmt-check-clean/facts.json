@@ -1,0 +1,9 @@
+{
+ "must": [
+  "All matched files use the correct format"
+ ],
+ "nice": [
+  "155 files"
+ ],
+ "note": ""
+}

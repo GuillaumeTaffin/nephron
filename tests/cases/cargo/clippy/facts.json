@@ -1,0 +1,17 @@
+{
+ "must": [
+  "unneeded `return` statement",
+  "src/lib.rs:32:118",
+  "length comparison to zero",
+  "src/lib.rs:32:38",
+  "the loop variable `i` is only used to index `v`",
+  "src/lib.rs:32:92"
+ ],
+ "nice": [
+  "needless_return",
+  "len_zero",
+  "needless_range_loop",
+  "v.is_empty()"
+ ],
+ "note": "exit 0"
+}

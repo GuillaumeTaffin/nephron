@@ -1,0 +1,6 @@
+query-v2 test scope=workspace
+tally.a share is in percent (depth 0, Direct) native
+tally.an empty text has nothing (depth 0, Direct) native
+tally.counts lines (depth 0, Direct) native
+tally.counts words (depth 0, Direct) native
+ok listed=4 picked=4 executed=0 passed=0 failed=0 skipped=0 refused=0

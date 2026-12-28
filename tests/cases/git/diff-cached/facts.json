@@ -1,0 +1,15 @@
+{
+ "must": [
+  "new file mode",
+  "rename from src/stock.ts",
+  "rename to src/inventory.ts",
+  "src/api/refunds.ts",
+  "src/cart.ts",
+  "src/inventory.ts",
+  "export {}",
+  "readonly id: string;",
+  "readonly sku: string;"
+ ],
+ "nice": [],
+ "note": "3 files, 3 changed lines; must = every changed file and every changed line. "
+}

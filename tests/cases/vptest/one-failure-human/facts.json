@@ -1,0 +1,23 @@
+{
+ "must": [
+  "packages/port/src/notice.test.ts",
+  "has room for 64 letters",
+  [
+   "Fog over the outer roads: ferries to F\u00f6hr sail every second hour",
+   "Fog over the outer roads: ferries to F\u00f6hr sail every\u001b[7m second hour\u001b[27m"
+  ],
+  [
+   "Fog over the outer roads: ferries to F\u00f6hr sail every\u2026",
+   "Fog over the outer roads: ferries to F\u00f6hr sail every\u001b[7m\u2026\u001b[27m"
+  ],
+  "1 failed",
+  "279 passed"
+ ],
+ "nice": [
+  [
+   "notice.test.ts:8:33",
+   "notice.test.ts:\u001b[2m8:33"
+  ]
+ ],
+ "note": "exit 1, colour codes; file and test name are cut by codes on the FAIL line but whole elsewhere"
+}

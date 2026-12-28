@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 shop.e2e.ts:9:3 › the shop › has a title (170ms)
+  ✓  2 shop.e2e.ts:12:3 › the shop › adds a mug (160ms)
+  ✓  3 shop.e2e.ts:16:3 › the shop › shows the mugs (96ms)
+
+  3 passed (1.4s)

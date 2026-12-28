@@ -1,0 +1,29 @@
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/crane/src/fake.test.ts > crane contract: fake, brakes: on
+ FAIL  packages/crane/src/fake.test.ts > crane contract: fake, brakes: off
+Error: ENOENT: no such file or directory, mkdtemp '/work/account/.cache/crane-contract-XXXXXX'
+ ❯ packages/crane/src/contract.ts:37:17
+     35|       journals = folder("crane-contract").path;
+     36|       // The archive of a real crane is on the disk of the account, no…
+     37|       archive = mkdtempSync(join(homedir(), ".cache", "crane-contract-…
+       |                 ^
+     38|     });
+     39|     afterAll(() => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/crane/src/fake.test.ts > crane contract: fake, brakes: on
+ FAIL  packages/crane/src/fake.test.ts > crane contract: fake, brakes: off
+Error: ENOENT: no such file or directory, lstat ''
+ ❯ packages/crane/src/contract.ts:41:7
+     39|     afterAll(() => {
+     40|       rmSync(journals, { recursive: true });
+     41|       rmSync(archive, { recursive: true });
+       |       ^
+     42|     });
+     43|     beforeEach(() => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

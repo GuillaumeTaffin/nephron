@@ -1,0 +1,9 @@
+[access] rejected use_after_move: use of moved value `v` (moved at expr 2) — `.clone()` `v` before moving it (tally:tally.twice) at src/tally.blood:31:59 (expr 4)
+  --> src/tally.blood:31:59
+   |
+31 | fn twice(move v: Vec<i64>) -> i64 { eat(move v); eat(move v); 1 }
+ at src/tally.blood:31:46 (expr 2): `v` moved here
+  --> src/tally.blood:31:46
+   |
+31 | fn twice(move v: Vec<i64>) -> i64 { eat(move v); eat(move v); 1 }
+error: 1 definition(s) refused

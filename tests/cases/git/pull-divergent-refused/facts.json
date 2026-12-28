@@ -1,0 +1,16 @@
+{
+ "must": [
+  "divergent branches",
+  [
+   "Need to specify how to reconcile",
+   "--rebase"
+  ]
+ ],
+ "nice": [
+  "git config pull.rebase false",
+  "--no-rebase",
+  "--ff-only",
+  "c6f0842"
+ ],
+ "note": "exit 128: nothing was merged"
+}

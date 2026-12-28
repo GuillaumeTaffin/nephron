@@ -1,0 +1,78 @@
+/// Small steps over the text of a chart: `Fl(2) W 10s 25m 18M`.
+namespace lights
+
+/// A failure to read a light, with the place in the text.
+pub struct Unreadable {
+    at: u64
+    want: str
+}
+
+/// What separates two parts: a space, a tab, a dot in the middle, a no-break space.
+pub fn is_gap(c: u32) -> bool {
+    match c {
+        32 | 160 | 183 | 8239 => true
+        _ => c >= 9 && c <= 13
+    }
+}
+
+pub fn is_digit(c: u32) -> bool { c >= '0' && c <= '9' }
+
+/// The characters of a text, so that a place is one number.
+pub fn letters(text: str) -> Vec<u32> {
+    let all: Vec<u32> = []
+    for c: u32 in text.chars() { all.push(c) }
+    all
+}
+
+/// Where the text starts and ends without the gaps around it.
+pub fn bounds(chars: Vec<u32>) -> (u64, u64) {
+    let start: u64 = 0
+    let end = chars.len()
+    while start < end && is_gap(chars[start]) { start += 1 }
+    while end > start && is_gap(chars[end - 1]) { end -= 1 }
+    (start, end)
+}
+
+/// The first place after `from` that is not a gap.
+pub fn after_gaps(chars: Vec<u32>, from: u64) -> u64 {
+    let at = from
+    while at < chars.len() && is_gap(chars[at]) { at += 1 }
+    at
+}
+
+/// The end of the word that starts at `from`.
+pub fn word_end(chars: Vec<u32>, from: u64) -> u64 {
+    let at = from
+    while at < chars.len() {
+        if is_gap(chars[at]) { break }
+        at += 1
+    }
+    at
+}
+
+/// The words of a light. What stands in brackets stays with its word.
+pub fn words(text: str) -> Vec<str> {
+    let chars = letters(text)
+    let found: Vec<str> = []
+    let at = after_gaps(chars, 0)
+    while at < chars.len() {
+        let end = word_end(chars, at)
+        let word = ""
+        for i in at..end { word.push_scalar(chars[i]) }
+        found.push(word)
+        at = after_gaps(chars, end)
+    }
+    found
+}
+
+/// Where the last word before `end` starts.
+pub fn last_word(chars: Vec<u32>, end: u64) -> u64 {
+    let at = end
+    while at > 0 && !is_gap(chars[at - 1]) { at -= 1 }
+    at
+}
+
+/// Whether a word can end here: at a gap, a comma or the end of a line.
+pub fn is_stop(c: u32) -> bool {
+    is_gap(c) || c == ',' || c == ';' || c == '\u{2014}'
+}

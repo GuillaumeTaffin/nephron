@@ -1,0 +1,1 @@
+tree packages/shared apps/marketing -I node_modules

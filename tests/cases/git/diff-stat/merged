@@ -1,0 +1,6 @@
+ src/api/refunds.ts             | 1 +
+ src/cart.ts                    | 3 ++-
+ src/{stock.ts => inventory.ts} | 0
+ src/price.ts                   | 2 +-
+ src/tax.ts                     | 6 ------
+ 5 files changed, 4 insertions(+), 8 deletions(-)

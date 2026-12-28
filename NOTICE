@@ -1,0 +1,8 @@
+nephron
+Copyright 2026 Guillaume Taffin
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Parts of Blood's standard library are built into the program, and the tests show
+captured output of other projects. Their notices are in THIRD-PARTY.md, and the
+texts of their licences in licences/ and tests/licences/.

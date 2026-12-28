@@ -1,0 +1,285 @@
+/// `nephron init claude|codex`: adds the hook to the agent's settings, and takes it away again.
+/// The file keeps every other setting, and a copy of it stays next to it.
+namespace nephron.init
+
+struct Asked {
+    codex: bool = false
+    dry: bool = false
+    undo: bool = false
+    file: str = ""
+    /// The file was given, not worked out.
+    named: bool = false
+}
+
+const HELP: str = """
+    nephron init claude|codex [--dry-run] [--undo] [--file <path>]
+
+      claude       adds a hook to ~/.claude/settings.json, and lets Claude Code run `nephron pipe` and `nephron show`
+      codex        adds a hook to ~/.codex/hooks.json; Codex asks you to approve it in /hooks
+      --dry-run    shows the file as it would become, and writes nothing
+      --undo       takes out what init added, and nothing else
+      --file       another settings file, such as .claude/settings.local.json of one repository
+
+    """
+
+pub fn main(args: Vec<std.bytes.Bytes>) -> u8 needs { nephron.World } {
+    let asked = Asked {}
+    let agent = ""
+    let i: u64 = 1
+    while i < args.len() {
+        let word = std.text.from_utf8_lossy(args[i].view_of())
+        match word {
+            "--dry-run" => asked.dry = true,
+            "--undo" => asked.undo = true,
+            "--file" if i + 1 < args.len() => {
+                i += 1
+                asked.named = true
+                asked.file = std.text.from_utf8_lossy(args[i].view_of())
+            },
+            "claude" | "codex" if agent == "" => agent = word,
+            "--help" | "-h" => return nephron.say(HELP),
+            _ => return nephron.complain("init does not know `$word`\n$HELP"),
+        }
+        i += 1
+    }
+    if agent == "" { return nephron.complain("init needs the agent\n$HELP") }
+    asked.codex = agent == "codex"
+    if asked.file == "" {
+        let home = std.sys.Env.var_non_empty(if asked.codex { "CODEX_HOME" } else { "CLAUDE_CONFIG_DIR" })
+            ?? "${std.sys.Env.var_non_empty("HOME") ?? ""}/${if asked.codex { ".codex" } else { ".claude" }}"
+        asked.file = "$home/${if asked.codex { "hooks.json" } else { "settings.json" }}"
+    }
+    let me = nephron.hook.me()
+    if nephron.quoted(me) != me { return nephron.complain("the path of nephron, $me, has characters a shell reads otherwise: install it elsewhere") }
+    apply(asked, me)
+}
+
+priv fn apply(asked: Asked, me: str) -> u8 needs { nephron.World } {
+    // A settings file is often a link into a folder of dotfiles: the file it names is the one to change.
+    let path = asked.file.clone()
+    for _ in 0..8u64 {
+        let to = std.sys.Fs.read_link(path) catch { std.sys.IoError { .. } => break }
+        path = if to.starts_with("/") { to } else { "${std.path.parent(path) catch { NotFound { .. } => "." }}/$to" }
+    }
+    let here = std.sys.Fs.exists(path) ?? false
+    let old = if here {
+        std.sys.Fs.read_text(path) catch { std.sys.IoError { .. } | std.Malformed { .. } => return nephron.complain("cannot read $path") }
+    } else { "" }
+    let settings = if std.text.trim(old).len() == 0 { std.json.object().finish() } else {
+        std.json.Value.parse(old) catch { std.json.Bad { .. } => return nephron.complain("$path is not plain JSON: nothing was changed") }
+    }
+    if !settings.is_object() { return nephron.complain("$path does not hold settings: nothing was changed") }
+    let new = if asked.undo { without(settings) } else { with_nephron(without(settings), me, asked.codex) }
+    if alike(new, settings) {
+        return nephron.say(if asked.undo { "Nothing of nephron in $path.\n" } else { "$path has nephron already.\n" })
+    }
+    let text = if asked.undo { as_it_was(path, settings, me, asked.codex) } else { "" }
+    if text == "" { text = "${std.json.format_pretty(new.encode()) catch { std.json.Bad { .. } => return nephron.complain("cannot write these settings") }}\n" }
+    if asked.dry {
+        nephron.say("$path would become:\n\n$text\nNothing was written.\n")
+        return 0
+    }
+    let copy = "$path.before-nephron-${nephron.now_ms()}"
+    let wrote = try {
+        if here { std.os.save_atomic(copy, old)? } else {
+            std.sys.Fs.make_dir_all(std.path.parent(path) catch { NotFound { .. } => "." })?
+        }
+        std.os.save_atomic(path, text)?
+        true
+    } catch { std.sys.IoError { .. } | std.os.Errno { .. } => false }
+    if !wrote { return nephron.complain("cannot write $path: nothing was changed") }
+    let out = if asked.undo { "Took nephron out of $path.\n" } else { "Added nephron to $path.\n" }
+    if here { out.push("The file as it was: $copy\n") }
+    if !asked.undo {
+        out.push(if asked.codex { "Now open Codex and approve the hook in /hooks: until then it is not used, and nothing says so.\n" } else { "Sessions started from now on use it. `nephron gain` tells what it saves.\n" })
+        out.push("To take it out: nephron init ${if asked.codex { "codex" } else { "claude" }} --undo${if asked.named { " --file ${asked.file}" } else { "" }}\n")
+    }
+    nephron.say(out)
+}
+
+/// The copy init made, to the byte, when all that changed since is what init did. Else nothing.
+priv fn as_it_was(path: str, settings: std.json.Value, me: str, codex: bool) -> str needs { nephron.World } {
+    let above = std.path.parent(path) catch { NotFound { .. } => "." }
+    let folder = if above == "" { "." } else { above }
+    let start = "${nephron.route.program(path)}.before-nephron-"
+    let found = ""
+    let last = ""
+    for entry in std.sys.Fs.list(folder) catch { std.sys.IoError { .. } => return "" } {
+        // The name ends in the time of the copy, in milliseconds: the last one counts.
+        if !entry.name.starts_with(start) || entry.name.len() != start.len() + 13 || !nephron.text.all_digits(entry.name[start.len()..]) || entry.name <= last { continue }
+        let text = std.sys.Fs.read_text("$folder/${entry.name}") catch { std.sys.IoError { .. } | std.Malformed { .. } => continue }
+        let old = std.json.Value.parse(text) catch { std.json.Bad { .. } => continue }
+        if old.is_object() && without(old) == old && alike(with_nephron(old, me, codex), settings) {
+            found = text
+            last = entry.name.clone()
+        }
+    }
+    found
+}
+
+/// The same settings, in whatever order they stand.
+priv fn alike(a: std.json.Value, b: std.json.Value) -> bool {
+    if a is .List { items } {
+        let .List { items: others } = b else { return false }
+        if items.len() != others.len() { return false }
+        for i in 0..items.len() { if !alike(items[i], others[i]) { return false } }
+        return true
+    }
+    let .Object { keys, values } = a else { return a == b }
+    if !b.is_object() || a.len() != b.len() { return false }
+    for i in 0..keys.len() {
+        let .Some(other) = get(b, keys[i]) else { return false }
+        if !alike(values[i], other) { return false }
+    }
+    true
+}
+
+/// Whether a program is nephron, under its name or one such as `nephron-0.2`. `nephron-report` is somebody else's.
+priv fn called_nephron(name: str) -> bool {
+    let own = "nephron"
+    if !name.starts_with(own) { return false }
+    for i in own.len()..name.len() { if !(std.text.is_ascii_digit(name.byte(i)) || name.byte(i) is '-' | '.' | '_') { return false } }
+    true
+}
+
+/// What init adds, a hook or a rule: its words after one program, nephron, and nothing before it.
+priv fn is_ours(v: std.json.Value) -> bool {
+    let command = match v {
+        .Str { value } => if value.starts_with("Bash(") { value[5..].clone() } else { "" },
+        .Object { .. } => (get(v, "command") ?? std.json.Value.Null).as_str() ?? "",
+        _ => "",
+    }
+    for end in if v is .Object { .. } { [" hook claude", " hook codex"] } else { [" pipe:*)", " show:*)"] } {
+        if command.ends_with(end) {
+            let program = command[..command.len() - end.len()].clone()
+            return !program.contains(" ") && called_nephron(nephron.route.program(program))
+        }
+    }
+    false
+}
+
+/// What the changed lines say around a filter, so that the exit of the command is not lost.
+const PIPEFAIL: str = "Bash(set -o pipefail)"
+const PIPEFAIL_OFF: str = "Bash(set +o pipefail)"
+
+priv fn get(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    (try v.get(key)).ok()
+}
+
+/// `v` with `key` set, in its place if it was there, at the end otherwise. Without it when `to` is nothing.
+priv fn set(v: std.json.Value, key: str, to: Option<std.json.Value>) -> std.json.Value {
+    let out = std.json.object()
+    let done = false
+    if v is .Object { keys, values } {
+        for i in 0..keys.len() {
+            if keys[i] != key {
+                out.push(keys[i], values[i].clone())
+            } else if to is .Some(x) {
+                if !done { out.push(key, x) }
+                done = true
+            }
+        }
+    }
+    if !done { if to is .Some(x) { out.push(key, x) } }
+    out.finish()
+}
+
+priv fn items(v: Option<std.json.Value>) -> Vec<std.json.Value> {
+    let out: Vec<std.json.Value> = []
+    if v is .Some(x) { if x is .List { items } { for i in 0..items.len() { out.push(items[i].clone()) } } }
+    out
+}
+
+priv fn list(v: Vec<std.json.Value>) -> std.json.Value {
+    let text = "["
+    for i in 0..v.len() {
+        if i > 0 { text.push(",") }
+        text.push(v[i].encode())
+    }
+    text.push("]")
+    std.json.Value.parse(text) catch { std.json.Bad { .. } => .Null }
+}
+
+/// The settings without anything init added, and without the lists that leaves empty.
+priv fn without(settings: std.json.Value) -> std.json.Value {
+    let out = settings.clone()
+    if get(out, "hooks") is .Some(hooks) {
+        let groups: Vec<std.json.Value> = []
+        let had = false
+        for group in items(get(hooks, "PreToolUse")) {
+            let kept: Vec<std.json.Value> = []
+            let gone = false
+            for one in items(get(group, "hooks")) { if is_ours(one) { gone = true } else { kept.push(one.clone()) } }
+            if !gone {
+                groups.push(group.clone())
+            } else {
+                had = true
+                if kept.len() > 0 { groups.push(set(group, "hooks", .Some(list(kept)))) }
+            }
+        }
+        if had {
+            let left = set(hooks, "PreToolUse", if groups.len() > 0 { .Some(list(groups)) } else { .None })
+            out = set(out, "hooks", if left.len() > 0 { .Some(left) } else { .None })
+        }
+    }
+    if get(out, "permissions") is .Some(permissions) {
+        let kept: Vec<std.json.Value> = []
+        let had = false
+        for one in items(get(permissions, "allow")) {
+            if !is_ours(one) {
+                kept.push(one.clone())
+                continue
+            }
+            if !had {
+                // init put these two in front of the first. The same ones further up are the user's.
+                for rule in [PIPEFAIL_OFF, PIPEFAIL] {
+                    if kept.len() > 0 && (kept[kept.len() - 1].as_str() ?? "") == rule { kept.truncate(kept.len() - 1) }
+                }
+            }
+            had = true
+        }
+        if had {
+            let left = set(permissions, "allow", if kept.len() > 0 { .Some(list(kept)) } else { .None })
+            out = set(out, "permissions", if left.len() > 0 { .Some(left) } else { .None })
+        }
+    }
+    out
+}
+
+priv fn with_nephron(settings: std.json.Value, me: str, codex: bool) -> std.json.Value {
+    let agent = if codex { "codex" } else { "claude" }
+    let group = std.json.Value.parse("{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":${std.json.encode("$me hook $agent")},\"timeout\":5}]}") catch { std.json.Bad { .. } => return settings.clone() }
+    let hooks = get(settings, "hooks") ?? std.json.object().finish()
+    let groups = items(get(hooks, "PreToolUse"))
+    groups.push(group)
+    let out = set(settings, "hooks", .Some(set(hooks, "PreToolUse", .Some(list(groups)))))
+    if codex { return out }
+    let permissions = get(out, "permissions") ?? std.json.object().finish()
+    let allow = items(get(permissions, "allow"))
+    // `nephron pipe` only reads what is piped to it, and `nephron show` only what nephron kept: neither runs anything.
+    for rule in [PIPEFAIL, PIPEFAIL_OFF, "Bash($me pipe:*)", "Bash(nephron show:*)", "Bash($me show:*)"] {
+        allow.push(std.json.Value.Str { value: rule.clone() })
+    }
+    set(out, "permissions", .Some(set(permissions, "allow", .Some(list(allow)))))
+}
+
+test "what init adds, undo takes out, and nothing else" {
+    let mine = "{\"model\":\"opus\",\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"/x/guard\"}]}],\"Stop\":[]},\"permissions\":{\"deny\":[\"Bash(git push:*)\"],\"allow\":[\"Bash(ls:*)\"]},\"n\":1.50}"
+    let before = std.json.Value.parse(mine)?
+    let after = with_nephron(before, "/b/nephron", false)
+    let text = after.encode()
+    assert text.contains("/x/guard") && text.contains("/b/nephron hook claude") && text.contains("Bash(/b/nephron pipe:*)") && text.contains("1.50")
+    assert without(after) == before
+    let none = std.json.Value.parse("{}")?
+    assert without(with_nephron(none, "/b/nephron", false)) == none
+    assert without(with_nephron(none, "/b/nephron", true)) == none
+    assert !with_nephron(none, "/b/nephron", true).encode().contains("permissions")
+    // Rules of the user's own that nephron needs too, and a program of another name.
+    let same = std.json.Value.parse("{\"permissions\":{\"allow\":[\"Bash(set -o pipefail)\",\"Bash(set +o pipefail)\"]}}")?
+    for me in ["/b/nephron", "/b/nephron-0.2", "nephron"] {
+        assert without(with_nephron(same, me, false)) == same
+        assert with_nephron(without(with_nephron(same, me, false)), me, false) == with_nephron(same, me, false)
+    }
+    let other = std.json.Value.parse("{\"permissions\":{\"allow\":[\"Bash(rtk show:*)\",\"Bash(/b/notnephron pipe:*)\"]}}")?
+    assert without(other) == other
+}

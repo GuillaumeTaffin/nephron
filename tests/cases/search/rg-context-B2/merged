@@ -1,0 +1,363 @@
+apps/server/src/workspaceEntries.ts-301-        } catch (error) {
+apps/server/src/workspaceEntries.ts-302-          if (!relativeDir) {
+apps/server/src/workspaceEntries.ts:303:            throw new Error(
+--
+apps/server/src/codexAppServerManager.ts-464-  }
+apps/server/src/codexAppServerManager.ts-465-
+apps/server/src/codexAppServerManager.ts:466:  throw new Error("User input answers must be strings or arrays of strings.");
+--
+apps/server/src/codexAppServerManager.ts-685-        this.readString(threadOpenRecord, "threadId");
+apps/server/src/codexAppServerManager.ts-686-      if (!threadIdRaw) {
+apps/server/src/codexAppServerManager.ts:687:        throw new Error(`${threadOpenMethod} response did not include a thread id.`);
+--
+apps/server/src/codexAppServerManager.ts-727-        });
+apps/server/src/codexAppServerManager.ts-728-      }
+apps/server/src/codexAppServerManager.ts:729:      throw new Error(message, { cause: error });
+--
+apps/server/src/codexAppServerManager.ts-753-    }
+apps/server/src/codexAppServerManager.ts-754-    if (turnInput.length === 0) {
+apps/server/src/codexAppServerManager.ts:755:      throw new Error("Turn input must include text or attachments.");
+--
+apps/server/src/codexAppServerManager.ts-762-    });
+apps/server/src/codexAppServerManager.ts-763-    if (!providerThreadId) {
+apps/server/src/codexAppServerManager.ts:764:      throw new Error("Session is missing provider resume thread id.");
+--
+apps/server/src/codexAppServerManager.ts-814-    const turnIdRaw = this.readString(turn, "id");
+apps/server/src/codexAppServerManager.ts-815-    if (!turnIdRaw) {
+apps/server/src/codexAppServerManager.ts:816:      throw new Error("turn/start response did not include a turn id.");
+--
+apps/server/src/codexAppServerManager.ts-862-    });
+apps/server/src/codexAppServerManager.ts-863-    if (!providerThreadId) {
+apps/server/src/codexAppServerManager.ts:864:      throw new Error("Session is missing a provider resume thread id.");
+--
+apps/server/src/codexAppServerManager.ts-880-    });
+apps/server/src/codexAppServerManager.ts-881-    if (!providerThreadId) {
+apps/server/src/codexAppServerManager.ts:882:      throw new Error("Session is missing a provider resume thread id.");
+apps/server/src/codexAppServerManager.ts-883-    }
+apps/server/src/codexAppServerManager.ts-884-    if (!Number.isInteger(numTurns) || numTurns < 1) {
+apps/server/src/codexAppServerManager.ts:885:      throw new Error("numTurns must be an integer >= 1.");
+--
+apps/server/src/codexAppServerManager.ts-905-    const pendingRequest = context.pendingApprovals.get(requestId);
+apps/server/src/codexAppServerManager.ts-906-    if (!pendingRequest) {
+apps/server/src/codexAppServerManager.ts:907:      throw new Error(`Unknown pending approval request: ${requestId}`);
+--
+apps/server/src/codexAppServerManager.ts-943-    const pendingRequest = context.pendingUserInputs.get(requestId);
+apps/server/src/codexAppServerManager.ts-944-    if (!pendingRequest) {
+apps/server/src/codexAppServerManager.ts:945:      throw new Error(`Unknown pending user input request: ${requestId}`);
+--
+apps/server/src/codexAppServerManager.ts-1021-    const context = this.sessions.get(threadId);
+apps/server/src/codexAppServerManager.ts-1022-    if (!context) {
+apps/server/src/codexAppServerManager.ts:1023:      throw new Error(`Unknown session for thread: ${threadId}`);
+--
+apps/server/src/codexAppServerManager.ts-1025-
+apps/server/src/codexAppServerManager.ts-1026-    if (context.session.status === "closed") {
+apps/server/src/codexAppServerManager.ts:1027:      throw new Error(`Session is closed for thread: ${threadId}`);
+--
+apps/server/src/codexAppServerManager.ts-1300-    const encoded = JSON.stringify(message);
+apps/server/src/codexAppServerManager.ts-1301-    if (!context.child.stdin.writable) {
+apps/server/src/codexAppServerManager.ts:1302:      throw new Error("Cannot write to codex app-server stdin.");
+--
+apps/server/src/codexAppServerManager.ts-1372-      this.readString(thread, "id") ?? this.readString(responseRecord, "threadId");
+apps/server/src/codexAppServerManager.ts-1373-    if (!threadIdRaw) {
+apps/server/src/codexAppServerManager.ts:1374:      throw new Error(`${method} response did not include a thread id.`);
+--
+apps/server/src/codexAppServerManager.ts-1547-      lower.includes("not found")
+apps/server/src/codexAppServerManager.ts-1548-    ) {
+apps/server/src/codexAppServerManager.ts:1549:      throw new Error(`Codex CLI (${input.binaryPath}) is not installed or not executable.`);
+apps/server/src/codexAppServerManager.ts-1550-    }
+apps/server/src/codexAppServerManager.ts:1551:    throw new Error(
+--
+apps/server/src/codexAppServerManager.ts-1558-  if (result.status !== 0) {
+apps/server/src/codexAppServerManager.ts-1559-    const detail = stderr.trim() || stdout.trim() || `Command exited with code ${result.status}.`;
+apps/server/src/codexAppServerManager.ts:1560:    throw new Error(`Codex CLI version check failed. ${detail}`);
+--
+apps/server/src/codexAppServerManager.ts-1563-  const parsedVersion = parseCodexCliVersion(`${stdout}\n${stderr}`);
+apps/server/src/codexAppServerManager.ts-1564-  if (parsedVersion && !isCodexCliVersionSupported(parsedVersion)) {
+apps/server/src/codexAppServerManager.ts:1565:    throw new Error(formatCodexCliUpgradeMessage(parsedVersion));
+--
+apps/server/src/orchestration/decider.projectScripts.test.ts-270-    const singleResult = Array.isArray(result) ? null : result;
+apps/server/src/orchestration/decider.projectScripts.test.ts-271-    if (singleResult === null) {
+apps/server/src/orchestration/decider.projectScripts.test.ts:272:      throw new Error("Expected a single runtime-mode-set event.");
+--
+apps/server/src/orchestration/decider.projectScripts.test.ts-349-    const singleResult = Array.isArray(result) ? null : result;
+apps/server/src/orchestration/decider.projectScripts.test.ts-350-    if (singleResult === null) {
+apps/server/src/orchestration/decider.projectScripts.test.ts:351:      throw new Error("Expected a single interaction-mode-set event.");
+--
+packages/contracts/src/providerRuntime.test.ts-27-    expect(parsed.type).toBe("turn.plan.updated");
+packages/contracts/src/providerRuntime.test.ts-28-    if (parsed.type !== "turn.plan.updated") {
+packages/contracts/src/providerRuntime.test.ts:29:      throw new Error("expected turn.plan.updated");
+--
+packages/contracts/src/providerRuntime.test.ts-48-    expect(parsed.type).toBe("turn.proposed.completed");
+packages/contracts/src/providerRuntime.test.ts-49-    if (parsed.type !== "turn.proposed.completed") {
+packages/contracts/src/providerRuntime.test.ts:50:      throw new Error("expected turn.proposed.completed");
+--
+packages/contracts/src/providerRuntime.test.ts-85-    expect(parsed.type).toBe("user-input.requested");
+packages/contracts/src/providerRuntime.test.ts-86-    if (parsed.type !== "user-input.requested") {
+packages/contracts/src/providerRuntime.test.ts:87:      throw new Error("expected user-input.requested");
+--
+packages/contracts/src/providerRuntime.test.ts-109-    expect(parsed.type).toBe("user-input.resolved");
+packages/contracts/src/providerRuntime.test.ts-110-    if (parsed.type !== "user-input.resolved") {
+packages/contracts/src/providerRuntime.test.ts:111:      throw new Error("expected user-input.resolved");
+--
+packages/shared/src/shell.test.ts-41-    expect(firstCall).toBeDefined();
+packages/shared/src/shell.test.ts-42-    if (!firstCall) {
+packages/shared/src/shell.test.ts:43:      throw new Error("Expected execFile to be called");
+--
+packages/shared/src/logging.ts-18-  constructor(options: RotatingFileSinkOptions) {
+packages/shared/src/logging.ts-19-    if (options.maxBytes < 1) {
+packages/shared/src/logging.ts:20:      throw new Error(`maxBytes must be >= 1 (received ${options.maxBytes})`);
+packages/shared/src/logging.ts-21-    }
+packages/shared/src/logging.ts-22-    if (options.maxFiles < 1) {
+packages/shared/src/logging.ts:23:      throw new Error(`maxFiles must be >= 1 (received ${options.maxFiles})`);
+--
+packages/shared/src/logging.ts-52-      this.currentSize = this.readCurrentSize();
+packages/shared/src/logging.ts-53-      if (this.throwOnError) {
+packages/shared/src/logging.ts:54:        throw new Error(`Failed to write log chunk to ${this.filePath}`);
+--
+packages/shared/src/logging.ts-80-      this.currentSize = this.readCurrentSize();
+packages/shared/src/logging.ts-81-      if (this.throwOnError) {
+packages/shared/src/logging.ts:82:        throw new Error(`Failed to rotate log file ${this.filePath}`);
+--
+packages/shared/src/logging.ts-97-    } catch {
+packages/shared/src/logging.ts-98-      if (this.throwOnError) {
+packages/shared/src/logging.ts:99:        throw new Error(`Failed to prune log backups for ${this.filePath}`);
+--
+apps/server/src/workspaceEntries.chunking.test.ts-65-      }
+apps/server/src/workspaceEntries.chunking.test.ts-66-
+apps/server/src/workspaceEntries.chunking.test.ts:67:      throw new Error(`Unexpected command: git ${args.join(" ")}`);
+--
+apps/server/src/wsServer.test.ts-135-      const existing = this.sessions.get(this.key(input.threadId, terminalId));
+apps/server/src/wsServer.test.ts-136-      if (!existing) {
+apps/server/src/wsServer.test.ts:137:        throw new Error(`Unknown terminal thread: ${input.threadId}`);
+--
+apps/server/src/wsServer.test.ts-299-  const take = async (remaining: number): Promise<WsPush> => {
+apps/server/src/wsServer.test.ts-300-    if (remaining <= 0) {
+apps/server/src/wsServer.test.ts:301:      throw new Error(`Timed out waiting for push on ${channel}`);
+--
+apps/server/src/wsServer.test.ts-348-    const compiled = compileResolvedKeybindingRule(binding);
+apps/server/src/wsServer.test.ts-349-    if (!compiled) {
+apps/server/src/wsServer.test.ts:350:      throw new Error(`Unexpected invalid keybinding in test setup: ${binding.command}`);
+--
+apps/server/src/wsServer.test.ts-400-  ): Promise<Http.Server> {
+apps/server/src/wsServer.test.ts-401-    if (serverScope) {
+apps/server/src/wsServer.test.ts:402:      throw new Error("Test server is already running");
+--
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-127-    }
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-128-    if (Date.now() >= deadline) {
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts:129:      throw new Error("Timed out waiting for thread state.");
+--
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-149-    }
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-150-    if (Date.now() >= deadline) {
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts:151:      throw new Error("Timed out waiting for orchestration event.");
+--
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-196-    }
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-197-    if (Date.now() >= deadline) {
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts:198:      throw new Error(`Timed out waiting for git ref '${ref}'.`);
+--
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-866-      }
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts-867-      if (Date.now() >= deadline) {
+apps/server/src/orchestration/Layers/CheckpointReactor.test.ts:868:        throw new Error("Timed out waiting for rollbackConversation calls.");
+--
+apps/server/src/orchestration/Layers/ProviderCommandReactor.test.ts-49-    }
+apps/server/src/orchestration/Layers/ProviderCommandReactor.test.ts-50-    if (Date.now() >= deadline) {
+apps/server/src/orchestration/Layers/ProviderCommandReactor.test.ts:51:      throw new Error("Timed out waiting for expectation.");
+--
+apps/server/src/orchestration/Layers/ProviderRuntimeIngestion.test.ts-96-    }
+apps/server/src/orchestration/Layers/ProviderRuntimeIngestion.test.ts-97-    if (Date.now() >= deadline) {
+apps/server/src/orchestration/Layers/ProviderRuntimeIngestion.test.ts:98:      throw new Error("Timed out waiting for thread state");
+--
+apps/server/src/codexAppServerManager.test.ts-296-
+apps/server/src/codexAppServerManager.test.ts-297-    const processCwd = vi.spyOn(process, "cwd").mockImplementation(() => {
+apps/server/src/codexAppServerManager.test.ts:298:      throw new Error("cwd missing");
+--
+apps/server/src/codexAppServerManager.test.ts-341-      )
+apps/server/src/codexAppServerManager.test.ts-342-      .mockImplementation(() => {
+apps/server/src/codexAppServerManager.test.ts:343:        throw new Error(
+--
+apps/server/src/projectFaviconRoute.test.ts-45-  const address = server.address();
+apps/server/src/projectFaviconRoute.test.ts-46-  if (typeof address !== "object" || address === null) {
+apps/server/src/projectFaviconRoute.test.ts:47:    throw new Error("Expected server address to be an object");
+--
+apps/server/src/provider/Layers/ProviderHealth.test.ts-69-        if (joined === "--version") return { stdout: "codex 1.0.0\n", stderr: "", code: 0 };
+apps/server/src/provider/Layers/ProviderHealth.test.ts-70-        if (joined === "login status") return { stdout: "Logged in\n", stderr: "", code: 0 };
+apps/server/src/provider/Layers/ProviderHealth.test.ts:71:        throw new Error(`Unexpected args: ${joined}`);
+--
+apps/server/src/provider/Layers/ProviderHealth.test.ts-102-        const joined = args.join(" ");
+apps/server/src/provider/Layers/ProviderHealth.test.ts-103-        if (joined === "--version") return { stdout: "codex 0.36.0\n", stderr: "", code: 0 };
+apps/server/src/provider/Layers/ProviderHealth.test.ts:104:        throw new Error(`Unexpected args: ${joined}`);
+--
+apps/server/src/provider/Layers/ProviderHealth.test.ts-127-          return { stdout: "", stderr: "Not logged in. Run codex login.", code: 1 };
+apps/server/src/provider/Layers/ProviderHealth.test.ts-128-        }
+apps/server/src/provider/Layers/ProviderHealth.test.ts:129:        throw new Error(`Unexpected args: ${joined}`);
+--
+apps/server/src/provider/Layers/ProviderHealth.test.ts-153-          if (joined === "login status")
+apps/server/src/provider/Layers/ProviderHealth.test.ts-154-            return { stdout: "Not logged in\n", stderr: "", code: 1 };
+apps/server/src/provider/Layers/ProviderHealth.test.ts:155:          throw new Error(`Unexpected args: ${joined}`);
+--
+apps/server/src/provider/Layers/ProviderHealth.test.ts-178-          return { stdout: "", stderr: "error: unknown command 'login'", code: 2 };
+apps/server/src/provider/Layers/ProviderHealth.test.ts-179-        }
+apps/server/src/provider/Layers/ProviderHealth.test.ts:180:        throw new Error(`Unexpected args: ${joined}`);
+--
+apps/server/src/provider/Layers/EventNdjsonLogger.test.ts-13-  assert.notEqual(match, null);
+apps/server/src/provider/Layers/EventNdjsonLogger.test.ts-14-  if (!match) {
+apps/server/src/provider/Layers/EventNdjsonLogger.test.ts:15:    throw new Error(`invalid log line: ${line}`);
+--
+apps/server/src/provider/Layers/EventNdjsonLogger.test.ts-19-  const payload = match[3];
+apps/server/src/provider/Layers/EventNdjsonLogger.test.ts-20-  if (!observedAt || !stream || payload === undefined) {
+apps/server/src/provider/Layers/EventNdjsonLogger.test.ts:21:    throw new Error(`invalid log line: ${line}`);
+--
+apps/server/src/provider/Layers/CodexAdapter.test.ts-187-const sessionErrorManager = new FakeCodexManager();
+apps/server/src/provider/Layers/CodexAdapter.test.ts-188-sessionErrorManager.sendTurnImpl.mockImplementation(async () => {
+apps/server/src/provider/Layers/CodexAdapter.test.ts:189:  throw new Error("Unknown session: sess-missing");
+--
+apps/server/src/workspaceEntries.test.ts-26-  const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+apps/server/src/workspaceEntries.test.ts-27-  if (result.status !== 0) {
+apps/server/src/workspaceEntries.test.ts:28:    throw new Error(result.stderr || `git ${args.join(" ")} failed`);
+--
+apps/server/src/terminal/Layers/Manager.ts-442-        return;
+apps/server/src/terminal/Layers/Manager.ts-443-      }
+apps/server/src/terminal/Layers/Manager.ts:444:      throw new Error(
+--
+apps/server/src/terminal/Layers/Manager.ts-453-    const session = this.requireSession(input.threadId, input.terminalId);
+apps/server/src/terminal/Layers/Manager.ts-454-    if (!session.process || session.status !== "running") {
+apps/server/src/terminal/Layers/Manager.ts:455:      throw new Error(
+--
+apps/server/src/terminal/Layers/Manager.ts-643-            ? ` Tried shells: ${shellCandidates.map((candidate) => formatShellCandidate(candidate)).join(", ")}.`
+apps/server/src/terminal/Layers/Manager.ts-644-            : "";
+apps/server/src/terminal/Layers/Manager.ts:645:        throw new Error(`${detail}.${tried}`.trim());
+--
+apps/server/src/terminal/Layers/Manager.ts-1057-    } catch (error) {
+apps/server/src/terminal/Layers/Manager.ts-1058-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+apps/server/src/terminal/Layers/Manager.ts:1059:        throw new Error(`Terminal cwd does not exist: ${cwd}`, { cause: error });
+--
+apps/server/src/terminal/Layers/Manager.ts-1062-    }
+apps/server/src/terminal/Layers/Manager.ts-1063-    if (!stats.isDirectory()) {
+apps/server/src/terminal/Layers/Manager.ts:1064:      throw new Error(`Terminal cwd is not a directory: ${cwd}`);
+--
+apps/server/src/terminal/Layers/Manager.ts-1114-    const session = this.sessions.get(toSessionKey(threadId, terminalId));
+apps/server/src/terminal/Layers/Manager.ts-1115-    if (!session) {
+apps/server/src/terminal/Layers/Manager.ts:1116:      throw new Error(`Unknown terminal thread: ${threadId}, terminal: ${terminalId}`);
+--
+apps/server/src/terminal/Layers/BunPTY.ts-27-  write(data: string): void {
+apps/server/src/terminal/Layers/BunPTY.ts-28-    if (!this.process.terminal) {
+apps/server/src/terminal/Layers/BunPTY.ts:29:      throw new Error("Bun PTY terminal handle is unavailable");
+--
+apps/server/src/terminal/Layers/BunPTY.ts-34-  resize(cols: number, rows: number): void {
+apps/server/src/terminal/Layers/BunPTY.ts-35-    if (!this.process.terminal?.resize) {
+apps/server/src/terminal/Layers/BunPTY.ts:36:      throw new Error("Bun PTY resize is unavailable");
+--
+apps/web/src/wsTransport.test.ts-60-  const socket = sockets.at(-1);
+apps/web/src/wsTransport.test.ts-61-  if (!socket) {
+apps/web/src/wsTransport.test.ts:62:    throw new Error("Expected a websocket instance");
+--
+apps/web/src/wsTransport.test.ts-115-    const sent = socket.sent.at(-1);
+apps/web/src/wsTransport.test.ts-116-    if (!sent) {
+apps/web/src/wsTransport.test.ts:117:      throw new Error("Expected request envelope to be sent");
+--
+apps/web/src/wsNativeApi.ts-151-          const opened = await window.desktopBridge.openExternal(url);
+apps/web/src/wsNativeApi.ts-152-          if (!opened) {
+apps/web/src/wsNativeApi.ts:153:            throw new Error("Unable to open link.");
+--
+apps/web/src/nativeApi.ts-21-  const api = readNativeApi();
+apps/web/src/nativeApi.ts-22-  if (!api) {
+apps/web/src/nativeApi.ts:23:    throw new Error("Native API not found");
+--
+apps/web/src/wsTransport.ts-51-  async request<T = unknown>(method: string, params?: unknown): Promise<T> {
+apps/web/src/wsTransport.ts-52-    if (typeof method !== "string" || method.length === 0) {
+apps/web/src/wsTransport.ts:53:      throw new Error("Request method is required");
+--
+apps/web/src/lib/projectReactQuery.ts-29-      const api = ensureNativeApi();
+apps/web/src/lib/projectReactQuery.ts-30-      if (!input.cwd) {
+apps/web/src/lib/projectReactQuery.ts:31:        throw new Error("Workspace entry search is unavailable.");
+--
+apps/web/src/lib/providerReactQuery.ts-98-      const api = ensureNativeApi();
+apps/web/src/lib/providerReactQuery.ts-99-      if (!input.threadId || decodedRequest._tag === "None") {
+apps/web/src/lib/providerReactQuery.ts:100:        throw new Error("Checkpoint diff is unavailable.");
+--
+apps/web/src/lib/providerReactQuery.ts-106-        return await api.orchestration.getTurnDiff(decodedRequest.value.input);
+apps/web/src/lib/providerReactQuery.ts-107-      } catch (error) {
+apps/web/src/lib/providerReactQuery.ts:108:        throw new Error(normalizeCheckpointErrorMessage(error), { cause: error });
+--
+apps/web/src/lib/projectScriptKeybindings.ts-28-  });
+apps/web/src/lib/projectScriptKeybindings.ts-29-  if (decoded._tag === "None") {
+apps/web/src/lib/projectScriptKeybindings.ts:30:    throw new Error(PROJECT_SCRIPT_KEYBINDING_INVALID_MESSAGE);
+--
+apps/web/src/lib/providerReactQuery.test.ts-122-    expect(typeof retry).toBe("function");
+apps/web/src/lib/providerReactQuery.test.ts-123-    if (typeof retry !== "function") {
+apps/web/src/lib/providerReactQuery.test.ts:124:      throw new Error("Expected retry to be a function.");
+--
+apps/web/src/lib/providerReactQuery.test.ts-146-    expect(typeof retryDelay).toBe("function");
+apps/web/src/lib/providerReactQuery.test.ts-147-    if (typeof retryDelay !== "function") {
+apps/web/src/lib/providerReactQuery.test.ts:148:      throw new Error("Expected retryDelay to be a function.");
+--
+apps/web/src/lib/gitReactQuery.ts-32-    queryFn: async () => {
+apps/web/src/lib/gitReactQuery.ts-33-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:34:      if (!cwd) throw new Error("Git status is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-48-    queryFn: async () => {
+apps/web/src/lib/gitReactQuery.ts-49-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:50:      if (!cwd) throw new Error("Git branches are unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-68-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts-69-      if (!input.cwd || !input.reference) {
+apps/web/src/lib/gitReactQuery.ts:70:        throw new Error("Pull request lookup is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-84-    mutationFn: async () => {
+apps/web/src/lib/gitReactQuery.ts-85-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:86:      if (!input.cwd) throw new Error("Git init is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-101-    mutationFn: async (branch: string) => {
+apps/web/src/lib/gitReactQuery.ts-102-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:103:      if (!input.cwd) throw new Error("Git checkout is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-126-    }) => {
+apps/web/src/lib/gitReactQuery.ts-127-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:128:      if (!input.cwd) throw new Error("Git action is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-145-    mutationFn: async () => {
+apps/web/src/lib/gitReactQuery.ts-146-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:147:      if (!input.cwd) throw new Error("Git pull is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-168-    }) => {
+apps/web/src/lib/gitReactQuery.ts-169-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:170:      if (!cwd) throw new Error("Git worktree creation is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-182-    mutationFn: async ({ cwd, path, force }: { cwd: string; path: string; force?: boolean }) => {
+apps/web/src/lib/gitReactQuery.ts-183-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:184:      if (!cwd) throw new Error("Git worktree removal is unavailable.");
+--
+apps/web/src/lib/gitReactQuery.ts-205-    }) => {
+apps/web/src/lib/gitReactQuery.ts-206-      const api = ensureNativeApi();
+apps/web/src/lib/gitReactQuery.ts:207:      if (!input.cwd) throw new Error("Pull request thread preparation is unavailable.");
+--
+apps/desktop/scripts/electron-launcher.mjs-41-
+apps/desktop/scripts/electron-launcher.mjs-42-  const details = [replaceResult.stderr, insertResult.stderr].filter(Boolean).join("\n");
+apps/desktop/scripts/electron-launcher.mjs:43:  throw new Error(`Failed to update plist key "${key}" at ${plistPath}: ${details}`.trim());
+--
+apps/web/src/components/ui/sidebar.tsx-78-  const context = React.useContext(SidebarContext);
+apps/web/src/components/ui/sidebar.tsx-79-  if (!context) {
+apps/web/src/components/ui/sidebar.tsx:80:    throw new Error("useSidebar must be used within a SidebarProvider.");
+--
+apps/desktop/src/main.ts-433-  const staticRoot = resolveDesktopStaticDir();
+apps/desktop/src/main.ts-434-  if (!staticRoot) {
+apps/desktop/src/main.ts:435:    throw new Error(
+--
+apps/web/src/components/ChatView.browser.tsx-443-  );
+apps/web/src/components/ChatView.browser.tsx-444-  if (!element) {
+apps/web/src/components/ChatView.browser.tsx:445:    throw new Error(errorMessage);
+--
+apps/web/src/components/ChatView.browser.tsx-522-    host.querySelector<HTMLElement>('[data-timeline-root="true"]');
+apps/web/src/components/ChatView.browser.tsx-523-  if (!(timelineRoot instanceof HTMLElement)) {
+apps/web/src/components/ChatView.browser.tsx:524:    throw new Error("Unable to locate timeline root container.");
+--
+apps/web/src/components/Sidebar.tsx-90-async function copyTextToClipboard(text: string): Promise<void> {
+apps/web/src/components/Sidebar.tsx-91-  if (typeof navigator === "undefined" || navigator.clipboard?.writeText === undefined) {
+apps/web/src/components/Sidebar.tsx:92:    throw new Error("Clipboard API unavailable.");
+--
+apps/web/src/components/ChatView.tsx-783-    async (input: { branch: string; worktreePath: string | null; envMode: DraftThreadEnvMode }) => {
+apps/web/src/components/ChatView.tsx-784-      if (!activeProject) {
+apps/web/src/components/ChatView.tsx:785:        throw new Error("No active project is available for this pull request.");
+--
+apps/web/src/components/ChatView.tsx-1677-      const existingScript = activeProject.scripts.find((script) => script.id === scriptId);
+apps/web/src/components/ChatView.tsx-1678-      if (!existingScript) {
+apps/web/src/components/ChatView.tsx:1679:        throw new Error("Script not found.");

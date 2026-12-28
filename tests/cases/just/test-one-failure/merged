@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/notice.test.ts (12 tests | 1 failed) 48ms
+   ❯ the board at the gate (9)
+     × has room for 64 letters 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > has room for 64 letters
+AssertionError: expected 'Fog over the outer roads: ferries to …' to be 'Fog over the outer roads: ferries to …' // Object.is equality
+
+Expected: "Fog over the outer roads: ferries to Föhr sail every second hour"
+Received: "Fog over the outer roads: ferries to Föhr sail every…"
+
+ ❯ packages/port/src/notice.test.ts:8:33
+      6|     const ferries = "Fog over the outer roads: ferries to Föhr sail ev…
+      7|     expect(ferries).toHaveLength(64);
+      8|     expect(headlineOf(ferries)).toBe(ferries);
+       |                                 ^
+      9|     expect(headlineOf(`${ferries} today`)).toBe(`${ferries}…`);
+     10|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 24 passed (25)
+      Tests  1 failed | 279 passed (280)
+   Start at  15:16:20
+   Duration  2.53s (tests 73%, import 12%, transform 11%, worker 4%)
+
+    Isolate  25 workers spawned · ~113ms startup each (spawn + environment, per file)
+             at least ~829ms faster with isolate: false — reuses workers across files instead of one per file
+
+error: recipe `test` failed on line 16 with exit code 1

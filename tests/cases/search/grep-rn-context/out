@@ -1,0 +1,99 @@
+src/flask/testing.py-167-        if sess is None:
+src/flask/testing.py:168:            raise RuntimeError("Session backend did not open a session.")
+src/flask/testing.py-169-
+src/flask/testing.py-170-        yield sess
+src/flask/testing.py-171-        resp = app.response_class()
+--
+src/flask/testing.py-250-        if self.preserve_context:
+src/flask/testing.py:251:            raise RuntimeError("Cannot nest client invocations")
+src/flask/testing.py-252-        self.preserve_context = True
+src/flask/testing.py-253-        return self
+src/flask/testing.py-254-
+--
+src/flask/app.py-402-        if not self.has_static_folder:
+src/flask/app.py:403:            raise RuntimeError("'static_folder' must be set to serve static_files.")
+src/flask/app.py-404-
+src/flask/app.py-405-        # send_file only knows to call get_send_file_max_age on the app,
+src/flask/app.py-406-        # call it here so it works for blueprints too.
+--
+src/flask/app.py-1138-        except ImportError:
+src/flask/app.py:1139:            raise RuntimeError(
+src/flask/app.py-1140-                "Install Flask with the 'async' extra in order to use async views."
+src/flask/app.py-1141-            ) from None
+src/flask/app.py-1142-
+--
+src/flask/app.py-1227-            if url_adapter is None:
+src/flask/app.py:1228:                raise RuntimeError(
+src/flask/app.py-1229-                    "Unable to build URLs outside an active request"
+src/flask/app.py-1230-                    " without 'SERVER_NAME' configured. Also configure"
+src/flask/app.py-1231-                    " 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as"
+--
+src/flask/helpers.py-127-        if (ctx := _cv_app.get(None)) is None:
+src/flask/helpers.py:128:            raise RuntimeError(
+src/flask/helpers.py-129-                "'stream_with_context' can only be used when a request"
+src/flask/helpers.py-130-                " context is active, such as in a view function."
+src/flask/helpers.py-131-            )
+--
+src/flask/helpers.py-630-        if filepath is None:
+src/flask/helpers.py:631:            raise RuntimeError(
+src/flask/helpers.py-632-                "No root path can be found for the provided module"
+src/flask/helpers.py-633-                f" {import_name!r}. This can happen because the module"
+src/flask/helpers.py-634-                " came from an import hook that does not provide file"
+--
+src/flask/config.py-117-                return False
+src/flask/config.py:118:            raise RuntimeError(
+src/flask/config.py-119-                f"The environment variable {variable_name!r} is not set"
+src/flask/config.py-120-                " and as such configuration could not be loaded. Set"
+src/flask/config.py-121-                " this variable and make it point to a configuration"
+--
+src/flask/blueprints.py-94-        if not self.has_static_folder:
+src/flask/blueprints.py:95:            raise RuntimeError("'static_folder' must be set to serve static_files.")
+src/flask/blueprints.py-96-
+src/flask/blueprints.py-97-        # send_file only knows to call get_send_file_max_age on the app,
+src/flask/blueprints.py-98-        # call it here so it works for blueprints too.
+--
+src/flask/ctx.py-141-    if ctx is None or not ctx.has_request:
+src/flask/ctx.py:142:        raise RuntimeError(
+src/flask/ctx.py-143-            "'after_this_request' can only be used when a request"
+src/flask/ctx.py-144-            " context is active, such as in a view function."
+src/flask/ctx.py-145-        )
+--
+src/flask/ctx.py-195-    if original is None:
+src/flask/ctx.py:196:        raise RuntimeError(
+src/flask/ctx.py-197-            "'copy_current_request_context' can only be used when a"
+src/flask/ctx.py-198-            " request context is active, such as in a view function."
+src/flask/ctx.py-199-        )
+--
+src/flask/ctx.py-376-        if self._request is None:
+src/flask/ctx.py:377:            raise RuntimeError("There is no request in this context.")
+src/flask/ctx.py-378-
+src/flask/ctx.py-379-        return self._request
+src/flask/ctx.py-380-
+--
+src/flask/ctx.py-383-        if self._request is None:
+src/flask/ctx.py:384:            raise RuntimeError("There is no request in this context.")
+src/flask/ctx.py-385-
+src/flask/ctx.py-386-        if self._session is None:
+src/flask/ctx.py-387-            si = self.app.session_interface
+--
+src/flask/ctx.py-465-        if self._cv_token is None:
+src/flask/ctx.py:466:            raise RuntimeError(f"Cannot pop this context ({self!r}), it is not pushed.")
+src/flask/ctx.py-467-
+src/flask/ctx.py-468-        ctx = _cv_app.get(None)
+src/flask/ctx.py-469-
+src/flask/ctx.py-470-        if ctx is None or self._cv_token is None:
+src/flask/ctx.py:471:            raise RuntimeError(
+src/flask/ctx.py-472-                f"Cannot pop this context ({self!r}), there is no active context."
+src/flask/ctx.py-473-            )
+src/flask/ctx.py-474-
+src/flask/ctx.py-475-        if ctx is not self:
+src/flask/ctx.py:476:            raise RuntimeError(
+src/flask/ctx.py-477-                f"Cannot pop this context ({self!r}), it is not the active"
+src/flask/ctx.py-478-                f" context ({ctx!r})."
+src/flask/ctx.py-479-            )
+--
+src/flask/sessions.py-89-    def _fail(self, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:
+src/flask/sessions.py:90:        raise RuntimeError(
+src/flask/sessions.py-91-            "The session is unavailable because no secret "
+src/flask/sessions.py-92-            "key was set.  Set the secret_key on the "
+src/flask/sessions.py-93-            "application to something unique and secret."

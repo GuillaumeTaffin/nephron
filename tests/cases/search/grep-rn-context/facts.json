@@ -1,0 +1,123 @@
+{
+ "must": [
+  "resp = app.response_class()",
+  "if self.preserve_context:",
+  "self.preserve_context = True",
+  "if not self.has_static_folder:",
+  "# send_file only knows to call get_send_file_max_age on the app,",
+  "# call it here so it works for blueprints too.",
+  "except ImportError:",
+  "\"Install Flask with the 'async' extra in order to use async views.\"",
+  "src/flask/testing.py",
+  "src/flask/app.py",
+  "src/flask/helpers.py",
+  "src/flask/config.py",
+  "src/flask/blueprints.py",
+  "src/flask/ctx.py",
+  "src/flask/sessions.py",
+  [
+   "168:            raise RuntimeError(\"Session backend did not open a session.\")",
+   "168: raise RuntimeError(\"Session backend did not open a session.\")",
+   "168:raise RuntimeError(\"Session backend did not open a session.\")",
+   "168  raise RuntimeError(\"Session backend did not open a session.\")"
+  ],
+  [
+   "251:            raise RuntimeError(\"Cannot nest client invocations\")",
+   "251: raise RuntimeError(\"Cannot nest client invocations\")",
+   "251:raise RuntimeError(\"Cannot nest client invocations\")",
+   "251  raise RuntimeError(\"Cannot nest client invocations\")"
+  ],
+  [
+   "403:            raise RuntimeError(\"'static_folder' must be set to serve static_files.\")",
+   "403: raise RuntimeError(\"'static_folder' must be set to serve static_files.\")",
+   "403:raise RuntimeError(\"'static_folder' must be set to serve static_files.\")",
+   "403  raise RuntimeError(\"'static_folder' must be set to serve static_files.\")"
+  ],
+  [
+   "1139:            raise RuntimeError(",
+   "1139: raise RuntimeError(",
+   "1139:raise RuntimeError(",
+   "1139  raise RuntimeError("
+  ],
+  [
+   "1228:                raise RuntimeError(",
+   "1228: raise RuntimeError(",
+   "1228:raise RuntimeError(",
+   "1228  raise RuntimeError("
+  ],
+  [
+   "128:            raise RuntimeError(",
+   "128: raise RuntimeError(",
+   "128:raise RuntimeError(",
+   "128  raise RuntimeError("
+  ],
+  [
+   "631:            raise RuntimeError(",
+   "631: raise RuntimeError(",
+   "631:raise RuntimeError(",
+   "631  raise RuntimeError("
+  ],
+  [
+   "118:            raise RuntimeError(",
+   "118: raise RuntimeError(",
+   "118:raise RuntimeError(",
+   "118  raise RuntimeError("
+  ],
+  [
+   "95:            raise RuntimeError(\"'static_folder' must be set to serve static_files.\")",
+   "95: raise RuntimeError(\"'static_folder' must be set to serve static_files.\")",
+   "95:raise RuntimeError(\"'static_folder' must be set to serve static_files.\")",
+   "95  raise RuntimeError(\"'static_folder' must be set to serve static_files.\")"
+  ],
+  [
+   "142:        raise RuntimeError(",
+   "142: raise RuntimeError(",
+   "142:raise RuntimeError(",
+   "142  raise RuntimeError("
+  ],
+  [
+   "196:        raise RuntimeError(",
+   "196: raise RuntimeError(",
+   "196:raise RuntimeError(",
+   "196  raise RuntimeError("
+  ],
+  [
+   "377:            raise RuntimeError(\"There is no request in this context.\")",
+   "377: raise RuntimeError(\"There is no request in this context.\")",
+   "377:raise RuntimeError(\"There is no request in this context.\")",
+   "377  raise RuntimeError(\"There is no request in this context.\")"
+  ],
+  [
+   "384:            raise RuntimeError(\"There is no request in this context.\")",
+   "384: raise RuntimeError(\"There is no request in this context.\")",
+   "384:raise RuntimeError(\"There is no request in this context.\")",
+   "384  raise RuntimeError(\"There is no request in this context.\")"
+  ],
+  [
+   "466:            raise RuntimeError(f\"Cannot pop this context ({self!r}), it is not pushed.\")",
+   "466: raise RuntimeError(f\"Cannot pop this context ({self!r}), it is not pushed.\")",
+   "466:raise RuntimeError(f\"Cannot pop this context ({self!r}), it is not pushed.\")",
+   "466  raise RuntimeError(f\"Cannot pop this context ({self!r}), it is not pushed.\")"
+  ],
+  [
+   "471:            raise RuntimeError(",
+   "471: raise RuntimeError(",
+   "471:raise RuntimeError(",
+   "471  raise RuntimeError("
+  ],
+  [
+   "476:            raise RuntimeError(",
+   "476: raise RuntimeError(",
+   "476:raise RuntimeError(",
+   "476  raise RuntimeError("
+  ],
+  [
+   "90:        raise RuntimeError(",
+   "90: raise RuntimeError(",
+   "90:raise RuntimeError(",
+   "90  raise RuntimeError("
+  ]
+ ],
+ "nice": [],
+ "note": "17 hits in 7 files; must = every file and every hit. context asked for: some context lines are in must."
+}

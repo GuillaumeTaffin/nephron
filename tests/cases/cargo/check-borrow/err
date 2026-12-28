@@ -1,0 +1,29 @@
+    Checking meter v0.1.0 (/work/own/meter)
+error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference
+  --> src/lib.rs:32:29
+   |
+32 | pub fn grow(v: &Vec<i32>) { v.push(1); }
+   |                             ^ `v` is a `&` reference, so it cannot be borrowed as mutable
+   |
+help: consider changing this to be a mutable reference
+   |
+32 | pub fn grow(v: &mut Vec<i32>) { v.push(1); }
+   |                 +++
+
+error[E0382]: borrow of moved value: `s`
+  --> src/lib.rs:33:58
+   |
+33 | pub fn gone() -> usize { let s = String::new(); drop(s); s.len() }
+   |                              -                       -   ^ value borrowed here after move
+   |                              |                       |
+   |                              |                       value moved here
+   |                              move occurs because `s` has type `String`, which does not implement the `Copy` trait
+   |
+help: consider cloning the value if the performance cost is acceptable
+   |
+33 | pub fn gone() -> usize { let s = String::new(); drop(s.clone()); s.len() }
+   |                                                       ++++++++
+
+Some errors have detailed explanations: E0382, E0596.
+For more information about an error, try `rustc --explain E0382`.
+error: could not compile `meter` (lib) due to 2 previous errors

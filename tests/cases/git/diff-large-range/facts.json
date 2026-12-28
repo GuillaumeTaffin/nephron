@@ -1,0 +1,41 @@
+{
+ "must": [
+  "apps/server/scripts/cli.ts",
+  "apps/server/src/orchestration/Layers/ProviderCommandReactor.ts",
+  "apps/server/src/orchestration/decider.ts",
+  "apps/server/src/provider/Layers/ProviderService.ts",
+  "apps/web/src/components/ChatView.tsx",
+  "apps/web/src/components/GitActionsControl.logic.test.ts",
+  "apps/web/src/components/GitActionsControl.logic.ts",
+  "apps/web/src/components/GitActionsControl.tsx",
+  "packages/contracts/src/orchestration.ts",
+  "packages/contracts/src/provider.ts",
+  "shell: process.platform === \"win32\",",
+  "type ProviderStartOptions,",
+  "const threadProviderOptions = new Map<string, ProviderStartOptions>();",
+  "...(command.providerOptions !== undefined ? { providerOptions: command.providerOptions } : {}),",
+  "function toRuntimePayloadFromSession(",
+  "session: ProviderSession,",
+  "const providerOptionsForDispatch = useMemo(() => {",
+  "if (!settings.codexBinaryPath && !settings.codexHomePath) {",
+  "assert.deepInclude(quick, { kind: \"open_pr\", label: \"View PR\", disabled: false });",
+  "label: \"View PR\",",
+  "return { label: \"View PR\", disabled: false, kind: \"open_pr\" };",
+  "return \"View PR is currently unavailable.\";",
+  "actionProps: {",
+  "const CodexProviderStartOptions = Schema.Struct({",
+  "binaryPath: Schema.optional(TrimmedNonEmptyString),",
+  "export const ProviderStartOptions = Schema.Struct({",
+  "export type ProviderStartOptions = typeof ProviderStartOptions.Type;"
+ ],
+ "nice": [
+  "yield* ensureSessionForThread(event.payload.threadId, event.occurredAt);",
+  "function toRuntimePayloadFromSession(session: ProviderSession): Record<string, unknown> {",
+  ".then(() =>",
+  "assert.deepInclude(quick, { kind: \"open_pr\", label: \"Open PR\", disabled: false });",
+  "label: \"Open PR\",",
+  "return \"Open PR is currently unavailable.\";",
+  "const ProviderStartOptions = Schema.Struct({"
+ ],
+ "note": "10 files, 98 changed lines; must = every changed file and the first two added lines of each (or a removed one); more is wanted, what is cut must be said to be cut. "
+}

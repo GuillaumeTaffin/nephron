@@ -1,0 +1,8 @@
+{
+ "must": [
+  "html",
+  "blood pkg fetch"
+ ],
+ "nice": [],
+ "note": "exit 1: nothing was checked"
+}

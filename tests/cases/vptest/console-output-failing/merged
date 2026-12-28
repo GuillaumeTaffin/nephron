@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /work/harbour
+
+stdout | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "   \n\n"
+signs 5
+
+stderr | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "   \n\n"
+old rule
+
+stdout | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "* * *"
+signs 5
+
+stderr | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "* * *"
+old rule
+
+ ❯ packages/port/src/notice.test.ts (12 tests | 2 failed) 47ms
+   ❯ the board at the gate (9)
+     × says no more than “Notice” for "   \n\n" 5ms
+     × says no more than “Notice” for "* * *" 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "   \n\n"
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "* * *"
+AssertionError: expected 'A notice' to be 'Notice' // Object.is equality
+
+Expected: "Notice"
+Received: "A notice"
+
+ ❯ packages/port/src/notice.test.ts:12:33
+     10|   });
+     11|   it.each(["   \n\n", "* * *"])("says no more than “Notice” for %j", (…
+     12|     expect(headlineOf(nothing)).toBe("Notice");
+       |                                 ^
+     13|   });
+     14|   it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  15:15:07
+   Duration  225ms (tests 40%, transform 34%, import 22%, worker 3%)
+

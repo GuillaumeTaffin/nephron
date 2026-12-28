@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform linux -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/own/bakery
+configfile: pytest.ini
+collected 5 items
+
+tests/test_bakery.py ..FF.                                               [100%]
+
+=================================== FAILURES ===================================
+_____________________________ test_loaves[2000-4] ______________________________
+
+grams = 2000, count = 4
+
+    @pytest.mark.parametrize("grams,count", [(500, 1), (1000, 2), (2000, 4)])
+    def test_loaves(grams, count):
+>       assert loaves(grams) == count
+E       assert 5 == 4
+E        +  where 5 = loaves(2000)
+
+tests/test_bakery.py:13: AssertionError
+__________________________________ test_dough __________________________________
+
+flour = 1000
+
+    def test_dough(flour):
+>       assert dough(flour) == pytest.approx(1650)
+E       assert 2150.0 == 1650 ± 0.00165
+E         
+E         comparison failed
+E         Obtained: 2150.0
+E         Expected: 1650 ± 0.00165
+
+tests/test_bakery.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_bakery.py::test_loaves[2000-4] - assert 5 == 4
+FAILED tests/test_bakery.py::test_dough - assert 2150.0 == 1650 ± 0.00165
+========================= 2 failed, 3 passed in 0.06s ==========================

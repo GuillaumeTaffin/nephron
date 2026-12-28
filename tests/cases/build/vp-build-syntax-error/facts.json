@@ -1,0 +1,13 @@
+{
+ "must": [
+  [
+   "packages/desk/src/call.tsx:30:25"
+  ],
+  "Unexpected token",
+  "export const empty = <p>;"
+ ],
+ "nice": [
+  "Build failed"
+ ],
+ "note": "exit 1; the frames are all of the bundler"
+}

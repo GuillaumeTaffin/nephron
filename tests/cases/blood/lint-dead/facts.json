@@ -1,0 +1,7 @@
+{
+ "must": [
+  "not found: public @export functions in 'main'"
+ ],
+ "nice": [],
+ "note": "exit 2"
+}

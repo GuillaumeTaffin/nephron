@@ -1,0 +1,17 @@
+interactive rebase in progress; onto 5840b47
+Last command done (1 command done):
+   pick 6c616e2 # feat: ten of the same cost ten percent less
+Next command to do (1 remaining command):
+   pick e8f2169 # feat: prices in dollars by default
+  (use "git rebase --edit-todo" to view and edit)
+You are currently rebasing branch 'feature/discount' on '5840b47'.
+  (fix conflicts and then run "git rebase --continue")
+  (use "git rebase --skip" to skip this patch)
+  (use "git rebase --abort" to check out the original branch)
+
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both modified:   src/price.ts
+
+no changes added to commit (use "git add" and/or "git commit -a")

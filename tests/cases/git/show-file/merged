@@ -1,0 +1,30 @@
+import { linePrice, type Cents } from "./price.ts";
+
+export interface Line {
+  readonly sku: string;
+  readonly unit: Cents;
+  readonly quantity: number;
+}
+
+export class Cart {
+  private lines: Line[] = [];
+
+  add(line: Line): void {
+    const found = this.lines.find((one) => one.sku === line.sku);
+    if (found === undefined) {
+      this.lines.push(line);
+      return;
+    }
+    this.lines = this.lines.map((one) =>
+      one.sku === line.sku ? { ...one, quantity: one.quantity + line.quantity } : one,
+    );
+  }
+
+  remove(sku: string): void {
+    this.lines = this.lines.filter((one) => one.sku !== sku);
+  }
+
+  total(): Cents {
+    return this.lines.reduce((sum, one) => sum + linePrice(one.unit, one.quantity), 0);
+  }
+}

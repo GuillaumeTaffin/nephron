@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/notice.test.ts (12 tests | 1 failed) 52ms
+   ❯ the board at the gate (9)
+     × has room for 64 letters 39ms
+
+ Test Files  1 failed | 24 passed (25)
+      Tests  1 failed | 279 passed (280)
+   Start at  15:16:16
+   Duration  2.35s (tests 74%, import 12%, transform 11%, worker 4%)
+
+    Isolate  25 workers spawned · ~105ms startup each (spawn + environment, per file)
+             at least ~770ms faster with isolate: false — reuses workers across files instead of one per file
+

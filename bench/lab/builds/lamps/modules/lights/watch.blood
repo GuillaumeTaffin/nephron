@@ -1,0 +1,47 @@
+/// When a light is lit, and how far it is seen.
+namespace lights
+
+/// How long one flash or one break is, in tenths of a second.
+pub const FLASH: u64 = 5
+
+/// Whether the light is on, `tenths` of a second after its period began.
+pub fn is_lit(light: Light, tenths: u64) -> bool {
+    let period = light.period * 10
+    if period == 0 { return true }
+    let now = tenths % period
+    match light.rhythm {
+        .Fixed => true
+        .Isophase => now * 2 < period
+        .Quick => now < FLASH
+        .Flashing { group } => in_group(now, group)
+        .Occulting { group } => !in_group(now, group)
+    }
+}
+
+/// Whether `now` is inside one of the first `group` marks: a mark, a pause of the same length.
+pub fn in_group(now: u64, group: u64) -> bool {
+    now < group * 2 * FLASH && now % (2 * FLASH) < FLASH
+}
+
+/// How many times the light comes on in a minute.
+pub fn per_minute(light: Light) -> u64 {
+    if light.period == 0 { return 0 }
+    let many = match light.rhythm {
+        .Fixed => 0
+        .Flashing { group } => group
+        .Occulting { group } => group
+        .Isophase => 1
+        .Quick => 1
+    }
+    many * 60 / light.period
+}
+
+/// Whether a boat `miles` away sees the light on a clear night.
+pub fn is_seen(light: Light, miles: u64) -> bool { miles <= light.range }
+
+/// The lights that a boat sees, the nearest first.
+pub fn seen(lights: Vec<(Light, u64)>) -> Vec<(Light, u64)> {
+    let near = lights.filter { pair => is_seen(pair.0, pair.1) }
+    near.sort_by { a, b => a.1.cmp(b.1) }
+    near
+}

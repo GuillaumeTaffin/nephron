@@ -1,0 +1,38 @@
+{
+ "must": [
+  "packages/port/src/clock.test.ts",
+  [
+   "packages/port/src/clock.test.ts:2:14",
+   "packages/port/src/clock.test.ts(2,14)",
+   "2:14"
+  ],
+  "TS2305",
+  "Module '\"./clock.ts\"' has no exported member 'lasting'.",
+  "packages/port/src/index.ts",
+  [
+   "packages/port/src/index.ts:4:14",
+   "packages/port/src/index.ts(4,14)",
+   "4:14"
+  ],
+  "packages/port/src/moves.ts",
+  [
+   "packages/port/src/moves.ts:1:10",
+   "packages/port/src/moves.ts(1,10)",
+   "1:10"
+  ],
+  "packages/port/src/queue.ts",
+  [
+   "packages/port/src/queue.ts:2:10",
+   "packages/port/src/queue.ts(2,10)",
+   "2:10"
+  ],
+  "packages/port/src/tariff.ts",
+  [
+   "packages/port/src/tariff.ts:1:10",
+   "packages/port/src/tariff.ts(1,10)",
+   "1:10"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 2"
+}

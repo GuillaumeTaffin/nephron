@@ -1,0 +1,10 @@
+Auto-merging src/version.ts
+CONFLICT (content): Merge conflict in src/version.ts
+On branch main
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both modified:   src/version.ts
+
+no changes added to commit (use "git add" and/or "git commit -a")
+The stash entry is kept in case you need it again.

@@ -1,0 +1,9 @@
+{
+ "must": [
+  "feature/discount",
+  "already used by worktree",
+  "/work/g/w/shop-discount"
+ ],
+ "nice": [],
+ "note": "exit 128"
+}

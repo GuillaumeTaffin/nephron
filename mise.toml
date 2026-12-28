@@ -1,0 +1,12 @@
+[tools]
+# Runs the recipes of the justfile.
+just = "1.59.0"
+# Blood compiles through it.
+"conda:clang" = { version = "23.1.7", os = ["linux"] }
+
+[env]
+# Where Blood's installer puts it. Its version is in package.blood.
+_.path = "{{env.HOME}}/.blood/bin"
+BLOOD_CC = "{{config_root}}/tools/cc"
+# An agent has no terminal to say yes in when the pin moves.
+BLOOD_TOOLCHAIN_AUTO = "1"

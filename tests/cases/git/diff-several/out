@@ -1,0 +1,32 @@
+diff --git a/src/cart.ts b/src/cart.ts
+index 6534632..b00333f 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -28,3 +28,4 @@ export class Cart {
+     return this.lines.reduce((sum, one) => sum + linePrice(one.unit, one.quantity), 0);
+   }
+ }
++// later
+diff --git a/src/price.ts b/src/price.ts
+index f7d3a58..cc097a1 100644
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -7,5 +7,5 @@ export function linePrice(unit: Cents, quantity: number): Cents {
+ }
+ 
+ export function format(cents: Cents, currency = "EUR"): string {
+-  return `${(cents / 100).toFixed(2)} ${currency}`;
++  return `${(cents / 100).toFixed(3)} ${currency}`;
+ }
+diff --git a/src/tax.ts b/src/tax.ts
+deleted file mode 100644
+index 8a15129..0000000
+--- a/src/tax.ts
++++ /dev/null
+@@ -1,6 +0,0 @@
+-export const rate1 = 5 / 100;
+-export const rate2 = 10 / 100;
+-export const rate3 = 15 / 100;
+-export const rate4 = 20 / 100;
+-export const rate5 = 25 / 100;
+-export const rate6 = 30 / 100;

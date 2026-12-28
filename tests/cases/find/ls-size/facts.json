@@ -1,0 +1,16 @@
+{
+ "must": [
+  "scripts/dev-runner.test.ts",
+  "scripts/sync-vscode-icons.mjs",
+  "scripts/dev-runner.ts",
+  "scripts/build-desktop-artifact.ts",
+  "scripts/merge-mac-update-manifests.ts",
+  "8384",
+  "5333",
+  "17588",
+  "25816",
+  "8639"
+ ],
+ "nice": [],
+ "note": "sizes were asked"
+}

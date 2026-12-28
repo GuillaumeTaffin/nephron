@@ -1,0 +1,7 @@
+{
+ "must": [
+  "not a git repository"
+ ],
+ "nice": [],
+ "note": "exit 128, stderr"
+}

@@ -1,0 +1,7 @@
+{
+ "must": [
+  "12 passed"
+ ],
+ "nice": [],
+ "note": "all green; what the tests print is not even in it"
+}

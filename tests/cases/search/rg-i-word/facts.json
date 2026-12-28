@@ -1,0 +1,238 @@
+{
+ "must": [
+  "apps/server/src/codexAppServerManager.ts",
+  "apps/server/src/codexAppServerManager.test.ts",
+  "apps/server/src/git/Layers/CodexTextGeneration.test.ts",
+  "apps/web/src/wsTransport.ts",
+  "apps/web/src/components/desktopUpdate.logic.test.ts",
+  "apps/web/src/components/ChatView.browser.tsx",
+  "apps/server/src/git/Layers/GitCore.test.ts",
+  "apps/desktop/scripts/smoke-test.mjs",
+  "apps/web/src/components/ChatView.tsx",
+  "apps/web/src/components/GitActionsControl.tsx",
+  [
+   "35:  timeout: ReturnType<typeof setTimeout>;",
+   "35: timeout: ReturnType<typeof setTimeout>;",
+   "35:timeout: ReturnType<typeof setTimeout>;",
+   "35  timeout: ReturnType<typeof setTimeout>;"
+  ],
+  [
+   "983:      clearTimeout(pending.timeout);",
+   "983: clearTimeout(pending.timeout);",
+   "983:clearTimeout(pending.timeout);",
+   "983  clearTimeout(pending.timeout);"
+  ],
+  [
+   "1257:    clearTimeout(pending.timeout);",
+   "1257: clearTimeout(pending.timeout);",
+   "1257:clearTimeout(pending.timeout);",
+   "1257  clearTimeout(pending.timeout);"
+  ],
+  [
+   "1278:      const timeout = setTimeout(() => {",
+   "1278: const timeout = setTimeout(() => {",
+   "1278:const timeout = setTimeout(() => {",
+   "1278  const timeout = setTimeout(() => {"
+  ],
+  [
+   "1285:        timeout,",
+   "1285: timeout,",
+   "1285:timeout,",
+   "1285  timeout,"
+  ],
+  [
+   "1538:    timeout: CODEX_VERSION_CHECK_TIMEOUT_MS,",
+   "1538: timeout: CODEX_VERSION_CHECK_TIMEOUT_MS,",
+   "1538:timeout: CODEX_VERSION_CHECK_TIMEOUT_MS,",
+   "1538  timeout: CODEX_VERSION_CHECK_TIMEOUT_MS,"
+  ],
+  [
+   "788:        }, { timeout: 120_000, interval: 1_000 });",
+   "788: }, { timeout: 120_000, interval: 1_000 });",
+   "788:}, { timeout: 120_000, interval: 1_000 });",
+   "788  }, { timeout: 120_000, interval: 1_000 });"
+  ],
+  [
+   "828:        }, { timeout: 120_000, interval: 1_000 });",
+   "828: }, { timeout: 120_000, interval: 1_000 });",
+   "828:}, { timeout: 120_000, interval: 1_000 });",
+   "828  }, { timeout: 120_000, interval: 1_000 });"
+  ],
+  [
+   "299:          branch: \"fix/session-timeout\",",
+   "299: branch: \"fix/session-timeout\",",
+   "299:branch: \"fix/session-timeout\",",
+   "299  branch: \"fix/session-timeout\","
+  ],
+  [
+   "308:          message: \"Fix timeout behavior.\",",
+   "308: message: \"Fix timeout behavior.\",",
+   "308:message: \"Fix timeout behavior.\",",
+   "308  message: \"Fix timeout behavior.\","
+  ],
+  [
+   "311:        expect(generated.branch).toBe(\"fix/session-timeout\");",
+   "311: expect(generated.branch).toBe(\"fix/session-timeout\");",
+   "311:expect(generated.branch).toBe(\"fix/session-timeout\");",
+   "311  expect(generated.branch).toBe(\"fix/session-timeout\");"
+  ],
+  [
+   "9:  timeout: ReturnType<typeof setTimeout>;",
+   "9: timeout: ReturnType<typeof setTimeout>;",
+   "9:timeout: ReturnType<typeof setTimeout>;",
+   "9  timeout: ReturnType<typeof setTimeout>;"
+  ],
+  [
+   "60:      const timeout = setTimeout(() => {",
+   "60: const timeout = setTimeout(() => {",
+   "60:const timeout = setTimeout(() => {",
+   "60  const timeout = setTimeout(() => {"
+  ],
+  [
+   "68:        timeout,",
+   "68: timeout,",
+   "68:timeout,",
+   "68  timeout,"
+  ],
+  [
+   "98:      clearTimeout(pending.timeout);",
+   "98: clearTimeout(pending.timeout);",
+   "98:clearTimeout(pending.timeout);",
+   "98  clearTimeout(pending.timeout);"
+  ],
+  [
+   "165:    clearTimeout(pending.timeout);",
+   "165: clearTimeout(pending.timeout);",
+   "165:clearTimeout(pending.timeout);",
+   "165  clearTimeout(pending.timeout);"
+  ],
+  [
+   "194:      // Give up after timeout (the pending request will time out on its own)",
+   "194: // Give up after timeout (the pending request will time out on its own)",
+   "194:// Give up after timeout (the pending request will time out on its own)",
+   "194  // Give up after timeout (the pending request will time out on its own)"
+  ],
+  [
+   "44:      message: \"network timeout\",",
+   "44: message: \"network timeout\",",
+   "44:message: \"network timeout\",",
+   "44  message: \"network timeout\","
+  ],
+  [
+   "59:      message: \"shutdown timeout\",",
+   "59: message: \"shutdown timeout\",",
+   "59:message: \"shutdown timeout\",",
+   "59  message: \"shutdown timeout\","
+  ],
+  [
+   "423:      timeout: 4_000,",
+   "423: timeout: 4_000,",
+   "423:timeout: 4_000,",
+   "423  timeout: 4_000,"
+  ],
+  [
+   "440:      timeout: 8_000,",
+   "440: timeout: 8_000,",
+   "440:timeout: 8_000,",
+   "440  timeout: 8_000,"
+  ],
+  [
+   "510:      timeout: 8_000,",
+   "510: timeout: 8_000,",
+   "510:timeout: 8_000,",
+   "510  timeout: 8_000,"
+  ],
+  [
+   "544:      timeout: 4_000,",
+   "544: timeout: 4_000,",
+   "544:timeout: 4_000,",
+   "544  timeout: 4_000,"
+  ],
+  [
+   "854:        { timeout: 8_000, interval: 16 },",
+   "854: { timeout: 8_000, interval: 16 },",
+   "854:{ timeout: 8_000, interval: 16 },",
+   "854  { timeout: 8_000, interval: 16 },"
+  ],
+  [
+   "903:        { timeout: 8_000, interval: 16 },",
+   "903: { timeout: 8_000, interval: 16 },",
+   "903:{ timeout: 8_000, interval: 16 },",
+   "903  { timeout: 8_000, interval: 16 },"
+  ],
+  [
+   "919:        { timeout: 8_000, interval: 16 },",
+   "919: { timeout: 8_000, interval: 16 },",
+   "919:{ timeout: 8_000, interval: 16 },",
+   "919  { timeout: 8_000, interval: 16 },"
+  ],
+  [
+   "956:        { timeout: 8_000, interval: 16 },",
+   "956: { timeout: 8_000, interval: 16 },",
+   "956:{ timeout: 8_000, interval: 16 },",
+   "956  { timeout: 8_000, interval: 16 },"
+  ],
+  [
+   "580:                  detail: \"simulated fetch timeout\",",
+   "580: detail: \"simulated fetch timeout\",",
+   "580:detail: \"simulated fetch timeout\",",
+   "580  detail: \"simulated fetch timeout\","
+  ],
+  [
+   "1655:                  detail: \"timeout\",",
+   "1655: detail: \"timeout\",",
+   "1655:detail: \"timeout\",",
+   "1655  detail: \"timeout\","
+  ],
+  [
+   "29:const timeout = setTimeout(() => {",
+   "29: const timeout = setTimeout(() => {",
+   "29:const timeout = setTimeout(() => {",
+   "29  const timeout = setTimeout(() => {"
+  ],
+  [
+   "34:  clearTimeout(timeout);",
+   "34: clearTimeout(timeout);",
+   "34:clearTimeout(timeout);",
+   "34  clearTimeout(timeout);"
+  ],
+  [
+   "2000:    const timeout = window.setTimeout(() => {",
+   "2000: const timeout = window.setTimeout(() => {",
+   "2000:const timeout = window.setTimeout(() => {",
+   "2000  const timeout = window.setTimeout(() => {"
+  ],
+  [
+   "2007:      window.clearTimeout(timeout);",
+   "2007: window.clearTimeout(timeout);",
+   "2007:window.clearTimeout(timeout);",
+   "2007  window.clearTimeout(timeout);"
+  ],
+  [
+   "295:          timeout: 0,",
+   "295: timeout: 0,",
+   "295:timeout: 0,",
+   "295  timeout: 0,"
+  ],
+  [
+   "303:          timeout: 0,",
+   "303: timeout: 0,",
+   "303:timeout: 0,",
+   "303  timeout: 0,"
+  ],
+  [
+   "314:          timeout: 0,",
+   "314: timeout: 0,",
+   "314:timeout: 0,",
+   "314  timeout: 0,"
+  ],
+  [
+   "356:          timeout: 0,",
+   "356: timeout: 0,",
+   "356:timeout: 0,",
+   "356  timeout: 0,"
+  ]
+ ],
+ "nice": [],
+ "note": "37 hits in 10 files; must = every file and every hit."
+}

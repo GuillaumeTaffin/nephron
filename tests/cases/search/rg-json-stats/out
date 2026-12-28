@@ -1,0 +1,68 @@
+apps/server/integration/OrchestrationEngineHarness.integration.ts:227:      Layer.provide(OrchestrationProjectionPipelineLive),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:228:      Layer.provide(OrchestrationEventStoreLive),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:229:      Layer.provide(OrchestrationCommandReceiptRepositoryLive),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:232:      Layer.provide(ProviderSessionRuntimeRepositoryLive),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:247:      Layer.provide(makeCodexAdapterLive()),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:248:      Layer.provideMerge(ServerConfig.layerTest(workspaceDir, stateDir)),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:249:      Layer.provideMerge(NodeServices.layer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:250:      Layer.provideMerge(providerSessionDirectoryLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:254:          Layer.provide(providerSessionDirectoryLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:255:          Layer.provide(realCodexRegistry),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:256:          Layer.provide(AnalyticsService.layerTest),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:259:          Layer.provide(providerSessionDirectoryLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:260:          Layer.provide(fakeRegistry!),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:261:          Layer.provide(AnalyticsService.layerTest),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:273:      Layer.provideMerge(runtimeServicesLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:283:      Layer.provideMerge(runtimeServicesLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:284:      Layer.provideMerge(gitCoreLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:285:      Layer.provideMerge(textGenerationLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:288:      Layer.provideMerge(runtimeServicesLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:291:      Layer.provideMerge(runtimeIngestionLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:292:      Layer.provideMerge(providerCommandReactorLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:293:      Layer.provideMerge(checkpointReactorLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:296:      Layer.provide(persistenceLayer),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:297:      Layer.provideMerge(ServerConfig.layerTest(workspaceDir, stateDir)),
+apps/server/integration/OrchestrationEngineHarness.integration.ts:298:      Layer.provideMerge(NodeServices.layer),
+apps/server/integration/providerService.integration.test.ts:57:    Layer.provide(ProviderSessionRuntimeRepositoryLive),
+apps/server/integration/providerService.integration.test.ts:64:  ).pipe(Layer.provide(SqlitePersistenceMemory));
+apps/server/integration/providerService.integration.test.ts:66:  const layer = makeProviderServiceLive().pipe(Layer.provide(shared));
+apps/server/src/provider/Layers/ProviderSessionDirectory.test.ts:24:    Layer.provide(persistenceLayer),
+apps/server/src/provider/Layers/ProviderSessionDirectory.test.ts:28:    ProviderSessionDirectoryLive.pipe(Layer.provide(runtimeRepositoryLayer)),
+apps/server/src/provider/Layers/ProviderService.test.ts:230:    Layer.provide(SqlitePersistenceMemory),
+apps/server/src/provider/Layers/ProviderService.test.ts:232:  const directoryLayer = ProviderSessionDirectoryLive.pipe(Layer.provide(runtimeRepositoryLayer));
+apps/server/src/provider/Layers/ProviderService.test.ts:237:        Layer.provide(providerAdapterLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:238:        Layer.provide(directoryLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:239:        Layer.provideMerge(AnalyticsService.layerTest),
+apps/server/src/provider/Layers/ProviderService.test.ts:271:      Layer.provide(persistenceLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:273:    const directoryLayer = ProviderSessionDirectoryLive.pipe(Layer.provide(runtimeRepositoryLayer));
+apps/server/src/provider/Layers/ProviderService.test.ts:284:      Layer.provide(Layer.succeed(ProviderAdapterRegistry, registry)),
+apps/server/src/provider/Layers/ProviderService.test.ts:285:      Layer.provide(directoryLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:286:      Layer.provide(AnalyticsService.layerTest),
+apps/server/src/provider/Layers/ProviderService.test.ts:327:        Layer.provide(persistenceLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:340:        Layer.provide(runtimeRepositoryLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:343:        Layer.provide(Layer.succeed(ProviderAdapterRegistry, firstRegistry)),
+apps/server/src/provider/Layers/ProviderService.test.ts:344:        Layer.provide(firstDirectoryLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:345:        Layer.provide(AnalyticsService.layerTest),
+apps/server/src/provider/Layers/ProviderService.test.ts:378:        Layer.provide(runtimeRepositoryLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:381:        Layer.provide(Layer.succeed(ProviderAdapterRegistry, secondRegistry)),
+apps/server/src/provider/Layers/ProviderService.test.ts:382:        Layer.provide(secondDirectoryLayer),
+apps/server/src/provider/Layers/ProviderService.test.ts:383:        Layer.provide(AnalyticsService.layerTest),
+apps/server/src/provider/Layers/ProviderAdapterRegistry.test.ts:32:    Layer.provide(
+apps/server/src/provider/Layers/CodexAdapter.test.ts:152:    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:153:    Layer.provideMerge(providerSessionDirectoryTestLayer),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:154:    Layer.provideMerge(NodeServices.layer),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:193:    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:194:    Layer.provideMerge(providerSessionDirectoryTestLayer),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:195:    Layer.provideMerge(NodeServices.layer),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:260:    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), process.cwd())),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:261:    Layer.provideMerge(providerSessionDirectoryTestLayer),
+apps/server/src/provider/Layers/CodexAdapter.test.ts:262:    Layer.provideMerge(NodeServices.layer),
+
+59 matches
+59 matched lines
+6 files contained matches
+25 files searched
+7012 bytes printed
+266896 bytes searched
+0.000291 seconds spent searching
+0.003577 seconds total

@@ -1,0 +1,14 @@
+{
+ "must": [
+  "b7ba475",
+  [
+   "detached HEAD",
+   "detached"
+  ],
+  "feat(tax): rate of country 6"
+ ],
+ "nice": [
+  "git switch -c"
+ ],
+ "note": ""
+}

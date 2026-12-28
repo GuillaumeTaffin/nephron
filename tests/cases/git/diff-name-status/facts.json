@@ -1,0 +1,41 @@
+{
+ "must": [
+  "apps/server/src/git/Layers/GitCore.test.ts",
+  "apps/server/src/git/Layers/GitCore.ts",
+  "apps/server/src/git/Layers/GitHubCli.test.ts",
+  "apps/server/src/git/Layers/GitHubCli.ts",
+  "apps/server/src/git/Layers/GitManager.test.ts",
+  "apps/server/src/git/Layers/GitManager.ts",
+  "apps/server/src/git/Services/GitCore.ts",
+  "apps/server/src/git/Services/GitHubCli.ts",
+  "apps/server/src/git/Services/GitManager.ts",
+  "apps/server/src/wsServer.test.ts",
+  "apps/server/src/wsServer.ts",
+  "apps/web/src/components/BranchToolbar.logic.test.ts",
+  "apps/web/src/components/BranchToolbar.logic.ts",
+  "apps/web/src/components/BranchToolbar.tsx",
+  "apps/web/src/components/BranchToolbarBranchSelector.tsx",
+  "apps/web/src/components/ChatView.tsx",
+  "apps/web/src/components/ComposerPullRequestCommandMenu.tsx",
+  "apps/web/src/composer-logic.test.ts",
+  "apps/web/src/composer-logic.ts",
+  "apps/web/src/lib/gitReactQuery.test.ts",
+  "apps/web/src/lib/gitReactQuery.ts",
+  "apps/web/src/pullRequestReference.test.ts",
+  "apps/web/src/pullRequestReference.ts",
+  "apps/web/src/wsNativeApi.ts",
+  "packages/contracts/src/git.test.ts",
+  "packages/contracts/src/git.ts",
+  "packages/contracts/src/ipc.ts",
+  "packages/contracts/src/ws.test.ts",
+  "packages/contracts/src/ws.ts"
+ ],
+ "nice": [
+  "A\tapps/server/src/git/Layers/GitHubCli.test.ts",
+  "A\tapps/web/src/components/ComposerPullRequestCommandMenu.tsx",
+  "A\tapps/web/src/pullRequestReference.test.ts",
+  "A\tapps/web/src/pullRequestReference.ts",
+  "A\tpackages/contracts/src/git.test.ts"
+ ],
+ "note": "every name, with its letter; already short"
+}

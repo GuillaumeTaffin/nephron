@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/pass/src/book.test.ts (17 tests | 17 failed) 17ms
+   ❯ the gate book (17)
+     × starts without a page 6ms
+     × writes an opening on one line 1ms
+     × after 1 openings has 1 pages, and goes back to opening 1 1ms
+     × after 3 openings has 1 pages, and goes back to opening 1 0ms
+     × after 4 openings has 2 pages, and goes back to opening 1 0ms
+     × after 7 openings has 3 pages, and goes back to opening 1 1ms
+     × after 9 openings has 3 pages, and goes back to opening 1 0ms
+     × after 10 openings has 3 pages, and goes back to opening 4 1ms
+     × after 16 openings has 3 pages, and goes back to opening 10 0ms
+     × keeps the order of the day across its pages 0ms
+     × survives a line that broke off 0ms
+     × counts a car as inside until it leaves by any gate 0ms
+     × lets a car leave that it never saw come 1ms
+     × is shared by two desks 0ms
+     × knows the rush hour of the gate north: 6 0ms
+     × knows the rush hour of the gate west: 17 0ms
+     × knows the rush hour of the gate south: null 0ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  17 failed | 37 passed (54)
+   Start at  15:14:34
+   Duration  239ms (transform 56%, import 24%, tests 14%, worker 6%)
+

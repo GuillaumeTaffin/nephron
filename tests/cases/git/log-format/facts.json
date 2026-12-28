@@ -1,0 +1,23 @@
+{
+ "must": [
+  "bfde293",
+  "64edd34",
+  "72e9fbc",
+  "747e224",
+  "5c205aa",
+  "7b5859c",
+  "bba705e",
+  "2c1e67c",
+  "Use GitHubCliLive as default test layer",
+  "Normalize remote URL matching and migrate GitHubCli tests",
+  "Avoid fork PR head branch collisions when creating worktrees",
+  "Validate GitHub CLI JSON with Effect Schema decoders",
+  "Fix PR thread upstream tracking for fork branches",
+  "Inline branch picker filtering and drop PR-only shortcut",
+  "Preserve fork PR upstreams when preparing local and worktree threads",
+  "Handle branch selection across main and secondary worktrees",
+  "2026-03-09"
+ ],
+ "nice": [],
+ "note": "a format of the caller: leave it as it is"
+}

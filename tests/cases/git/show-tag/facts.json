@@ -1,0 +1,15 @@
+{
+ "must": [
+  "v1.1.0",
+  "shop 1.1.0",
+  "5840b47",
+  "Merge branch 'feature/readme'",
+  "README.md",
+  [
+   "1 file changed, 1 insertion(+)",
+   "1 file"
+  ]
+ ],
+ "nice": [],
+ "note": "1 files; must = every file and the totals. "
+}

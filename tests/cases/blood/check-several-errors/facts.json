@@ -1,0 +1,14 @@
+{
+ "must": [
+  "type_mismatch",
+  "expected `i64`, found `str`",
+  "src/tally.blood:22:34",
+  "expected `i64`, found `bool`",
+  "src/tally.blood:25:44",
+  "use_after_move",
+  "use of moved value `v`",
+  "src/tally.blood:31:59"
+ ],
+ "nice": [],
+ "note": "exit 1, stderr"
+}

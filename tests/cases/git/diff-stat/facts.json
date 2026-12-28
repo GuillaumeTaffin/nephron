@@ -1,0 +1,18 @@
+{
+ "must": [
+  "src/api/refunds.ts",
+  "src/cart.ts",
+  [
+   "src/{stock.ts => inventory.ts}",
+   "{stock.ts => inventory.ts"
+  ],
+  "src/price.ts",
+  "src/tax.ts",
+  [
+   "5 files changed, 4 insertions(+), 8 deletions(-)",
+   "5 files"
+  ]
+ ],
+ "nice": [],
+ "note": "5 files; must = every file and the totals. "
+}

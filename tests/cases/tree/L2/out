@@ -1,0 +1,68 @@
+.
+├── deno.json
+├── dprint.json
+├── flake.lock
+├── flake.nix
+├── LICENSE
+├── migration
+│   ├── cause.md
+│   ├── error-handling.md
+│   ├── fiber-keep-alive.md
+│   ├── fiberref.md
+│   ├── forking.md
+│   ├── layer-memoization.md
+│   ├── runtime.md
+│   ├── services.md
+│   └── yieldable.md
+├── MIGRATION.md
+├── package.json
+├── packages
+│   ├── ai
+│   ├── atom
+│   ├── effect
+│   ├── opentelemetry
+│   ├── platform-browser
+│   ├── platform-bun
+│   ├── platform-node
+│   ├── platform-node-shared
+│   ├── sql
+│   ├── tools
+│   └── vitest
+├── patches
+│   ├── @changesets__assemble-release-plan.patch
+│   └── @changesets__get-github-info.patch
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── ralph-auto.jsonc
+├── README.md
+├── scratchpad
+│   ├── index.ts
+│   ├── package.json
+│   └── tsconfig.json
+├── scripts
+│   ├── analyze-jsdoc.mjs
+│   ├── circular.mjs
+│   ├── clean.mjs
+│   ├── codemod.mjs
+│   ├── codemods
+│   ├── codemod-ts-fence.mjs
+│   ├── docs.mjs
+│   ├── jsdocs
+│   ├── package.json
+│   ├── package-scalar.mjs
+│   ├── package-swagger.mjs
+│   ├── ralph
+│   ├── tsconfig.json
+│   ├── version.mjs
+│   ├── version.template.txt
+│   └── worktree-setup.sh
+├── TODOS.md
+├── tsconfig.base.json
+├── tsconfig.json
+├── tsconfig.packages.json
+├── tstyche.config.json
+├── vitest.config.ts
+├── vitest.setup.ts
+└── vitest.shared.ts
+
+20 directories, 46 files

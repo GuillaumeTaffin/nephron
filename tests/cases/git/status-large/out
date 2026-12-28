@@ -1,0 +1,144 @@
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	deleted:    .plans/01-shared-model-normalization.md
+	deleted:    .plans/02-typed-ipc-boundaries.md
+	deleted:    .plans/03-split-codex-app-server-manager.md
+	deleted:    .plans/04-split-chatview-component.md
+	deleted:    .plans/05-zod-persisted-state-validation.md
+	deleted:    .plans/06-provider-logstream-lifecycle.md
+	deleted:    .plans/07-ci-quality-gates.md
+	deleted:    .plans/08-precommit-format-and-lint.md
+	deleted:    .plans/09-event-state-test-expansion.md
+	deleted:    .plans/10-unify-process-session-abstraction.md
+	deleted:    .plans/11-effect.md
+	deleted:    .plans/12-effect-new.md
+	deleted:    .plans/13-provider-service-integration-tests.md
+	deleted:    .plans/14-server-authoritative-event-sourcing-cleanup.md
+	deleted:    .plans/15-effect-server.md
+	deleted:    .plans/16-pr89-review-remediation-phases.md
+	deleted:    .plans/16c-pr89-remediation-checklist.md
+	deleted:    .plans/README.md
+	deleted:    .plans/branch-environment-picker-in-chatview-input.md
+	deleted:    .plans/git-flows-integration-tests.md
+	deleted:    .plans/git-flows-test-plan.md
+	deleted:    .plans/git-integration-branch-picker-worktrees.md
+	deleted:    .plans/spec-1-1-cutover-plan.md
+	deleted:    .plans/spec-contract-matrix.md
+	renamed:    scripts/build-desktop-artifact.ts -> tools/build-desktop-artifact.ts
+	renamed:    scripts/dev-runner.test.ts -> tools/dev-runner.test.ts
+	renamed:    scripts/dev-runner.ts -> tools/dev-runner.ts
+	renamed:    scripts/lib/brand-assets.ts -> tools/lib/brand-assets.ts
+	renamed:    scripts/lib/resolve-catalog.ts -> tools/lib/resolve-catalog.ts
+	renamed:    scripts/merge-mac-update-manifests.test.ts -> tools/merge-mac-update-manifests.test.ts
+	renamed:    scripts/merge-mac-update-manifests.ts -> tools/merge-mac-update-manifests.ts
+	renamed:    scripts/package.json -> tools/package.json
+	renamed:    scripts/release-smoke.ts -> tools/release-smoke.ts
+	renamed:    scripts/sync-vscode-icons.mjs -> tools/sync-vscode-icons.mjs
+	renamed:    scripts/tsconfig.json -> tools/tsconfig.json
+	renamed:    scripts/update-release-package-versions.ts -> tools/update-release-package-versions.ts
+
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	deleted:    apps/marketing/astro.config.mjs
+	deleted:    apps/marketing/package.json
+	deleted:    apps/marketing/public/apple-touch-icon.png
+	deleted:    apps/marketing/public/favicon-16x16.png
+	deleted:    apps/marketing/public/favicon-32x32.png
+	deleted:    apps/marketing/public/favicon.ico
+	deleted:    apps/marketing/public/icon.png
+	deleted:    apps/marketing/public/screenshot.jpeg
+	deleted:    apps/marketing/src/pages/index.astro
+	deleted:    apps/marketing/tsconfig.json
+	modified:   apps/web/src/appSettings.test.ts
+	modified:   apps/web/src/appSettings.ts
+	modified:   apps/web/src/branding.ts
+	modified:   apps/web/src/chat-scroll.test.ts
+	modified:   apps/web/src/chat-scroll.ts
+	modified:   apps/web/src/components/BranchToolbar.logic.test.ts
+	modified:   apps/web/src/components/BranchToolbar.logic.ts
+	modified:   apps/web/src/components/BranchToolbar.tsx
+	modified:   apps/web/src/components/BranchToolbarBranchSelector.tsx
+	modified:   apps/web/src/components/ChatMarkdown.tsx
+	modified:   apps/web/src/components/ChatView.browser.tsx
+	modified:   apps/web/src/components/ChatView.tsx
+	modified:   apps/web/src/components/ComposerPromptEditor.tsx
+	modified:   apps/web/src/components/ComposerPullRequestCommandMenu.tsx
+	modified:   apps/web/src/components/DiffPanel.tsx
+	modified:   apps/web/src/components/DiffWorkerPoolProvider.tsx
+	modified:   apps/web/src/components/GitActionsControl.logic.test.ts
+	modified:   apps/web/src/components/GitActionsControl.logic.ts
+	modified:   apps/web/src/components/GitActionsControl.tsx
+	modified:   apps/web/src/components/Icons.tsx
+	modified:   apps/web/src/components/PlanSidebar.tsx
+	modified:   apps/web/src/components/ProjectScriptsControl.tsx
+	modified:   apps/web/src/components/Sidebar.logic.test.ts
+	modified:   apps/web/src/components/Sidebar.logic.ts
+	modified:   apps/web/src/components/Sidebar.tsx
+	modified:   apps/web/src/components/ThreadTerminalDrawer.tsx
+	modified:   apps/web/src/components/composerFooterLayout.test.ts
+	modified:   apps/web/src/components/composerFooterLayout.ts
+	modified:   apps/web/src/components/desktopUpdate.logic.test.ts
+	modified:   apps/web/src/components/desktopUpdate.logic.ts
+	modified:   apps/web/src/components/timelineHeight.test.ts
+	modified:   apps/web/src/components/timelineHeight.ts
+	modified:   apps/web/src/components/ui/alert-dialog.tsx
+	modified:   apps/web/src/components/ui/alert.tsx
+	modified:   apps/web/src/components/ui/autocomplete.tsx
+	modified:   apps/web/src/components/ui/badge.tsx
+	modified:   apps/web/src/components/ui/button.tsx
+	modified:   apps/web/src/components/ui/card.tsx
+	modified:   apps/web/src/components/ui/checkbox.tsx
+	modified:   apps/web/src/components/ui/collapsible.tsx
+	modified:   apps/web/src/components/ui/combobox.tsx
+	modified:   apps/web/src/components/ui/command.tsx
+	modified:   apps/web/src/components/ui/dialog.tsx
+	modified:   apps/web/src/components/ui/empty.tsx
+	modified:   apps/web/src/components/ui/field.tsx
+	modified:   apps/web/src/components/ui/fieldset.tsx
+	modified:   apps/web/src/components/ui/form.tsx
+	modified:   apps/web/src/components/ui/group.tsx
+	modified:   apps/web/src/components/ui/input-group.tsx
+	modified:   apps/web/src/components/ui/input.tsx
+	modified:   apps/web/src/components/ui/kbd.tsx
+	modified:   apps/web/src/components/ui/label.tsx
+	modified:   apps/web/src/components/ui/menu.tsx
+	modified:   apps/web/src/components/ui/popover.tsx
+	modified:   apps/web/src/components/ui/radio-group.tsx
+	modified:   apps/web/src/components/ui/scroll-area.tsx
+	modified:   apps/web/src/components/ui/select.tsx
+	modified:   apps/web/src/components/ui/separator.tsx
+	modified:   apps/web/src/components/ui/sheet.tsx
+	modified:   apps/web/src/components/ui/sidebar.tsx
+	modified:   apps/web/src/components/ui/skeleton.tsx
+	modified:   apps/web/src/components/ui/spinner.tsx
+	modified:   apps/web/src/components/ui/switch.tsx
+	modified:   apps/web/src/components/ui/textarea.tsx
+	modified:   apps/web/src/components/ui/toast.logic.test.ts
+	modified:   apps/web/src/components/ui/toast.logic.ts
+	modified:   apps/web/src/components/ui/toast.tsx
+	modified:   apps/web/src/components/ui/toggle-group.tsx
+	modified:   apps/web/src/components/ui/toggle.tsx
+	modified:   apps/web/src/components/ui/tooltip.tsx
+	modified:   apps/web/src/composer-editor-mentions.test.ts
+	modified:   apps/web/src/composer-editor-mentions.ts
+	modified:   apps/web/src/composer-logic.test.ts
+	modified:   apps/web/src/composer-logic.ts
+	modified:   apps/web/src/composerDraftStore.test.ts
+	modified:   apps/web/src/composerDraftStore.ts
+	modified:   apps/web/src/contextMenuFallback.ts
+	modified:   apps/web/src/diffRouteSearch.test.ts
+	modified:   apps/web/src/diffRouteSearch.ts
+	modified:   apps/web/src/env.ts
+	modified:   apps/web/src/historyBootstrap.test.ts
+	modified:   apps/web/src/historyBootstrap.ts
+	modified:   apps/web/src/hooks/useMediaQuery.ts
+	modified:   apps/web/src/hooks/useTheme.ts
+	modified:   apps/web/src/hooks/useTurnDiffSummaries.ts
+	modified:   apps/web/src/index.css
+	modified:   apps/web/src/keybindings.test.ts
+	modified:   apps/web/src/keybindings.ts
+	modified:   apps/web/src/lib/diffRendering.test.ts
+	modified:   apps/web/src/lib/diffRendering.ts
+

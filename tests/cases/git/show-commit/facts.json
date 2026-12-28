@@ -1,0 +1,10 @@
+{
+ "must": [
+  "36e8d5a",
+  "fix: refuse a quantity below zero",
+  "src/price.ts",
+  "if (quantity < 0) throw new RangeError(\"quantity below zero\");"
+ ],
+ "nice": [],
+ "note": "1 files, 1 changed lines; must = every changed file and every changed line. "
+}

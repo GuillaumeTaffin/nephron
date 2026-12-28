@@ -1,0 +1,26 @@
+{
+  "name": "@harbour/server",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@harbour/backup": "workspace:*",
+    "@harbour/crane": "workspace:*",
+    "@harbour/events": "workspace:*",
+    "@harbour/gauge": "workspace:*",
+    "@harbour/notices": "workspace:*",
+    "@harbour/pass": "workspace:*",
+    "@harbour/port": "workspace:*",
+    "@harbour/radio": "workspace:*",
+    "@harbour/roster": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@harbour/testing": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,331 @@
+apps/server/src/orchestration/Layers/ProjectionSnapshotQuery.ts:69:const ProjectionLatestTurnDbRowSchema = Schema.Struct({
+apps/server/src/provider/Layers/ProviderService.ts:41:const ProviderRollbackConversationInput = Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:341:      ? Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:346:      : Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:397:      outputSchemaJson: Schema.Struct({
+apps/server/src/git/Layers/CodexTextGeneration.ts:448:        outputSchemaJson: Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:81:const RawGitHubPullRequestSchema = Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:92:      Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:99:      Schema.Struct({
+apps/server/src/git/Layers/GitHubCli.ts:106:const RawGitHubRepositoryCloneUrlsSchema = Schema.Struct({
+packages/contracts/src/terminal.ts:26:export const TerminalThreadInput = Schema.Struct({
+packages/contracts/src/terminal.ts:31:const TerminalSessionInput = Schema.Struct({
+packages/contracts/src/terminal.ts:37:export const TerminalOpenInput = Schema.Struct({
+packages/contracts/src/terminal.ts:46:export const TerminalWriteInput = Schema.Struct({
+packages/contracts/src/terminal.ts:52:export const TerminalResizeInput = Schema.Struct({
+packages/contracts/src/terminal.ts:62:export const TerminalRestartInput = Schema.Struct({
+packages/contracts/src/terminal.ts:70:export const TerminalCloseInput = Schema.Struct({
+packages/contracts/src/terminal.ts:80:export const TerminalSessionSnapshot = Schema.Struct({
+packages/contracts/src/terminal.ts:93:const TerminalEventBaseSchema = Schema.Struct({
+packages/contracts/src/terminal.ts:99:const TerminalStartedEvent = Schema.Struct({
+packages/contracts/src/terminal.ts:105:const TerminalOutputEvent = Schema.Struct({
+packages/contracts/src/terminal.ts:111:const TerminalExitedEvent = Schema.Struct({
+packages/contracts/src/terminal.ts:118:const TerminalErrorEvent = Schema.Struct({
+packages/contracts/src/terminal.ts:124:const TerminalClearedEvent = Schema.Struct({
+packages/contracts/src/terminal.ts:129:const TerminalRestartedEvent = Schema.Struct({
+packages/contracts/src/terminal.ts:135:const TerminalActivityEvent = Schema.Struct({
+packages/contracts/src/keybindings.ts:45:export const KeybindingRule = Schema.Struct({
+packages/contracts/src/keybindings.ts:57:export const KeybindingShortcut = Schema.Struct({
+packages/contracts/src/keybindings.ts:68:  Schema.Struct({
+packages/contracts/src/keybindings.ts:72:  Schema.Struct({
+packages/contracts/src/keybindings.ts:76:  Schema.Struct({
+packages/contracts/src/keybindings.ts:81:  Schema.Struct({
+packages/contracts/src/keybindings.ts:93:export const ResolvedKeybindingRule = Schema.Struct({
+packages/contracts/src/editor.ts:14:export const OpenInEditorInput = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:26:export const RuntimeEventRaw = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:37:const ProviderRefs = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:233:const ProviderRuntimeEventBase = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:246:const SessionStartedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:252:const SessionConfiguredPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:257:const SessionStateChangedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:264:const SessionExitedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:271:const ThreadStartedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:276:const ThreadStateChangedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:282:const ThreadMetadataUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:288:const ThreadTokenUsageUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:293:const ThreadRealtimeStartedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:298:const ThreadRealtimeItemAddedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:303:const ThreadRealtimeAudioDeltaPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:308:const ThreadRealtimeErrorPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:313:const ThreadRealtimeClosedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:318:const TurnStartedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:324:const TurnCompletedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:334:const TurnAbortedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:339:const RuntimePlanStep = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:345:const TurnPlanUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:351:const TurnProposedDeltaPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:356:const TurnProposedCompletedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:361:const TurnDiffUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:366:export const ItemLifecyclePayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:375:const ContentDeltaPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:383:const RequestOpenedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:390:const RequestResolvedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:397:const UserInputQuestionOption = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:403:export const UserInputQuestion = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:411:const UserInputRequestedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:416:const UserInputResolvedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:421:const TaskStartedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:428:const TaskProgressPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:436:const TaskCompletedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:444:const HookStartedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:451:const HookProgressPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:459:const HookCompletedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:469:const ToolProgressPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:477:const ToolSummaryPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:483:const AuthStatusPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:490:const AccountUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:495:const AccountRateLimitsUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:500:const McpStatusUpdatedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:505:const McpOauthCompletedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:512:const ModelReroutedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:519:const ConfigWarningPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:527:const DeprecationNoticePayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:533:const FilesPersistedPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:535:    Schema.Struct({
+packages/contracts/src/providerRuntime.ts:542:      Schema.Struct({
+packages/contracts/src/providerRuntime.ts:551:const RuntimeWarningPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:557:const RuntimeErrorPayload = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:564:const ProviderRuntimeSessionStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:571:const ProviderRuntimeSessionConfiguredEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:578:const ProviderRuntimeSessionStateChangedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:585:const ProviderRuntimeSessionExitedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:592:const ProviderRuntimeThreadStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:599:const ProviderRuntimeThreadStateChangedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:606:const ProviderRuntimeThreadMetadataUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:613:const ProviderRuntimeThreadTokenUsageUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:621:const ProviderRuntimeThreadRealtimeStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:629:const ProviderRuntimeThreadRealtimeItemAddedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:637:const ProviderRuntimeThreadRealtimeAudioDeltaEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:645:const ProviderRuntimeThreadRealtimeErrorEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:653:const ProviderRuntimeThreadRealtimeClosedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:661:const ProviderRuntimeTurnStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:668:const ProviderRuntimeTurnCompletedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:675:const ProviderRuntimeTurnAbortedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:682:const ProviderRuntimeTurnPlanUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:689:const ProviderRuntimeTurnProposedDeltaEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:697:const ProviderRuntimeTurnProposedCompletedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:705:const ProviderRuntimeTurnDiffUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:712:const ProviderRuntimeItemStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:719:const ProviderRuntimeItemUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:726:const ProviderRuntimeItemCompletedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:733:const ProviderRuntimeContentDeltaEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:740:const ProviderRuntimeRequestOpenedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:747:const ProviderRuntimeRequestResolvedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:754:const ProviderRuntimeUserInputRequestedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:762:const ProviderRuntimeUserInputResolvedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:769:const ProviderRuntimeTaskStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:776:const ProviderRuntimeTaskProgressEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:783:const ProviderRuntimeTaskCompletedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:790:const ProviderRuntimeHookStartedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:797:const ProviderRuntimeHookProgressEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:804:const ProviderRuntimeHookCompletedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:811:const ProviderRuntimeToolProgressEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:818:const ProviderRuntimeToolSummaryEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:825:const ProviderRuntimeAuthStatusEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:832:const ProviderRuntimeAccountUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:839:const ProviderRuntimeAccountRateLimitsUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:847:const ProviderRuntimeMcpStatusUpdatedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:854:const ProviderRuntimeMcpOauthCompletedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:861:const ProviderRuntimeModelReroutedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:868:const ProviderRuntimeConfigWarningEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:875:const ProviderRuntimeDeprecationNoticeEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:882:const ProviderRuntimeFilesPersistedEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:889:const ProviderRuntimeWarningEvent = Schema.Struct({
+packages/contracts/src/providerRuntime.ts:896:const ProviderRuntimeErrorEvent = Schema.Struct({
+packages/contracts/src/orchestration.ts:46:const CodexProviderStartOptions = Schema.Struct({
+packages/contracts/src/orchestration.ts:50:const ProviderStartOptions = Schema.Struct({
+packages/contracts/src/orchestration.ts:88:export const ChatImageAttachment = Schema.Struct({
+packages/contracts/src/orchestration.ts:97:const UploadChatImageAttachment = Schema.Struct({
+packages/contracts/src/orchestration.ts:123:export const ProjectScript = Schema.Struct({
+packages/contracts/src/orchestration.ts:132:export const OrchestrationProject = Schema.Struct({
+packages/contracts/src/orchestration.ts:147:export const OrchestrationMessage = Schema.Struct({
+packages/contracts/src/orchestration.ts:162:export const OrchestrationProposedPlan = Schema.Struct({
+packages/contracts/src/orchestration.ts:182:export const OrchestrationSession = Schema.Struct({
+packages/contracts/src/orchestration.ts:193:export const OrchestrationCheckpointFile = Schema.Struct({
+packages/contracts/src/orchestration.ts:204:export const OrchestrationCheckpointSummary = Schema.Struct({
+packages/contracts/src/orchestration.ts:223:export const OrchestrationThreadActivity = Schema.Struct({
+packages/contracts/src/orchestration.ts:243:export const OrchestrationLatestTurn = Schema.Struct({
+packages/contracts/src/orchestration.ts:253:export const OrchestrationThread = Schema.Struct({
+packages/contracts/src/orchestration.ts:278:export const OrchestrationReadModel = Schema.Struct({
+packages/contracts/src/orchestration.ts:286:export const ProjectCreateCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:296:const ProjectMetaUpdateCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:306:const ProjectDeleteCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:312:const ThreadCreateCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:328:const ThreadDeleteCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:334:const ThreadMetaUpdateCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:344:const ThreadRuntimeModeSetCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:352:const ThreadInteractionModeSetCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:360:export const ThreadTurnStartCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:364:  message: Schema.Struct({
+packages/contracts/src/orchestration.ts:382:const ClientThreadTurnStartCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:386:  message: Schema.Struct({
+packages/contracts/src/orchestration.ts:402:const ThreadTurnInterruptCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:410:const ThreadApprovalRespondCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:419:const ThreadUserInputRespondCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:428:const ThreadCheckpointRevertCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:436:const ThreadSessionStopCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:480:const ThreadSessionSetCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:488:const ThreadMessageAssistantDeltaCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:498:const ThreadMessageAssistantCompleteCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:507:const ThreadProposedPlanUpsertCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:515:const ThreadTurnDiffCompleteCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:529:const ThreadActivityAppendCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:537:const ThreadRevertCompleteCommand = Schema.Struct({
+packages/contracts/src/orchestration.ts:590:export const ProjectCreatedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:600:export const ProjectMetaUpdatedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:609:export const ProjectDeletedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:614:export const ThreadCreatedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:629:export const ThreadDeletedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:634:export const ThreadMetaUpdatedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:643:export const ThreadRuntimeModeSetPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:649:export const ThreadInteractionModeSetPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:657:export const ThreadMessageSentPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:669:export const ThreadTurnStartRequestedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:684:export const ThreadTurnInterruptRequestedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:690:export const ThreadApprovalResponseRequestedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:697:const ThreadUserInputResponseRequestedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:704:export const ThreadCheckpointRevertRequestedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:710:export const ThreadRevertedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:715:export const ThreadSessionStopRequestedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:720:export const ThreadSessionSetPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:725:export const ThreadProposedPlanUpsertedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:730:export const ThreadTurnDiffCompletedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:741:export const ThreadActivityAppendedPayload = Schema.Struct({
+packages/contracts/src/orchestration.ts:746:export const OrchestrationEventMetadata = Schema.Struct({
+packages/contracts/src/orchestration.ts:768:  Schema.Struct({
+packages/contracts/src/orchestration.ts:773:  Schema.Struct({
+packages/contracts/src/orchestration.ts:778:  Schema.Struct({
+packages/contracts/src/orchestration.ts:783:  Schema.Struct({
+packages/contracts/src/orchestration.ts:788:  Schema.Struct({
+packages/contracts/src/orchestration.ts:793:  Schema.Struct({
+packages/contracts/src/orchestration.ts:798:  Schema.Struct({
+packages/contracts/src/orchestration.ts:803:  Schema.Struct({
+packages/contracts/src/orchestration.ts:808:  Schema.Struct({
+packages/contracts/src/orchestration.ts:813:  Schema.Struct({
+packages/contracts/src/orchestration.ts:818:  Schema.Struct({
+packages/contracts/src/orchestration.ts:823:  Schema.Struct({
+packages/contracts/src/orchestration.ts:828:  Schema.Struct({
+packages/contracts/src/orchestration.ts:833:  Schema.Struct({
+packages/contracts/src/orchestration.ts:838:  Schema.Struct({
+packages/contracts/src/orchestration.ts:843:  Schema.Struct({
+packages/contracts/src/orchestration.ts:848:  Schema.Struct({
+packages/contracts/src/orchestration.ts:853:  Schema.Struct({
+packages/contracts/src/orchestration.ts:858:  Schema.Struct({
+packages/contracts/src/orchestration.ts:863:  Schema.Struct({
+packages/contracts/src/orchestration.ts:874:export const TurnCountRange = Schema.Struct({
+packages/contracts/src/orchestration.ts:912:const ProjectionCheckpointRow = Schema.Struct({
+packages/contracts/src/orchestration.ts:930:export const DispatchResult = Schema.Struct({
+packages/contracts/src/orchestration.ts:935:export const OrchestrationGetSnapshotInput = Schema.Struct({});
+packages/contracts/src/orchestration.ts:949:export const OrchestrationGetFullThreadDiffInput = Schema.Struct({
+packages/contracts/src/orchestration.ts:958:export const OrchestrationReplayEventsInput = Schema.Struct({
+packages/contracts/src/provider.ts:35:export const ProviderSession = Schema.Struct({
+packages/contracts/src/provider.ts:50:const CodexProviderStartOptions = Schema.Struct({
+packages/contracts/src/provider.ts:55:export const ProviderStartOptions = Schema.Struct({
+packages/contracts/src/provider.ts:60:export const ProviderSessionStartInput = Schema.Struct({
+packages/contracts/src/provider.ts:74:export const ProviderSendTurnInput = Schema.Struct({
+packages/contracts/src/provider.ts:88:export const ProviderTurnStartResult = Schema.Struct({
+packages/contracts/src/provider.ts:95:export const ProviderInterruptTurnInput = Schema.Struct({
+packages/contracts/src/provider.ts:101:export const ProviderStopSessionInput = Schema.Struct({
+packages/contracts/src/provider.ts:106:export const ProviderRespondToRequestInput = Schema.Struct({
+packages/contracts/src/provider.ts:113:export const ProviderRespondToUserInputInput = Schema.Struct({
+packages/contracts/src/provider.ts:122:export const ProviderEvent = Schema.Struct({
+packages/contracts/src/server.ts:7:const KeybindingsMalformedConfigIssue = Schema.Struct({
+packages/contracts/src/server.ts:12:const KeybindingsInvalidEntryIssue = Schema.Struct({
+packages/contracts/src/server.ts:36:export const ServerProviderStatus = Schema.Struct({
+packages/contracts/src/server.ts:48:export const ServerConfig = Schema.Struct({
+packages/contracts/src/server.ts:61:export const ServerUpsertKeybindingResult = Schema.Struct({
+packages/contracts/src/server.ts:67:export const ServerConfigUpdatedPayload = Schema.Struct({
+packages/contracts/src/model.ts:7:export const CodexModelOptions = Schema.Struct({
+packages/contracts/src/model.ts:13:export const ProviderModelOptions = Schema.Struct({
+packages/contracts/src/git.ts:27:export const GitBranch = Schema.Struct({
+packages/contracts/src/git.ts:37:const GitWorktree = Schema.Struct({
+packages/contracts/src/git.ts:41:const GitResolvedPullRequest = Schema.Struct({
+packages/contracts/src/git.ts:53:export const GitStatusInput = Schema.Struct({
+packages/contracts/src/git.ts:58:export const GitPullInput = Schema.Struct({
+packages/contracts/src/git.ts:63:export const GitRunStackedActionInput = Schema.Struct({
+packages/contracts/src/git.ts:71:export const GitListBranchesInput = Schema.Struct({
+packages/contracts/src/git.ts:76:export const GitCreateWorktreeInput = Schema.Struct({
+packages/contracts/src/git.ts:84:export const GitPullRequestRefInput = Schema.Struct({
+packages/contracts/src/git.ts:90:export const GitPreparePullRequestThreadInput = Schema.Struct({
+packages/contracts/src/git.ts:97:export const GitRemoveWorktreeInput = Schema.Struct({
+packages/contracts/src/git.ts:104:export const GitCreateBranchInput = Schema.Struct({
+packages/contracts/src/git.ts:110:export const GitCheckoutInput = Schema.Struct({
+packages/contracts/src/git.ts:116:export const GitInitInput = Schema.Struct({
+packages/contracts/src/git.ts:123:const GitStatusPr = Schema.Struct({
+packages/contracts/src/git.ts:132:export const GitStatusResult = Schema.Struct({
+packages/contracts/src/git.ts:135:  workingTree: Schema.Struct({
+packages/contracts/src/git.ts:137:      Schema.Struct({
+packages/contracts/src/git.ts:153:export const GitListBranchesResult = Schema.Struct({
+packages/contracts/src/git.ts:159:export const GitCreateWorktreeResult = Schema.Struct({
+packages/contracts/src/git.ts:164:export const GitResolvePullRequestResult = Schema.Struct({
+packages/contracts/src/git.ts:169:export const GitPreparePullRequestThreadResult = Schema.Struct({
+packages/contracts/src/git.ts:176:export const GitRunStackedActionResult = Schema.Struct({
+packages/contracts/src/git.ts:178:  branch: Schema.Struct({
+packages/contracts/src/git.ts:182:  commit: Schema.Struct({
+packages/contracts/src/git.ts:187:  push: Schema.Struct({
+packages/contracts/src/git.ts:193:  pr: Schema.Struct({
+packages/contracts/src/git.ts:204:export const GitPullResult = Schema.Struct({
+packages/contracts/src/ws.ts:86:const tagRequestBody = <const Tag extends string, const Fields extends Schema.Struct.Fields>(
+packages/contracts/src/ws.ts:88:  schema: Schema.Struct<Fields>,
+packages/contracts/src/ws.ts:100:    Schema.Struct({ command: ClientOrchestrationCommand }),
+packages/contracts/src/ws.ts:136:  tagRequestBody(WS_METHODS.serverGetConfig, Schema.Struct({})),
+packages/contracts/src/ws.ts:140:export const WebSocketRequest = Schema.Struct({
+packages/contracts/src/ws.ts:146:export const WebSocketResponse = Schema.Struct({
+packages/contracts/src/ws.ts:150:    Schema.Struct({
+packages/contracts/src/ws.ts:157:export const WsPush = Schema.Struct({
+packages/contracts/src/ws.ts:171:export const WsWelcomePayload = Schema.Struct({
+packages/contracts/src/project.ts:7:export const ProjectSearchEntriesInput = Schema.Struct({
+packages/contracts/src/project.ts:16:export const ProjectEntry = Schema.Struct({
+packages/contracts/src/project.ts:23:export const ProjectSearchEntriesResult = Schema.Struct({
+packages/contracts/src/project.ts:29:export const ProjectWriteFileInput = Schema.Struct({
+packages/contracts/src/project.ts:38:export const ProjectWriteFileResult = Schema.Struct({
+apps/server/src/telemetry/Identify.ts:6:const CodexAuthJsonSchema = Schema.Struct({
+apps/server/src/telemetry/Identify.ts:7:  tokens: Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:22:export const ProjectionThread = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:38:export const GetProjectionThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:43:export const DeleteProjectionThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreads.ts:48:export const ListProjectionThreadsByProjectInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:22:export const ProjectionThreadActivity = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:35:export const ListProjectionThreadActivitiesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:40:export const DeleteProjectionThreadActivitiesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:22:export const ProjectionPendingApproval = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:33:export const ListProjectionPendingApprovalsInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:38:export const GetProjectionPendingApprovalInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:43:export const DeleteProjectionPendingApprovalInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:33:export const ProjectionTurn = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:49:export const ProjectionTurnById = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:65:export const ProjectionPendingTurnStart = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:72:export const ListProjectionTurnsByThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:77:export const GetProjectionTurnByTurnIdInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:83:export const GetProjectionPendingTurnStartInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:88:export const DeleteProjectionTurnsByThreadInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionTurns.ts:93:export const ClearCheckpointTurnConflictInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:22:export const ProjectionThreadMessage = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:35:export const ListProjectionThreadMessagesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:40:export const DeleteProjectionThreadMessagesInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionProjects.ts:15:export const ProjectionProject = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionProjects.ts:27:export const GetProjectionProjectInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionProjects.ts:32:export const DeleteProjectionProjectInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:24:export const ProjectionCheckpoint = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:36:export const ListByThreadIdInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:41:export const GetByThreadAndTurnCountInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:47:export const DeleteByThreadIdInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:21:export const ProjectionThreadSession = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:32:export const GetProjectionThreadSessionInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:37:export const DeleteProjectionThreadSessionInput = Schema.Struct({
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:19:export const ProviderSessionRuntime = Schema.Struct({
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:31:export const GetProviderSessionRuntimeInput = Schema.Struct({ threadId: ThreadId });
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:34:export const DeleteProviderSessionRuntimeInput = Schema.Struct({ threadId: ThreadId });
+apps/server/src/persistence/Services/ProjectionState.ts:15:export const ProjectionState = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionState.ts:22:export const GetProjectionStateInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:13:export const ProjectionThreadProposedPlan = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:23:export const ListProjectionThreadProposedPlansInput = Schema.Struct({
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:29:export const DeleteProjectionThreadProposedPlansInput = Schema.Struct({
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts:23:export const OrchestrationCommandReceipt = Schema.Struct({
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts:34:export const GetByCommandIdInput = Schema.Struct({
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts:32:const AppendEventRequestSchema = Schema.Struct({
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts:46:const OrchestrationEventPersistedRowSchema = Schema.Struct({
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts:60:const ReadFromSequenceRequestSchema = Schema.Struct({
+apps/server/src/persistence/Layers/ProviderSessionRuntime.ts:26:const GetRuntimeRequestSchema = Schema.Struct({
+apps/server/src/persistence/Layers/ProjectionState.ts:15:const MinLastAppliedSequenceRowSchema = Schema.Struct({
+apps/web/src/appSettings.ts:13:const AppSettingsSchema = Schema.Struct({

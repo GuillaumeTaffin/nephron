@@ -1,0 +1,14 @@
+{
+ "must": [
+  "README.md",
+  "index.json",
+  "evt_00001.json",
+  "evt_00002.json",
+  "evt_00003.json",
+  "evt_00004.json",
+  "evt_01399.json",
+  "evt_01400.json"
+ ],
+ "nice": [],
+ "note": "1402 lines of entries; must = some names of a large folder (those that differ from the rest, the first, the last, the sub-folders); what is cut must be said to be cut. "
+}

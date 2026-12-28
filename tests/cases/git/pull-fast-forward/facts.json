@@ -1,0 +1,17 @@
+{
+ "must": [
+  "5840b47..c6f0842",
+  [
+   "Fast-forward",
+   "fast-forward"
+  ],
+  "README.md",
+  "src/shipping.ts",
+  "src/version.ts",
+  "3 files changed"
+ ],
+ "nice": [
+  "create mode 100644 src/shipping.ts"
+ ],
+ "note": ""
+}

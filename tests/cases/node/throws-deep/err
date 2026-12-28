@@ -1,0 +1,23 @@
+file:///work/own/kiosk/src/deep.js:1
+function a(n) { if (n === 0) throw new TypeError("the end of it", { cause: new Error("because") }); return a(n - 1); }
+                                   ^
+
+TypeError: the end of it
+    at a (file:///work/own/kiosk/src/deep.js:1:36)
+    at a (file:///work/own/kiosk/src/deep.js:1:108)
+    ... 7 lines matching cause stack trace ...
+    at a (file:///work/own/kiosk/src/deep.js:1:108) {
+  [cause]: Error: because
+      at a (file:///work/own/kiosk/src/deep.js:1:76)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+      at a (file:///work/own/kiosk/src/deep.js:1:108)
+}
+
+Node.js v26.15.0

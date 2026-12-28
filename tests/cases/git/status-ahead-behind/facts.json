@@ -1,0 +1,19 @@
+{
+ "must": [
+  "main",
+  "origin/main",
+  [
+   "have 1 and 2 different commits",
+   "ahead 1, behind 2",
+   "ahead 1"
+  ],
+  [
+   "diverged",
+   "behind 2"
+  ]
+ ],
+ "nice": [
+  "working tree clean"
+ ],
+ "note": "diverged, 1 ahead and 2 behind; the tree is clean"
+}

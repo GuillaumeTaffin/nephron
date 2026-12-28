@@ -1,0 +1,114 @@
+{
+ "must": [
+  "apps/server/src/persistence/Services/ProjectionThreads.ts",
+  "apps/server/src/persistence/Migrations/005_Projections.ts",
+  "apps/server/src/persistence/Layers/ProjectionThreads.ts",
+  "packages/contracts/src/ipc.ts",
+  "packages/contracts/src/orchestration.ts",
+  "packages/contracts/src/git.ts",
+  [
+   "30:  worktreePath: Schema.NullOr(Schema.String),",
+   "30: worktreePath: Schema.NullOr(Schema.String),",
+   "30:worktreePath: Schema.NullOr(Schema.String),",
+   "30  worktreePath: Schema.NullOr(Schema.String),"
+  ],
+  [
+   "27:      worktree_path TEXT,",
+   "27: worktree_path TEXT,",
+   "27:worktree_path TEXT,",
+   "27  worktree_path TEXT,"
+  ],
+  [
+   "30:          worktree_path,",
+   "30: worktree_path,",
+   "30:worktree_path,",
+   "30  worktree_path,"
+  ],
+  [
+   "44:          ${row.worktreePath},",
+   "44: ${row.worktreePath},",
+   "44:${row.worktreePath},",
+   "44  ${row.worktreePath},"
+  ],
+  [
+   "58:          worktree_path = excluded.worktree_path,",
+   "58: worktree_path = excluded.worktree_path,",
+   "58:worktree_path = excluded.worktree_path,",
+   "58  worktree_path = excluded.worktree_path,"
+  ],
+  [
+   "79:          worktree_path AS \"worktreePath\",",
+   "79: worktree_path AS \"worktreePath\",",
+   "79:worktree_path AS \"worktreePath\",",
+   "79  worktree_path AS \"worktreePath\","
+  ],
+  [
+   "102:          worktree_path AS \"worktreePath\",",
+   "102: worktree_path AS \"worktreePath\",",
+   "102:worktree_path AS \"worktreePath\",",
+   "102  worktree_path AS \"worktreePath\","
+  ],
+  [
+   "134:    // Existing branch/worktree API",
+   "134: // Existing branch/worktree API",
+   "134:// Existing branch/worktree API",
+   "134  // Existing branch/worktree API"
+  ],
+  [
+   "263:  worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "263: worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "263:worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "263  worktreePath: Schema.NullOr(TrimmedNonEmptyString),"
+  ],
+  [
+   "324:  worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "324: worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "324:worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "324  worktreePath: Schema.NullOr(TrimmedNonEmptyString),"
+  ],
+  [
+   "341:  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),",
+   "341: worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),",
+   "341:worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),",
+   "341  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),"
+  ],
+  [
+   "624:  worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "624: worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "624:worktreePath: Schema.NullOr(TrimmedNonEmptyString),",
+   "624  worktreePath: Schema.NullOr(TrimmedNonEmptyString),"
+  ],
+  [
+   "639:  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),",
+   "639: worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),",
+   "639:worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),",
+   "639  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),"
+  ],
+  [
+   "25:const GitPreparePullRequestThreadMode = Schema.Literals([\"local\", \"worktree\"]);",
+   "25: const GitPreparePullRequestThreadMode = Schema.Literals([\"local\", \"worktree\"]);",
+   "25:const GitPreparePullRequestThreadMode = Schema.Literals([\"local\", \"worktree\"]);",
+   "25  const GitPreparePullRequestThreadMode = Schema.Literals([\"local\", \"worktree\"]);"
+  ],
+  [
+   "33:  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),",
+   "33: worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),",
+   "33:worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),",
+   "33  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),"
+  ],
+  [
+   "160:  worktree: GitWorktree,",
+   "160: worktree: GitWorktree,",
+   "160:worktree: GitWorktree,",
+   "160  worktree: GitWorktree,"
+  ],
+  [
+   "172:  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),",
+   "172: worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),",
+   "172:worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),",
+   "172  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),"
+  ]
+ ],
+ "nice": [],
+ "note": "17 hits in 6 files; must = every file and every hit."
+}

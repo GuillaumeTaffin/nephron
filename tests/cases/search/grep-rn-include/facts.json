@@ -1,0 +1,78 @@
+{
+ "must": [
+  "tests/test_basic.py",
+  "tests/test_blueprints.py",
+  "tests/test_cli.py",
+  "tests/test_templating.py",
+  "tests/test_testing.py",
+  "tests/test_helpers.py",
+  "tests/test_json.py",
+  "tests/test_config.py",
+  "tests/test_views.py",
+  "tests/test_appctx.py",
+  "tests/test_reqctx.py",
+  "tests/test_user_error_handler.py",
+  [
+   "27:def test_dump_load_unchanged(data):",
+   "27: def test_dump_load_unchanged(data):",
+   "27:def test_dump_load_unchanged(data):",
+   "27  def test_dump_load_unchanged(data):"
+  ],
+  [
+   "32:def test_duplicate_tag():",
+   "32: def test_duplicate_tag():",
+   "32:def test_duplicate_tag():",
+   "32  def test_duplicate_tag():"
+  ],
+  [
+   "43:def test_custom_tag():",
+   "43: def test_custom_tag():",
+   "43:def test_custom_tag():",
+   "43  def test_custom_tag():"
+  ],
+  [
+   "34:def test_options_work(app, client):",
+   "34: def test_options_work(app, client):",
+   "34:def test_options_work(app, client):",
+   "34  def test_options_work(app, client):"
+  ],
+  [
+   "7:def test_blueprint_specific_error_handling(app, client):",
+   "7: def test_blueprint_specific_error_handling(app, client):",
+   "7:def test_blueprint_specific_error_handling(app, client):",
+   "7  def test_blueprint_specific_error_handling(app, client):"
+  ],
+  [
+   "40:def test_cli_name(test_apps):",
+   "40: def test_cli_name(test_apps):",
+   "40:def test_cli_name(test_apps):",
+   "40  def test_cli_name(test_apps):"
+  ],
+  [
+   "11:def test_context_processing(app, client):",
+   "11: def test_context_processing(app, client):",
+   "11:def test_context_processing(app, client):",
+   "11  def test_context_processing(app, client):"
+  ],
+  [
+   "15:def test_environ_defaults_from_config(app, client):",
+   "15: def test_environ_defaults_from_config(app, client):",
+   "15:def test_environ_defaults_from_config(app, client):",
+   "15  def test_environ_defaults_from_config(app, client):"
+  ]
+ ],
+ "nice": [
+  "tests/test_json_tag.py",
+  "tests/conftest.py",
+  "tests/test_subclassing.py",
+  "tests/test_signals.py",
+  "tests/test_logging.py",
+  "tests/test_async.py",
+  "tests/test_regression.py",
+  "tests/test_request.py",
+  "tests/test_converters.py",
+  "tests/test_instance_config.py",
+  "tests/test_session_interface.py"
+ ],
+ "note": "378 hits in 23 files; must = too many hits to need them all: the 12 files with most hits, the first hit of 5 of them, and the first 3 hits; what is cut must be said to be cut."
+}

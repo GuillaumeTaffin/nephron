@@ -1,0 +1,9 @@
+{
+ "must": [
+  "EJSONPARSE",
+  "package.json",
+  "Unexpected end of JSON input"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

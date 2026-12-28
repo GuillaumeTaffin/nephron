@@ -1,0 +1,21 @@
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/notice.test.ts [ packages/port/src/notice.test.ts ]
+Error: Cannot find module './notices.ts' imported from /work/harbour/packages/port/src/notice.test.ts
+ ❯ reviveInvokeError node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:906:14
+ ❯ Object.invoke node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:922:33
+ ❯ VitestModuleRunner.getModuleInformation node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1649:7
+ ❯ request node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1667:83
+ ❯ packages/port/src/notice.test.ts:2:1
+      1| import { describe, expect, it } from "vite-plus/test";
+      2| import { headlineOf, shortened } from "./notices.ts";
+       | ^
+      3|
+      4| describe("the board at the gate", () => {
+ ❯ VitestModuleRunner.directRequest node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1706:64
+ ❯ VitestModuleRunner.cachedRequest node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1616:73
+ ❯ VitestModuleRunner.import node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1545:69
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

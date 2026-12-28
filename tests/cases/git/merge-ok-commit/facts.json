@@ -1,0 +1,14 @@
+{
+ "must": [
+  "src/y.ts",
+  "1 file changed"
+ ],
+ "nice": [
+  "'ort' strategy",
+  [
+   "Merge made",
+   "merge made"
+  ]
+ ],
+ "note": "a merge commit was made"
+}

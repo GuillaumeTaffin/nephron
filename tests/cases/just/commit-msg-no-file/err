@@ -1,0 +1,2 @@
+No commit message file found at /tmp-none. Check that the path passed to --edit exists and is readable.
+error: recipe `_commit-msg` failed on line 103 with exit code 1

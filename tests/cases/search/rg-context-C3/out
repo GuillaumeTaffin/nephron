@@ -1,0 +1,226 @@
+apps/server/src/git/Errors.ts-3-/**
+apps/server/src/git/Errors.ts-4- * GitCommandError - Git command execution failed.
+apps/server/src/git/Errors.ts-5- */
+apps/server/src/git/Errors.ts:6:export class GitCommandError extends Schema.TaggedErrorClass<GitCommandError>()("GitCommandError", {
+apps/server/src/git/Errors.ts-7-  operation: Schema.String,
+apps/server/src/git/Errors.ts-8-  command: Schema.String,
+apps/server/src/git/Errors.ts-9-  cwd: Schema.String,
+--
+apps/server/src/git/Errors.ts-18-/**
+apps/server/src/git/Errors.ts-19- * GitHubCliError - GitHub CLI execution or authentication failed.
+apps/server/src/git/Errors.ts-20- */
+apps/server/src/git/Errors.ts:21:export class GitHubCliError extends Schema.TaggedErrorClass<GitHubCliError>()("GitHubCliError", {
+apps/server/src/git/Errors.ts-22-  operation: Schema.String,
+apps/server/src/git/Errors.ts-23-  detail: Schema.String,
+apps/server/src/git/Errors.ts-24-  cause: Schema.optional(Schema.Defect),
+--
+apps/server/src/git/Errors.ts-31-/**
+apps/server/src/git/Errors.ts-32- * TextGenerationError - Commit or PR text generation failed.
+apps/server/src/git/Errors.ts-33- */
+apps/server/src/git/Errors.ts:34:export class TextGenerationError extends Schema.TaggedErrorClass<TextGenerationError>()(
+apps/server/src/git/Errors.ts-35-  "TextGenerationError",
+apps/server/src/git/Errors.ts-36-  {
+apps/server/src/git/Errors.ts-37-    operation: Schema.String,
+--
+apps/server/src/git/Errors.ts-47-/**
+apps/server/src/git/Errors.ts-48- * GitManagerError - Stacked Git workflow orchestration failed.
+apps/server/src/git/Errors.ts-49- */
+apps/server/src/git/Errors.ts:50:export class GitManagerError extends Schema.TaggedErrorClass<GitManagerError>()("GitManagerError", {
+apps/server/src/git/Errors.ts-51-  operation: Schema.String,
+apps/server/src/git/Errors.ts-52-  detail: Schema.String,
+apps/server/src/git/Errors.ts-53-  cause: Schema.optional(Schema.Defect),
+--
+apps/server/src/git/Services/GitCore.ts-221-/**
+apps/server/src/git/Services/GitCore.ts-222- * GitCore - Service tag for low-level Git repository operations.
+apps/server/src/git/Services/GitCore.ts-223- */
+apps/server/src/git/Services/GitCore.ts:224:export class GitCore extends ServiceMap.Service<GitCore, GitCoreShape>()(
+apps/server/src/git/Services/GitCore.ts-225-  "t3/git/Services/GitCore",
+apps/server/src/git/Services/GitCore.ts-226-) {}
+--
+apps/server/src/git/Services/GitManager.ts-57-/**
+apps/server/src/git/Services/GitManager.ts-58- * GitManager - Service tag for stacked Git workflow orchestration.
+apps/server/src/git/Services/GitManager.ts-59- */
+apps/server/src/git/Services/GitManager.ts:60:export class GitManager extends ServiceMap.Service<GitManager, GitManagerShape>()(
+apps/server/src/git/Services/GitManager.ts-61-  "t3/git/Services/GitManager",
+apps/server/src/git/Services/GitManager.ts-62-) {}
+--
+apps/server/src/git/Services/GitHubCli.ts-98-/**
+apps/server/src/git/Services/GitHubCli.ts-99- * GitHubCli - Service tag for GitHub CLI process execution.
+apps/server/src/git/Services/GitHubCli.ts-100- */
+apps/server/src/git/Services/GitHubCli.ts:101:export class GitHubCli extends ServiceMap.Service<GitHubCli, GitHubCliShape>()(
+apps/server/src/git/Services/GitHubCli.ts-102-  "t3/git/Services/GitHubCli",
+apps/server/src/git/Services/GitHubCli.ts-103-) {}
+--
+apps/server/src/git/Services/TextGeneration.ts-89-/**
+apps/server/src/git/Services/TextGeneration.ts-90- * TextGeneration - Service tag for commit and PR text generation.
+apps/server/src/git/Services/TextGeneration.ts-91- */
+apps/server/src/git/Services/TextGeneration.ts:92:export class TextGeneration extends ServiceMap.Service<TextGeneration, TextGenerationShape>()(
+apps/server/src/git/Services/TextGeneration.ts-93-  "t3/git/Services/TextGeneration",
+apps/server/src/git/Services/TextGeneration.ts-94-) {}
+--
+apps/server/src/git/Services/GitService.ts-40-/**
+apps/server/src/git/Services/GitService.ts-41- * GitService - Service for Git command execution.
+apps/server/src/git/Services/GitService.ts-42- */
+apps/server/src/git/Services/GitService.ts:43:export class GitService extends ServiceMap.Service<GitService, GitServiceShape>()(
+apps/server/src/git/Services/GitService.ts-44-  "t3/git/Services/GitService",
+apps/server/src/git/Services/GitService.ts-45-) {}
+--
+apps/server/src/git/Layers/GitCore.ts-9-const STATUS_UPSTREAM_REFRESH_CACHE_CAPACITY = 2_048;
+apps/server/src/git/Layers/GitCore.ts-10-const DEFAULT_BASE_BRANCH_CANDIDATES = ["main", "master"] as const;
+apps/server/src/git/Layers/GitCore.ts-11-
+apps/server/src/git/Layers/GitCore.ts:12:class StatusUpstreamRefreshCacheKey extends Data.Class<{
+apps/server/src/git/Layers/GitCore.ts-13-  cwd: string;
+apps/server/src/git/Layers/GitCore.ts-14-  upstreamRef: string;
+apps/server/src/git/Layers/GitCore.ts-15-  remoteName: string;
+--
+apps/server/src/persistence/Errors.ts-4-// Core Persistence Errors
+apps/server/src/persistence/Errors.ts-5-// ===============================
+apps/server/src/persistence/Errors.ts-6-
+apps/server/src/persistence/Errors.ts:7:export class PersistenceSqlError extends Schema.TaggedErrorClass<PersistenceSqlError>()(
+apps/server/src/persistence/Errors.ts-8-  "PersistenceSqlError",
+apps/server/src/persistence/Errors.ts-9-  {
+apps/server/src/persistence/Errors.ts-10-    operation: Schema.String,
+--
+apps/server/src/persistence/Errors.ts-17-  }
+apps/server/src/persistence/Errors.ts-18-}
+apps/server/src/persistence/Errors.ts-19-
+apps/server/src/persistence/Errors.ts:20:export class PersistenceDecodeError extends Schema.TaggedErrorClass<PersistenceDecodeError>()(
+apps/server/src/persistence/Errors.ts-21-  "PersistenceDecodeError",
+apps/server/src/persistence/Errors.ts-22-  {
+apps/server/src/persistence/Errors.ts-23-    operation: Schema.String,
+--
+apps/server/src/persistence/Errors.ts-64-// Provider Session Repository Errors
+apps/server/src/persistence/Errors.ts-65-// ===============================
+apps/server/src/persistence/Errors.ts-66-
+apps/server/src/persistence/Errors.ts:67:export class ProviderSessionRepositoryValidationError extends Schema.TaggedErrorClass<ProviderSessionRepositoryValidationError>()(
+apps/server/src/persistence/Errors.ts-68-  "ProviderSessionRepositoryValidationError",
+apps/server/src/persistence/Errors.ts-69-  {
+apps/server/src/persistence/Errors.ts-70-    operation: Schema.String,
+--
+apps/server/src/persistence/Errors.ts-77-  }
+apps/server/src/persistence/Errors.ts-78-}
+apps/server/src/persistence/Errors.ts-79-
+apps/server/src/persistence/Errors.ts:80:export class ProviderSessionRepositoryPersistenceError extends Schema.TaggedErrorClass<ProviderSessionRepositoryPersistenceError>()(
+apps/server/src/persistence/Errors.ts-81-  "ProviderSessionRepositoryPersistenceError",
+apps/server/src/persistence/Errors.ts-82-  {
+apps/server/src/persistence/Errors.ts-83-    operation: Schema.String,
+--
+apps/server/src/persistence/Services/ProjectionThreads.ts-88-/**
+apps/server/src/persistence/Services/ProjectionThreads.ts-89- * ProjectionThreadRepository - Service tag for thread projection persistence.
+apps/server/src/persistence/Services/ProjectionThreads.ts-90- */
+apps/server/src/persistence/Services/ProjectionThreads.ts:91:export class ProjectionThreadRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionThreads.ts-92-  ProjectionThreadRepository,
+apps/server/src/persistence/Services/ProjectionThreads.ts-93-  ProjectionThreadRepositoryShape
+apps/server/src/persistence/Services/ProjectionThreads.ts-94->()("t3/persistence/Services/ProjectionThreads/ProjectionThreadRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts-77-/**
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts-78- * ProjectionThreadActivityRepository - Service tag for thread activity persistence.
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts-79- */
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts:80:export class ProjectionThreadActivityRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts-81-  ProjectionThreadActivityRepository,
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts-82-  ProjectionThreadActivityRepositoryShape
+apps/server/src/persistence/Services/ProjectionThreadActivities.ts-83->()("t3/persistence/Services/ProjectionThreadActivities/ProjectionThreadActivityRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts-85-/**
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts-86- * ProjectionPendingApprovalRepository - Service tag for pending approval persistence.
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts-87- */
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts:88:export class ProjectionPendingApprovalRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts-89-  ProjectionPendingApprovalRepository,
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts-90-  ProjectionPendingApprovalRepositoryShape
+apps/server/src/persistence/Services/ProjectionPendingApprovals.ts-91->()("t3/persistence/Services/ProjectionPendingApprovals/ProjectionPendingApprovalRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionTurns.ts-155-  ) => Effect.Effect<void, ProjectionRepositoryError>;
+apps/server/src/persistence/Services/ProjectionTurns.ts-156-}
+apps/server/src/persistence/Services/ProjectionTurns.ts-157-
+apps/server/src/persistence/Services/ProjectionTurns.ts:158:export class ProjectionTurnRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionTurns.ts-159-  ProjectionTurnRepository,
+apps/server/src/persistence/Services/ProjectionTurns.ts-160-  ProjectionTurnRepositoryShape
+apps/server/src/persistence/Services/ProjectionTurns.ts-161->()("t3/persistence/Services/ProjectionTurns/ProjectionTurnRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts-75-/**
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts-76- * ProjectionThreadMessageRepository - Service tag for message projection persistence.
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts-77- */
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts:78:export class ProjectionThreadMessageRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts-79-  ProjectionThreadMessageRepository,
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts-80-  ProjectionThreadMessageRepositoryShape
+apps/server/src/persistence/Services/ProjectionThreadMessages.ts-81->()("t3/persistence/Services/ProjectionThreadMessages/ProjectionThreadMessageRepository") {}
+--
+apps/server/src/persistence/Services/OrchestrationEventStore.ts-64- * })
+apps/server/src/persistence/Services/OrchestrationEventStore.ts-65- * ```
+apps/server/src/persistence/Services/OrchestrationEventStore.ts-66- */
+apps/server/src/persistence/Services/OrchestrationEventStore.ts:67:export class OrchestrationEventStore extends ServiceMap.Service<
+apps/server/src/persistence/Services/OrchestrationEventStore.ts-68-  OrchestrationEventStore,
+apps/server/src/persistence/Services/OrchestrationEventStore.ts-69-  OrchestrationEventStoreShape
+apps/server/src/persistence/Services/OrchestrationEventStore.ts-70->()("t3/persistence/Services/OrchestrationEventStore") {}
+--
+apps/server/src/persistence/Services/ProjectionProjects.ts-73-/**
+apps/server/src/persistence/Services/ProjectionProjects.ts-74- * ProjectionProjectRepository - Service tag for project projection persistence.
+apps/server/src/persistence/Services/ProjectionProjects.ts-75- */
+apps/server/src/persistence/Services/ProjectionProjects.ts:76:export class ProjectionProjectRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionProjects.ts-77-  ProjectionProjectRepository,
+apps/server/src/persistence/Services/ProjectionProjects.ts-78-  ProjectionProjectRepositoryShape
+apps/server/src/persistence/Services/ProjectionProjects.ts-79->()("t3/persistence/Services/ProjectionProjects/ProjectionProjectRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts-87-/**
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts-88- * ProjectionCheckpointRepository - Service tag for checkpoint projection persistence.
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts-89- */
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts:90:export class ProjectionCheckpointRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts-91-  ProjectionCheckpointRepository,
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts-92-  ProjectionCheckpointRepositoryShape
+apps/server/src/persistence/Services/ProjectionCheckpoints.ts-93->()("t3/persistence/Services/ProjectionCheckpoints/ProjectionCheckpointRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts-68-/**
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts-69- * ProjectionThreadSessionRepository - Service tag for thread-session persistence.
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts-70- */
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts:71:export class ProjectionThreadSessionRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts-72-  ProjectionThreadSessionRepository,
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts-73-  ProjectionThreadSessionRepositoryShape
+apps/server/src/persistence/Services/ProjectionThreadSessions.ts-74->()("t3/persistence/Services/ProjectionThreadSessions/ProjectionThreadSessionRepository") {}
+--
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts-75-/**
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts-76- * ProviderSessionRuntimeRepository - Service tag for provider runtime persistence.
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts-77- */
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts:78:export class ProviderSessionRuntimeRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts-79-  ProviderSessionRuntimeRepository,
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts-80-  ProviderSessionRuntimeRepositoryShape
+apps/server/src/persistence/Services/ProviderSessionRuntime.ts-81->()("t3/persistence/Services/ProviderSessionRuntime/ProviderSessionRuntimeRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionState.ts-58-/**
+apps/server/src/persistence/Services/ProjectionState.ts-59- * ProjectionStateRepository - Service tag for projection cursor persistence.
+apps/server/src/persistence/Services/ProjectionState.ts-60- */
+apps/server/src/persistence/Services/ProjectionState.ts:61:export class ProjectionStateRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionState.ts-62-  ProjectionStateRepository,
+apps/server/src/persistence/Services/ProjectionState.ts-63-  ProjectionStateRepositoryShape
+apps/server/src/persistence/Services/ProjectionState.ts-64->()("t3/persistence/Services/ProjectionState/ProjectionStateRepository") {}
+--
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts-44-  ) => Effect.Effect<void, ProjectionRepositoryError>;
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts-45-}
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts-46-
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts:47:export class ProjectionThreadProposedPlanRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts-48-  ProjectionThreadProposedPlanRepository,
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts-49-  ProjectionThreadProposedPlanRepositoryShape
+apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts-50->()(
+--
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts-63-/**
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts-64- * OrchestrationCommandReceiptRepository - Service tag for command receipt persistence.
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts-65- */
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts:66:export class OrchestrationCommandReceiptRepository extends ServiceMap.Service<
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts-67-  OrchestrationCommandReceiptRepository,
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts-68-  OrchestrationCommandReceiptRepositoryShape
+apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts-69->()("t3/persistence/Services/OrchestrationCommandReceipts/OrchestrationCommandReceiptRepository") {}
+--
+packages/shared/src/Net.ts-2-
+packages/shared/src/Net.ts-3-import { Data, Effect, Layer, ServiceMap } from "effect";
+packages/shared/src/Net.ts-4-
+packages/shared/src/Net.ts:5:export class NetError extends Data.TaggedError("NetError")<{
+packages/shared/src/Net.ts-6-  readonly message: string;
+packages/shared/src/Net.ts-7-  readonly cause?: unknown;
+packages/shared/src/Net.ts-8-}> {}
+--
+packages/shared/src/Net.ts-85-/**
+packages/shared/src/Net.ts-86- * NetService - Service tag for startup networking helpers.
+packages/shared/src/Net.ts-87- */
+packages/shared/src/Net.ts:88:export class NetService extends ServiceMap.Service<NetService, NetServiceShape>()(
+packages/shared/src/Net.ts-89-  "@t3tools/shared/Net/NetService",
+packages/shared/src/Net.ts-90-) {
+packages/shared/src/Net.ts-91-  static readonly layer = Layer.sync(NetService, () => {

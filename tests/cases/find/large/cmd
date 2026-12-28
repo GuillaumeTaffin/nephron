@@ -1,0 +1,1 @@
+find apps packages -type f -not -path '*/node_modules/*'

@@ -1,0 +1,9 @@
+{
+ "must": [
+  "No commit message file found at /tmp-none"
+ ],
+ "nice": [
+  "recipe `_commit-msg` failed"
+ ],
+ "note": "exit 1"
+}

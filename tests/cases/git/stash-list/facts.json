@@ -1,0 +1,14 @@
+{
+ "must": [
+  "stash@{0}",
+  "stash@{1}",
+  "stash@{2}",
+  "stash@{3}",
+  "try 1",
+  "try 2",
+  "try 3",
+  "WIP on main"
+ ],
+ "nice": [],
+ "note": ""
+}

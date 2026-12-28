@@ -1,0 +1,22 @@
+{
+ "must": [
+  "packages/sql/clickhouse/package.json",
+  "packages/sql/d1/package.json",
+  "packages/sql/libsql/package.json",
+  "packages/sql/mssql/package.json",
+  "packages/sql/mysql2/package.json",
+  "packages/sql/pg/package.json",
+  "packages/sql/sqlite-bun/package.json",
+  "packages/sql/sqlite-do/package.json",
+  "packages/sql/sqlite-node/package.json",
+  "packages/sql/sqlite-react-native/package.json",
+  "packages/sql/sqlite-wasm/package.json",
+  "packages/tools/ai-codegen/package.json",
+  "packages/tools/bundle/package.json",
+  "packages/tools/openapi-generator/package.json",
+  "packages/tools/oxc/package.json",
+  "packages/tools/utils/package.json"
+ ],
+ "nice": [],
+ "note": "16 lines of entries; must = every name. "
+}

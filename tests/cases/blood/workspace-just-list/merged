@@ -1,0 +1,12 @@
+Available recipes:
+    check                    # Types, ownership, lint and all tests. A few seconds: run it all the time.
+    test *args               # The tests, or some of them: just test -k "a flash". `just test --list` lists them.
+    build                    # The page, as WebAssembly, and the program: dist/web/chart.wasm and dist/keeper.
+    run list="lists/bay.csv" # The program, on a list of lights: just run lists/bay.csv. It says which are lit now, and which are too far.
+    light text               # One light from the command line, without a list: just light "Fl(2) W 10s 25m 18M"
+    names module *args       # The public names of a module, with their signatures: just names lights
+    show name                # One definition, with its text and who calls it: just show lights.is_lit
+    slowest many="5"         # How long each test takes, the slowest first.
+    blood *args              # Any blood command, with the compiler that workspace.blood asks for: just blood show std.text.find
+    vendor clone             # The outside packages again, out of a clone of Blood: just vendor ../blood. Never edit the copies.
+    chartroom ...            # The page of the chart room, and its own recipes: just chartroom serve

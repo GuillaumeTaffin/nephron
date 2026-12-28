@@ -1,0 +1,13 @@
+{
+ "must": [
+  "does not provide an export named 'opensIn'",
+  "hours.test.js:3",
+  [
+   "fail 1"
+  ]
+ ],
+ "nice": [
+  "../src/hours.js"
+ ],
+ "note": "exit 1: the file did not load, no test ran"
+}

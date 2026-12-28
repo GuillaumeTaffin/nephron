@@ -1,0 +1,22 @@
+{
+ "must": [
+  "packages/desk/src/call.tsx",
+  [
+   "packages/desk/src/call.tsx:1:1",
+   "packages/desk/src/call.tsx(1,1)",
+   "1:1"
+  ],
+  "no-restricted-imports",
+  "'@harbour/server' import is restricted from being used by a pattern.",
+  [
+   "packages/desk/src/call.tsx:2:1",
+   "packages/desk/src/call.tsx(2,1)",
+   "2:1"
+  ],
+  "no-console",
+  "Unexpected console statement.",
+  "The page shows what @harbour/client hands it and asks no machine itself. See the README."
+ ],
+ "nice": [],
+ "note": "the help of the first finding is written by the project, and says what to do"
+}

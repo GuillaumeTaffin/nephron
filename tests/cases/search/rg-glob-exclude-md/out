@@ -1,0 +1,17 @@
+apps/server/src/persistence/Services/ProjectionThreads.ts:30:  worktreePath: Schema.NullOr(Schema.String),
+apps/server/src/persistence/Migrations/005_Projections.ts:27:      worktree_path TEXT,
+apps/server/src/persistence/Layers/ProjectionThreads.ts:30:          worktree_path,
+apps/server/src/persistence/Layers/ProjectionThreads.ts:44:          ${row.worktreePath},
+apps/server/src/persistence/Layers/ProjectionThreads.ts:58:          worktree_path = excluded.worktree_path,
+apps/server/src/persistence/Layers/ProjectionThreads.ts:79:          worktree_path AS "worktreePath",
+apps/server/src/persistence/Layers/ProjectionThreads.ts:102:          worktree_path AS "worktreePath",
+packages/contracts/src/ipc.ts:134:    // Existing branch/worktree API
+packages/contracts/src/orchestration.ts:263:  worktreePath: Schema.NullOr(TrimmedNonEmptyString),
+packages/contracts/src/orchestration.ts:324:  worktreePath: Schema.NullOr(TrimmedNonEmptyString),
+packages/contracts/src/orchestration.ts:341:  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+packages/contracts/src/orchestration.ts:624:  worktreePath: Schema.NullOr(TrimmedNonEmptyString),
+packages/contracts/src/orchestration.ts:639:  worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+packages/contracts/src/git.ts:25:const GitPreparePullRequestThreadMode = Schema.Literals(["local", "worktree"]);
+packages/contracts/src/git.ts:33:  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),
+packages/contracts/src/git.ts:160:  worktree: GitWorktree,
+packages/contracts/src/git.ts:172:  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),

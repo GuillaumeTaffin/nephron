@@ -1,0 +1,111 @@
+/// One line per command that went through nephron, for `nephron gain`. Sizes and names of known commands only:
+/// never an argument, a path or an output.
+namespace nephron.ledger
+
+pub struct Entry {
+    /// When, in milliseconds since 1970.
+    at: i64
+    /// `git-log`, `rg`; the program's name alone for a command nephron does not know.
+    key: str
+    /// Bytes the command wrote. Nothing when nephron only started it.
+    raw: Option<u64>
+    /// Bytes nephron wrote.
+    shown: u64
+    /// How long the command itself took, and what nephron added, in microseconds.
+    ran_us: u64
+    added_us: u64
+    code: i32
+    /// The name of the full output, or `-`.
+    id: str
+    /// The output came through a pipe from an agent's shell line: Claude Code. Else nephron ran the command.
+    piped: bool = false
+    /// The process group nephron ran in. An agent starts one for each line, so it tells which commands were on one line.
+    group: i32 = 0
+}
+
+const OWNER_ONLY: u32 = 384
+
+pub fn write(e: Entry) needs { std.sys.Fs, std.sys.Env, nephron.sys.Os } {
+    let line = ""
+    line.push_i64(e.at)
+    line.push("\t${e.key}\t")
+    match e.raw { .Some(n) => line.push_u64(n), .None => line.push("-") }
+    line.push("\t${e.shown}\t${e.ran_us}\t${e.added_us}\t${e.code}\t${e.id}\t${if e.piped { "pipe" } else { "run" }}\t${nephron.sys.Posix.getpgrp()}\n")
+    for place in nephron.store.places() {
+        if !nephron.store.ours(place) { continue }
+        // A link or a named pipe somebody made of it is not for nephron to follow, nor to wait on.
+        let path = "$place/ledger.tsv"
+        let known = nephron.store.there(path)
+        if known && !nephron.store.trusted(path, false) { continue }
+        let done = try {
+            let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(path), .Append, OWNER_ONLY)?
+            let wrote = try { std.sys.Fs.write_all(fd, line)?; true } catch { std.sys.IoError { .. } => false }
+            std.sys.Fs.close_quiet(move fd)
+            wrote
+        } catch {
+            std.sys.IoError { .. } => false,
+        }
+        if done && !known { nephron.sys.make_private(path, OWNER_ONLY) }
+        if done { return }
+    }
+}
+
+/// A line the hook read, changed or not: `nephron gain` tells how much of the work nephron saw and left alone.
+pub fn seen(at: i64, changed: bool) needs { std.sys.Fs, std.sys.Env, nephron.sys.Os } {
+    write(Entry { at, key: if changed { HOOK_CHANGED } else { HOOK_LEFT }, raw: .None, shown: 0, ran_us: 0, added_us: 0, code: 0, id: "-" })
+}
+
+pub const HOOK_CHANGED: str = "(hook, changed)"
+pub const HOOK_LEFT: str = "(hook, left alone)"
+
+/// Every entry there is, oldest first. A line that is not one is skipped.
+pub fn read() -> Vec<Entry> needs { std.sys.Fs, std.sys.Env, nephron.sys.Os } {
+    let out: Vec<Entry> = []
+    for place in nephron.store.places() {
+        // A named pipe there would make it wait.
+        if !nephron.store.trusted("$place/ledger.tsv", false) { continue }
+        let bytes = std.sys.Fs.read("$place/ledger.tsv") catch { std.sys.IoError { .. } => continue }
+        // Half a letter in a line that was cut short takes nothing from the others.
+        for line in std.text.from_utf8_lossy(bytes.view_of()).lines() {
+            if parse(line) is .Some(e) { out.push(e.clone()) }
+        }
+    }
+    out.sort_by { a, b => a.at.cmp(b.at) }
+    out
+}
+
+pub fn parse(line: str) -> Option<Entry> {
+    let f = line.split("\t")
+    if f.len() < 8 { return .None }
+    try {
+        let raw: Option<u64> = if f[2] == "-" { .None } else { .Some(std.num.parse_u64(f[2])?) }
+        let shown = std.num.parse_u64(f[3])?
+        // nephron never writes more than it read, so something is wrong with that line.
+        if raw is .Some(n) { if shown > n { return .None } }
+        .Some(Entry {
+            at: std.num.parse_i64(f[0])?,
+            key: f[1].clone(),
+            raw,
+            shown,
+            ran_us: std.num.parse_u64(f[4])?,
+            added_us: std.num.parse_u64(f[5])?,
+            code: std.num.parse_i64(f[6])?.to_i32(),
+            id: f[7].clone(),
+            piped: f.len() > 8 && f[8] == "pipe",
+            group: if f.len() > 9 { std.num.parse_i64(f[9])?.to_i32() } else { 0 },
+        })
+    } catch {
+        std.Malformed { .. } | std.Overflow { .. } => .None,
+    }
+}
+
+test "an entry is read back, and a broken line is not one" {
+    let .Some(e) = parse("1766895000000\tgit-log\t2242\t900\t3100\t800\t0\tabcde") else { assert false; return }
+    assert e.key == "git-log" && e.raw is .Some(2242) && e.shown == 900 && e.id == "abcde"
+    let .Some(p) = parse("1766895000000\tfoo\t-\t0\t0\t10\t0\t-") else { assert false; return }
+    assert p.raw is .None
+    assert parse("half a line") is .None
+    assert parse("1766895000000\tgrep\t100\t101\t1\t1\t0\t-") is .None
+    assert parse("x\tgit\t1\t1\t1\t1\t1\t-") is .None
+    assert parse("1\tgit\t99999999999999999999999\t1\t1\t1\t1\t-") is .None
+}

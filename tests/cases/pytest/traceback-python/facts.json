@@ -1,0 +1,13 @@
+{
+ "must": [
+  "ValueError: no dough with -5 g of flour",
+  "line 6",
+  "line 5",
+  "bakery.py",
+  "bakery_main.py"
+ ],
+ "nice": [
+  "line 11"
+ ],
+ "note": "exit 1: a traceback of Python, and the 2 printed before it"
+}

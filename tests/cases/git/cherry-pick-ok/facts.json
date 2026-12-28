@@ -1,0 +1,12 @@
+{
+ "must": [
+  "d0631cd",
+  "main"
+ ],
+ "nice": [
+  "feat: an x",
+  "src/x.ts",
+  "1 file changed"
+ ],
+ "note": ""
+}

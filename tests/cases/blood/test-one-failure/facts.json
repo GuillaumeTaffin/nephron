@@ -1,0 +1,17 @@
+{
+ "must": [
+  "a share is in percent",
+  "2 != 25",
+  "assert failed",
+  "tally.a share is in percent",
+  "src/tally.blood:30",
+  [
+   "passed=3 failed=1",
+   "failed=1"
+  ]
+ ],
+ "nice": [
+  "blood test "
+ ],
+ "note": "exit 1, all on stderr; the rerun line is nice"
+}

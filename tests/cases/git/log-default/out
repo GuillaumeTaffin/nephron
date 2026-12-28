@@ -1,0 +1,83 @@
+commit 5840b479cb4edf60ac42050040f52d541fc6254b
+Merge: fd1d3fd d74dddb
+Author: Ada Example <ada@example.com>
+Date:   Fri Jan 3 14:05:00 2025 +0100
+
+    Merge branch 'feature/readme'
+
+commit fd1d3fd6f33982c1acd761efb73d0623be1f7fb6
+Author: Ada Example <ada@example.com>
+Date:   Fri Jan 3 12:03:20 2025 +0100
+
+    chore: name the version
+
+commit d74dddbab39003b49538e1f4ef51c6a2bff8d279
+Author: Ada Example <ada@example.com>
+Date:   Fri Jan 3 10:01:40 2025 +0100
+
+    docs: how to run the tests
+
+commit 36e8d5a7f96cc0d511f6080efdef55147ee79ee5
+Author: Ada Example <ada@example.com>
+Date:   Fri Jan 3 08:00:00 2025 +0100
+
+    fix: refuse a quantity below zero
+
+commit b7ba475a3813d91707d6886d3aa002c3e014bb7a
+Author: Ada Example <ada@example.com>
+Date:   Fri Jan 3 01:55:00 2025 +0100
+
+    feat(tax): rate of country 6
+
+commit 85eed93e0a0182e6f589de4b00574e28168436e9
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 23:53:20 2025 +0100
+
+    feat(tax): rate of country 5
+
+commit 6bc20685bf3db28e5df652b6c8c7cc80b36549ab
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 21:51:40 2025 +0100
+
+    feat(tax): rate of country 4
+
+commit 941b52e97ea6f5fbef75f67e0f7d714127f8c207
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 19:50:00 2025 +0100
+
+    feat(tax): rate of country 3
+
+commit ebb9d187bdd5b8187f7a3faa136eeedd9b38e24d
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 17:48:20 2025 +0100
+
+    feat(tax): rate of country 2
+
+commit 5a82faac7afa43793d0bf0cc16d20d573049229a
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 15:46:40 2025 +0100
+
+    feat(tax): rate of country 1
+
+commit ebdb8d39f88356498e44410f6b16ca98dc665874
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 13:45:00 2025 +0100
+
+    feat: order what is in the cart
+    
+    The order reserves the stock first. When one article is missing nothing
+    is charged, and the caller says which one.
+    
+    Refs: SHOP-12
+
+commit e8fdabf31c9437ffb4d49bc2c0467868e1cab8de
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 11:43:20 2025 +0100
+
+    feat: keep a stock for each article
+
+commit 21ab82d6b9aaf6fbbcc11240c6962671a5f0060b
+Author: Ada Example <ada@example.com>
+Date:   Thu Jan 2 09:41:40 2025 +0100
+
+    chore: start the shop

@@ -1,0 +1,13 @@
+{
+ "must": [
+  "4f69acb",
+  "main",
+  "3 files changed"
+ ],
+ "nice": [
+  "src/api/refunds.ts",
+  "src/{stock.ts => inventory.ts}",
+  "feat: prices with three decimals"
+ ],
+ "note": ""
+}

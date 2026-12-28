@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/own/bakery
+configfile: pytest.ini
+collected 5 items
+
+tests/test_bakery.py ...E.                                               [100%]
+
+==================================== ERRORS ====================================
+_________________________ ERROR at setup of test_dough _________________________
+
+    @pytest.fixture
+    def flour():
+        print("weighing")
+>       raise OSError("the scale is off")
+E       OSError: the scale is off
+
+tests/test_bakery.py:9: OSError
+---------------------------- Captured stdout setup -----------------------------
+weighing
+=========================== short test summary info ============================
+ERROR tests/test_bakery.py::test_dough - OSError: the scale is off
+========================== 4 passed, 1 error in 0.06s ==========================

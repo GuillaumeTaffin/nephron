@@ -1,0 +1,22 @@
+
+running 3 tests
+test tests::mean_of_nothing ... ok
+test tests::mean_of_three ... FAILED
+test tests::parses_a_line ... ok
+
+failures:
+
+---- tests::mean_of_three stdout ----
+
+thread 'tests::mean_of_three' (1240829) panicked at src/lib.rs:24:9:
+assertion `left == right` failed
+  left: Some(2.25)
+ right: Some(3.0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::mean_of_three
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

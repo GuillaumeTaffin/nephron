@@ -1,0 +1,5 @@
+/// Lamps: the lights of a coast, from the short text on a chart.
+Workspace {
+    members: ["modules/*", "vendor/*"]
+    toolchain: "0.0.25"
+}

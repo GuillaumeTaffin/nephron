@@ -1,0 +1,16 @@
+{
+ "must": [
+  "ERR_PNPM_OUTDATED_LOCKFILE",
+  "knip",
+  [
+   "lockfile: 6.58.0"
+  ],
+  [
+   "manifest: 6.57.0"
+  ]
+ ],
+ "nice": [
+  "pnpm install --lockfile-only"
+ ],
+ "note": "exit 1"
+}

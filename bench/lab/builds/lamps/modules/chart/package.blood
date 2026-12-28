@@ -1,0 +1,7 @@
+/// `chart`: the same rules for a page in a browser, as WebAssembly.
+Package {
+    name: "chart"
+    caps: []
+    ffi: Ffi { symbols: ["lamp_*"] }
+    deps: [Dep { name: "lights", caps: [] }]
+}

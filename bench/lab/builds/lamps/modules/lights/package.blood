@@ -1,0 +1,5 @@
+/// `lights`: the rules. What a light's short text means, and when it is lit. No host access.
+Package {
+    name: "lights"
+    caps: []
+}

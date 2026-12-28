@@ -1,0 +1,8 @@
+npm error code E404
+npm error 404 Not Found - GET https://registry.npmjs.org/@nobody-here%2fnot-a-package-42 - Not found
+npm error 404
+npm error 404  The requested resource '@nobody-here/not-a-package-42@*' could not be found or you do not have permission to access it.
+npm error 404
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: /work/home/.npm/_logs/2026-12-28T04_41_10_603Z-debug-0.log

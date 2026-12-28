@@ -1,0 +1,19 @@
+
+ RUN  v5.1.2 /work/harbour
+
+stdout | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "   \n\n"
+signs 5
+
+stdout | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "* * *"
+signs 5
+
+ ❯ packages/port/src/notice.test.ts (12 tests | 2 failed) 45ms
+   ❯ the board at the gate (9)
+     × says no more than “Notice” for "   \n\n" 5ms
+     × says no more than “Notice” for "* * *" 1ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  15:15:05
+   Duration  226ms (tests 38%, transform 36%, import 22%, worker 3%)
+

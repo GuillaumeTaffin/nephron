@@ -1,0 +1,13 @@
+{
+ "must": [
+  "tests::mean_of_three",
+  "src/lib.rs:24:9",
+  "Some(2.25)",
+  "Some(3.0)",
+  "1 failed"
+ ],
+ "nice": [
+  "2 passed"
+ ],
+ "note": "exit 101"
+}

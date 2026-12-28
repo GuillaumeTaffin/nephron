@@ -1,0 +1,24 @@
+   Compiling meter v0.1.0 (/work/own/meter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src/lib.rs (target/debug/build/meter/3a954b8ba6913104/out/meter-3a954b8ba6913104)
+
+running 3 tests
+test tests::mean_of_three ... ok
+test tests::mean_of_nothing ... FAILED
+test tests::parses_a_line ... ok
+
+failures:
+
+---- tests::mean_of_nothing stdout ----
+
+thread 'tests::mean_of_nothing' (1241280) panicked at src/lib.rs:4:21:
+index out of bounds: the len is 0 but the index is 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::mean_of_nothing
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

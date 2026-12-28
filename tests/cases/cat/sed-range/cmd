@@ -1,0 +1,1 @@
+sed -n '1,60p' apps/server/src/open.ts

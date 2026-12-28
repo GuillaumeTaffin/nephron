@@ -1,0 +1,44 @@
+{
+ "must": [
+  "scripts/dev-runner.ts",
+  "scripts/dev-runner.test.ts",
+  [
+   "157:VITE_WS_URL",
+   "157: VITE_WS_URL",
+   "157:VITE_WS_URL",
+   "157  VITE_WS_URL"
+  ],
+  [
+   "158:VITE_DEV_SERVER_URL",
+   "158: VITE_DEV_SERVER_URL",
+   "158:VITE_DEV_SERVER_URL",
+   "158  VITE_DEV_SERVER_URL"
+  ],
+  [
+   "525:VITE_DEV_SERVER_URL",
+   "525: VITE_DEV_SERVER_URL",
+   "525:VITE_DEV_SERVER_URL",
+   "525  VITE_DEV_SERVER_URL"
+  ],
+  [
+   "526:VITE_DEV_SERVER_URL",
+   "526: VITE_DEV_SERVER_URL",
+   "526:VITE_DEV_SERVER_URL",
+   "526  VITE_DEV_SERVER_URL"
+  ],
+  [
+   "92:VITE_WS_URL",
+   "92: VITE_WS_URL",
+   "92:VITE_WS_URL",
+   "92  VITE_WS_URL"
+  ],
+  [
+   "97:VITE_DEV_SERVER_URL",
+   "97: VITE_DEV_SERVER_URL",
+   "97:VITE_DEV_SERVER_URL",
+   "97  VITE_DEV_SERVER_URL"
+  ]
+ ],
+ "nice": [],
+ "note": "6 hits in 2 files; must = every file and every hit."
+}

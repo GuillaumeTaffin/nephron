@@ -1,0 +1,18 @@
+commit 36e8d5a7f96cc0d511f6080efdef55147ee79ee5
+Author: Ada Example <ada@example.com>
+Date:   Fri Jan 3 08:00:00 2025 +0100
+
+    fix: refuse a quantity below zero
+
+diff --git a/src/price.ts b/src/price.ts
+index 1dfe656..f7d3a58 100644
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -2,6 +2,7 @@ export type Cents = number;
+ 
+ /** The price of a line, before any discount. */
+ export function linePrice(unit: Cents, quantity: number): Cents {
++  if (quantity < 0) throw new RangeError("quantity below zero");
+   return unit * quantity;
+ }
+ 

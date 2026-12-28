@@ -1,0 +1,26 @@
+stderr | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "   \n\n"
+old rule
+
+stderr | packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "* * *"
+old rule
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "   \n\n"
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > says no more than “Notice” for "* * *"
+AssertionError: expected 'A notice' to be 'Notice' // Object.is equality
+
+Expected: "Notice"
+Received: "A notice"
+
+ ❯ packages/port/src/notice.test.ts:12:33
+     10|   });
+     11|   it.each(["   \n\n", "* * *"])("says no more than “Notice” for %j", (…
+     12|     expect(headlineOf(nothing)).toBe("Notice");
+       |                                 ^
+     13|   });
+     14|   it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,3 @@
+warning: in the working copy of 'src/a.ts', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'src/b.ts', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'src/c.ts', CRLF will be replaced by LF the next time Git touches it

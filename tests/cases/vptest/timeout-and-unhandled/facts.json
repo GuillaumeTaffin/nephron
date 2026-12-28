@@ -1,0 +1,17 @@
+{
+ "must": [
+  "packages/port/src/lamp.test.ts",
+  "sees the lamp of the pier",
+  "Test timed out in 300ms",
+  "lamp.test.ts:3:1",
+  "the lamp is broken",
+  "lamp.test.ts:8:23",
+  "1 failed",
+  "1 passed",
+  [
+   "1 error"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 1: a test out of time, and a rejection that nobody caught"
+}

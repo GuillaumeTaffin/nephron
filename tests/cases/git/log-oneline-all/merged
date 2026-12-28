@@ -1,0 +1,171 @@
+bfde293 Use GitHubCliLive as default test layer
+64edd34 Normalize remote URL matching and migrate GitHubCli tests
+72e9fbc Avoid fork PR head branch collisions when creating worktrees
+747e224 Validate GitHub CLI JSON with Effect Schema decoders
+5c205aa Fix PR thread upstream tracking for fork branches
+7b5859c Inline branch picker filtering and drop PR-only shortcut
+bba705e Preserve fork PR upstreams when preparing local and worktree threads
+2c1e67c Handle branch selection across main and secondary worktrees
+8705f34 Refine branch picker behavior and gate /checkout-pr by thread type
+c91da1e Add pull-request thread setup for local and worktree modes
+d0657ef Use Effect UUID generator as randomUUID fallback
+4a41553 fix(web): polyfill crypto.randomUUID for non-secure HTTP contexts
+ee4bc21 Fix UI Overflow when Github Action is 'Commit, Create & Push PR'
+7cf135a Treat retryable Codex errors as runtime warnings
+6fbdc0c fix(web): disable add project button for empty path
+faf01bd fmt
+d9470ec Render collapsed plan preview directly as markdown
+a9372eb Defer proposed plan rendering until expand in ChatView
+db18cd7 fix: keep suppressProjectClickAfterDragRef true on drag cancel to prevent unintended toggle
+d085aa5 Improve project drag collision detection in sidebar
+ad1a8bb no longer need experimental for tsconfig aliases
+6a37c53 pin  vite
+02fb429 Prevent stale click suppression after project drag cancel
+d18a17e Fix project drag clicks and sidebar collapse/scroll behavior
+394388b Add drag-and-drop project reordering in the sidebar
+0275017 Fix project name badge truncation in chat header
+8f2e79f Use Debouncer for composer draft persistence writes
+f75248e Use React Pacer throttler for domain event snapshot sync
+fd7c849 Use Debouncer for store state persistence
+5367fa8 Remove ProviderHealth onReady callback from service interface
+d14328d cleanup
+0cf6418 perf: run provider health checks in background, notify clients on ready
+42d434a perf: throttle domain event processing with 100ms batch window
+6d2519a perf: debounce Zustand store persistence and deduplicate legacy cleanup
+bab1bf8 perf: debounce composer draft localStorage writes
+3b9b485 fix: stabilize onToggleRuntimeMode with useCallback to preserve memo
+8938a1a Prevent compact diff sidebar from breaking chat composer layout
+93ba429 Use form clientWidth for composer compact footer checks
+dc5bcf7 Fix provider picker after rebase
+6469574 Inline SidebarInset base classes and remove dead sidebar logic
+0902db9 Adapt composer footer to compact controls on narrow widths
+5d520b2 Fix plan composer layout and sidebar flex shrink behavior
+a0ca8de Stabilize toast stacking offsets to prevent hover flicker
+6fb3081 Remove fast-tier icons from model selection UI
+1ed5f4c Remove service tier setting from Codex flow and contracts
+5808033 Show Plan Ready status pill for settled plan threads
+59034fc Show Awaiting Input status in sidebar and extract status logic
+9a5b5a3 Show toast when immediate project add fails
+472f616 Inline Electron project picker check in Sidebar
+6a51211 Open project folder picker immediately in Electron
+17a4a96 Open folder picker immediately on desktop Electron
+ab2fd2c refactor(contracts): remove unused OrchestrationPersistedEvent schema (#601)
+3d0a5d1 chore(release): prepare v0.0.9
+3131871 fix(web): fix native scrollbar being intercepted by sidebar rail on windows and linux (#618)
+1af112b Fix users who installed intel builds on arm macs (#641)
+902bb81 ARM ALWAYS NOT INTEL
+8cd55d0 include sourcemaps
+0c25696 fix(desktop): use filesystem-friendly userData directory name (#607)
+5b30249 refactor(web): remove redundant double parse of diff route search params (#598)
+e4c16fe fix(ci): handle draft PR conversions in pr-vouch (#611)
+00e7301 fix: fix external link opening in desktop (#599)
+f666f0e Add somebody to vouched
+a0da6a2 Add an encyclopedia of common terms (#613)
+89778b9 chore(release): prepare v0.0.8
+304b638 fix(web): add missing v7 key to legacy localStorage cleanup list (#594)
+e40f137 Add PR vouch workflow with trust-status labels (#602)
+e23937e fix(server): use waitForPush in terminal event broadcast test to prevent flaky failure (#606)
+8caad26 Fix release finalize lockfile refresh (#608)
+4b36c09 fix: plan mode ui overhaul (#596)
+3b0c237 Add checkout and Node setup to updater publish workflow job (#605)
+27f94d5 Fix ChildProcess.spawn failing on Windows for .cmd shims (#495)
+3396bae fix(web): align sidebar logo with macOS traffic light buttons (#586)
+5860558 Add `delete` option for project actions (#223)
+f76819e feat(desktop): add spellcheck suggestions to context menu (#500)
+bc33b97 pr changes pt2
+1cc3702 fix(web): add dismiss button to thread error banner (#588)
+65661a7 fix: settings in sidebar, better add project flow (#584)
+16af04f Add pull request template with contribution notice and review checklist (#582)
+63ed56b fix: properly emit update metadata for intel macs (#446)
+c59ef32 feat(marketing): add platform detection for download button (#558)
+f81c583 chore(release): prepare v0.0.5
+2435b57 fix(web): use wss:// when page is served over HTTPS (#391)
+9986c14 fix: avoid duplicating streamed assistant completion text (#465)
+68b920b Rename Open PR action label to View PR (#467)
+a7e5ee4 Remove extra dot from working indicator (#481)
+d752ffa Fix codex binary path setting having no effect (#493)
+b026136 Enforce minimum Codex CLI version (≥0.37.0) before starting sessions (#404)
+d68e74b chore(release): prepare v0.0.4-alpha.1
+8fe7563 Handle prerelease tags in GitHub release publishing (#344)
+9563f9f chore(release): prepare v0.0.4
+799962f Fix `bun run dev:desktop` from not terminating properly on SIGINT/SIGTERM/SIGHUP (#305)
+7edde55 Fix Fish shell PATH detection and clean up lint warnings (#323)
+e4e5d97 Fix crash when rendering code blocks with unsupported languages (#266 & #210) (#279)
+855befb fix: everything that was reported (#320)
+a0eee37 #221: Fix missing list markers in chat markdown (#224)
+0871926 chore(release): prepare v0.0.3
+845b732 Update README command and support link
+6f4f77c Change CLI package publish tag from alpha to latest
+ce7acdc chore(release): prepare v0.0.2
+8de7b33 Add production favicon set for marketing page (#196)
+823b54b Soften chat composer focus border color (#188)
+1dd86cd chore(release): prepare v0.0.0-alpha.22
+8f9ca2a Add Shift+Tab shortcut to toggle composer plan mode (#186)
+9918e3e Redesign marketing site with Astro (#187)
+2d16627 Stage production icons for desktop builds and publish (#168)
+dffc943 fix: restrict spark to non-plus users & fast mode gpt5.4 (#180)
+be5076a Streamline composer behavior during pending approvals
+e00fad4 Inline pending approvals in composer header
+a72cdfa chore(release): prepare v0.0.0-alpha.21
+4d65fba Prefer base HTML icon for .html files
+cf60fc6 no message
+c62e43c Use project cwd when opening draft threads without worktree
+4e88a16 Preserve draft terminal state during snapshot cleanup
+ff85379 server heartbeat
+2a3cdbc Fix ProviderService telemetry payload fields after rebase
+1f8d27c Scope telemetry flush loop to service lifecycle
+2dc8448 rm
+257f142 Refactor analytics flush test to use Effect NodeServices
+9bbac0a Add test for analytics flush across multiple batches
+7e03e7a simplify layers
+3a82939 Wire telemetry in main and store anonymous ID in state dir
+f497f2d fallback
+3927a2d record some machine info
+864a20f adjust
+e22b7c8 Add anonymous PostHog telemetry for provider lifecycle events
+f28e1e8 readme and more
+13dd929 Fix plan follow-up mode switching and submission text
+c7506f4 rm test
+45f1022 Add default collaboration mode preset for Codex turn starts
+9258ad2 fix: preserve custom model picker selections
+fd0931b fix: address core review findings
+fe7b53b rm some aliases
+350f395 rm task lifecycle events from ui
+2025610 chore: move cursor acp probe artifacts to cursor stack
+8abcaba refactor: move cursor provider surface out of core
+6fe4c06 sync lock
+5bd7bba split: move Claude SDK and plan doc to sibling stack
+97d8ce6 split: move Claude provider surface to sibling stack
+4899a1f model: move Claude catalogs out of core
+6ef8014 contracts: move Claude schemas out of core
+ff40d1f Show unavailable providers as coming-soon placeholders
+9e5458b sync lock
+5b09e21 rm tmp
+6f7a7e6 test: move Claude coverage out of core PR
+7fe149b Remove Claude adapter from stack base
+fd96b7b Remove Cursor adapter from stack base
+9c19f35 Add GPT-5.4 to Codex model options
+c088aaf Plumb Codex model options through orchestration and composer
+14102e4 Fix post-rebase typecheck regressions
+63bbd26 Prune internal contract exports and remove checkpoint RPC schemas
+ae6b69e style
+9c7f265 Persist proposed plans as first-class thread projection data
+025cde4 Add plan interaction mode and user-input request handling
+478683b Migrate provider runtime/session flow to thread-scoped IDs
+b622f42 Improve session restart handling and server logging
+15b1a5a Persist thread runtime mode and handle mode-switch session restarts
+8fbcaf5 Clarify Cursor plan-mode semantics and ACP extension mapping
+9fe591d Rewrite plan-mode deep dive as implementation blueprint
+0492910 Add runtime mode tracking across provider orchestration pipeline
+87c1688 Handle session.state.changed in provider runtime ingestion
+8e82c09 Support provider custom models and fix runtime event mapping
+0d9d2d2 Inject native event loggers into provider adapters
+bac41f6 Normalize runtime events and tighten orchestration approval flow
+9a7bfc6 Handle stale approval responses and cover Cursor resume IDs
+4ea0d44 Normalize approval request kinds and persist draft provider state
+4934734 Respect provider model-switch limits and canonical runtime events
+9da4dcc Fix effort and provider handling in thread turn start
+d6f666f Scope composer draft reasoning effort to Codex options
+799d3c0 Unify provider runtime events and add Cursor adapter layer
+049a9dd Scope reasoning effort defaults and options by provider
+d4f3824 Introduce v2 provider runtime event schema and validation tests

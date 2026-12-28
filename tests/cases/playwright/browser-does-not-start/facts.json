@@ -1,0 +1,11 @@
+{
+ "must": [
+  "libatk-1.0.so.0: cannot open shared object file",
+  "error while loading shared libraries",
+  "3 failed"
+ ],
+ "nice": [
+  "shop.e2e.ts:9:3"
+ ],
+ "note": "the machine lacks a library of the browser: no test is at fault; the command line of the browser is kilobytes of noise"
+}

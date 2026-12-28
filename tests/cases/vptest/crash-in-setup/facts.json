@@ -1,0 +1,19 @@
+{
+ "must": [
+  "ENOENT: no such file or directory, mkdtemp '/work/account/.cache/crane-contract-XXXXXX'",
+  "packages/crane/src/contract.ts:37:17",
+  "packages/crane/src/fake.test.ts",
+  "crane contract: fake, brakes: on",
+  "crane contract: fake, brakes: off",
+  "50 skipped",
+  "31 passed",
+  [
+   "1 failed"
+  ]
+ ],
+ "nice": [
+  "lstat ''",
+  "contract.ts:41:7"
+ ],
+ "note": "beforeAll fails: 50 tests did not run"
+}

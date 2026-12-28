@@ -1,0 +1,17 @@
+{
+ "must": [
+  "packages/port/src/notice.test.ts",
+  "notice.test.ts:12:33",
+  "says no more than \u201cNotice\u201d for \"   \\n\\n\"",
+  "says no more than \u201cNotice\u201d for \"* * *\"",
+  "\"Notice\"",
+  "A notice",
+  "2 failed",
+  "10 passed"
+ ],
+ "nice": [
+  "old rule",
+  "signs 5"
+ ],
+ "note": "what the failing tests print is part of it"
+}

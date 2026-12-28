@@ -1,0 +1,1 @@
+ls -1 packages/{sql,tools}/*/package.json

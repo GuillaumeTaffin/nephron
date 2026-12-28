@@ -1,0 +1,15 @@
+{
+ "must": [
+  "packages/port/src/receipt.test.ts",
+  "writes the receipt as it did",
+  "receipt.test.ts:6:77",
+  "Snapshot `writes the receipt as it did 1` mismatched",
+  "\"paid\": \"cash\"",
+  "\"paid\": null",
+  "186.66",
+  "195.99",
+  "1 failed"
+ ],
+ "nice": [],
+ "note": "exit 1; the difference is in the - and + lines"
+}

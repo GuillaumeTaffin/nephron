@@ -1,0 +1,22 @@
+{
+ "must": [
+  "e2e/berths.e2e.ts:45:1",
+  "an open order leads to its ship, and is answered while the page is open",
+  "e2e/berths.e2e.ts:26:74",
+  "e2e/berths.e2e.ts:62:9",
+  "toBeVisible() failed",
+  "pilot, at buoy 9: open",
+  "name: 'Orders'",
+  [
+   "element(s) not found"
+  ],
+  "1 failed",
+  "2 passed"
+ ],
+ "nice": [
+  "trace.zip",
+  "Timeout: 2000ms",
+  "test-failed-1.png"
+ ],
+ "note": "exit 1"
+}

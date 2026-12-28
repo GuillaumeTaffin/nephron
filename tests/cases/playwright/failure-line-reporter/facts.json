@@ -1,0 +1,13 @@
+{
+ "must": [
+  "shop.e2e.ts:16:3",
+  "shows the mugs",
+  "\"Cups\"",
+  "\"Mugs\"",
+  "shop.e2e.ts:17:45",
+  "1 failed",
+  "2 passed"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

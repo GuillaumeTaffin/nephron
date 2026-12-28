@@ -1,0 +1,14 @@
+{
+ "must": [
+  "unused import: `std::fs`",
+  "src/lib.rs:33:5",
+  "unused variable: `b`",
+  "src/lib.rs:32:36",
+  "function `unused_one` is never used",
+  "src/lib.rs:32:4"
+ ],
+ "nice": [
+  "3 warnings"
+ ],
+ "note": "exit 0"
+}

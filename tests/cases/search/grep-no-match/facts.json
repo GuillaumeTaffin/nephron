@@ -1,0 +1,5 @@
+{
+ "must": [],
+ "nice": [],
+ "note": "nothing found, exit 1: the answer is the exit code and silence (or a clear \"no match\"), never an error"
+}

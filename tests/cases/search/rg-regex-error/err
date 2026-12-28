@@ -1,0 +1,4 @@
+rg: regex parse error:
+    (?:foo(bar)
+    ^
+error: unclosed group

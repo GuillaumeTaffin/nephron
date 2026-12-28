@@ -1,0 +1,19 @@
+{
+ "must": [
+  "7 definition",
+  "type_mismatch",
+  "expected `i64`, found `bool`",
+  "modules/lights/text.blood:12:5",
+  "expected `bool`, found `i64`",
+  "modules/lights/text.blood:31:26",
+  "modules/lights/text.blood:39:31",
+  "modules/lights/text.blood:47:12",
+  "invalid_operator",
+  "found `i64`",
+  "modules/lights/text.blood:71:21",
+  "modules/lights/text.blood:77:5",
+  "modules/lights/text_tests.blood:4:12"
+ ],
+ "nice": [],
+ "note": "exit 1; most follow from the first"
+}

@@ -1,0 +1,8 @@
+{
+ "must": [
+  "packages/nope",
+  "No such file or directory"
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

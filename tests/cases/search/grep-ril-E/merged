@@ -1,0 +1,32 @@
+lib/command.js:32:    this._args = this.registeredArguments; // deprecated old name
+lib/command.js:172:    cmd._hidden = !!(opts.noHelp || opts.hidden); // noHelp is deprecated old name for hidden
+lib/command.js:440:   * @param {(Command|string|boolean)} helpCommand - custom help command, or deprecated enableOrNameAndArgs as for `.helpCommand()`
+lib/command.js:441:   * @param {string} [deprecatedDescription] - deprecated custom description used with custom name only
+lib/command.js:444:  addHelpCommand(helpCommand, deprecatedDescription) {
+lib/command.js:448:      this.helpCommand(helpCommand, deprecatedDescription);
+lib/command.js:743:      // deprecated
+lib/command.js:2520:    let deprecatedCallback;
+lib/command.js:2522:      deprecatedCallback = contextOptions;
+lib/command.js:2540:    if (deprecatedCallback) {
+lib/command.js:2541:      helpInformation = deprecatedCallback(helpInformation);
+lib/command.js:2552:      this.emit(this._getHelpOption().long); // deprecated
+docs/deprecated.md:1:# Deprecated
+docs/deprecated.md:3:These features are deprecated, which means they may go away in a future major version of Commander.
+docs/deprecated.md:6:- [Deprecated](#deprecated)
+docs/deprecated.md:31:Removed from README in Commander v3. Deprecated from Commander v7.
+docs/deprecated.md:43:The option was renamed `hidden` in Commander v5.1. Deprecated from Commander v7.
+docs/deprecated.md:61:Deprecated from Commander v7.
+docs/deprecated.md:86:Deprecated from Commander v7.
+docs/deprecated.md:97:Deprecated from Commander v8.3.
+docs/deprecated.md:117:Removed from README in Commander v5. Deprecated from Commander v8.3.
+docs/deprecated.md:140:Deprecated from Commander v8.
+docs/deprecated.md:156:Deprecated from Commander v11.
+docs/deprecated.md:180:- Deprecated from Commander v12.
+docs/deprecated.md:210:- Deprecated from Commander v15.
+docs/deprecated.md:216:- Deprecated from Commander v15.
+docs/deprecated.md:225:- Deprecated from Commander v9.
+docs/deprecated.md:226:- Throws an exception in Commander v13. Deprecated and gone!
+docs/deprecated.md:247:- Deprecated from Commander v7.
+docs/deprecated.md:249:- Removed from CommonJS in Commander v12. Deprecated and gone!
+docs/deprecated.md:265:- README updated in Commander v9. Deprecated from Commander v9.
+docs/deprecated.md:266:- Deleted in Command v15.  Deprecated and gone!

@@ -1,0 +1,73 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/harbour[39m
+
+ [32m✓[39m packages/port/src/events.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m packages/port/src/log.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m packages/port/src/tide.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m packages/port/src/plan.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 236[2mms[22m[39m
+ [32m✓[39m packages/port/src/pilot.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/shift.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 300[2mms[22m[39m
+ [32m✓[39m packages/port/src/merge.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 658[2mms[22m[39m
+   [32m✓[39m two plans made from the same one [2m(10)[22m
+     [33m[2m✓[22m[39m lose no change of one side, whatever the other leaves alone[33m 644[2mms[22m[39m
+ [32m✓[39m packages/port/src/queue.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/invoice.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [31m❯[39m packages/port/src/notice.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 52[2mms[22m[39m
+   [31m❯[39m the board at the gate [2m(9)[22m
+[31m     [31m×[31m has room for 64 letters[39m[32m 39[2mms[22m[39m
+     [32m✓[39m says no more than “Notice” for "   \n\n"[32m 0[2mms[22m[39m
+     [32m✓[39m says no more than “Notice” for "* * *"[32m 0[2mms[22m[39m
+     [32m✓[39m needs one line only of a list[32m 5[2mms[22m[39m
+     [32m✓[39m needs one line only of a quotation[32m 1[2mms[22m[39m
+     [32m✓[39m needs one line only of an underlined title[32m 0[2mms[22m[39m
+     [32m✓[39m needs one line only of a web address[32m 1[2mms[22m[39m
+     [32m✓[39m needs one line only of a word that no longer holds[32m 3[2mms[22m[39m
+     [32m✓[39m needs one line only of code[32m 0[2mms[22m[39m
+   [32m✓[39m a text for a narrow sign [2m(3)[22m
+     [32m✓[39m of 40 letters[32m 0[2mms[22m[39m
+     [32m✓[39m of 20 letters[32m 0[2mms[22m[39m
+     [32m✓[39m of 16 letters[32m 0[2mms[22m[39m
+ [32m✓[39m packages/port/src/manifest.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m packages/port/src/weather.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m packages/port/src/clock.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/course.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/signal.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/berth.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m packages/port/src/ship.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/tariff.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m packages/port/src/position.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/tug.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/draught.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m packages/port/src/moves.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/port/src/container.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m packages/port/src/callsign.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/port/src/imo.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 824[2mms[22m[39m
+   [33m[2m✓[22m[39m finds one check digit for each six digits[33m 819[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m packages/port/src/notice.test.ts[2m > [22mthe board at the gate[2m > [22mhas room for 64 letters
+[31m[1mAssertionError[22m: expected 'Fog over the outer roads: ferries to …' to be 'Fog over the outer roads: ferries to …' // Object.is equality[39m
+
+Expected: [32m"Fog over the outer roads: ferries to Föhr sail every[7m second hour[27m"[39m
+Received: [31m"Fog over the outer roads: ferries to Föhr sail every[7m…[27m"[39m
+
+[36m [2m❯[22m packages/port/src/notice.test.ts:[2m8:33[22m[39m
+    [90m  6|[39m     const ferries = "Fog over the outer roads: ferries to Föhr sail ev…
+    [90m  7|[39m     [34mexpect[39m(ferries)[33m.[39m[34mtoHaveLength[39m([34m64[39m)[33m;[39m
+    [90m  8|[39m     [34mexpect[39m([34mheadlineOf[39m(ferries))[33m.[39m[34mtoBe[39m(ferries)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m  9|[39m     [34mexpect[39m([34mheadlineOf[39m([32m`[39m[36m${[39mferries[36m}[39m[32m today`[39m))[33m.[39m[34mtoBe[39m([32m`[39m[36m${[39mferries[36m}[39m[32m…`[39m)[33m;[39m
+    [90m 10|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m24 passed[39m[22m[90m (25)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m279 passed[39m[22m[90m (280)[39m
+[2m   Start at [22m 15:14:27
+[2m   Duration [22m 2.58s[2m (tests 74%, import 12%, transform 11%, worker 4%)[22m
+
+[2m    Isolate [22m [33m25 workers spawned[39m[2m · ~114ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~835ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+

@@ -1,0 +1,8 @@
+bfde293 2026-03-09 Ben Example Use GitHubCliLive as default test layer
+64edd34 2026-03-09 Ben Example Normalize remote URL matching and migrate GitHubCli tests
+72e9fbc 2026-03-09 Ben Example Avoid fork PR head branch collisions when creating worktrees
+747e224 2026-03-09 Ben Example Validate GitHub CLI JSON with Effect Schema decoders
+5c205aa 2026-03-09 Ben Example Fix PR thread upstream tracking for fork branches
+7b5859c 2026-03-09 Ben Example Inline branch picker filtering and drop PR-only shortcut
+bba705e 2026-03-09 Ben Example Preserve fork PR upstreams when preparing local and worktree threads
+2c1e67c 2026-03-09 Ben Example Handle branch selection across main and secondary worktrees

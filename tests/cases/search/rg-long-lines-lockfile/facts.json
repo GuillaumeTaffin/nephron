@@ -1,0 +1,76 @@
+{
+ "must": [
+  "./package.json",
+  "./pnpm-lock.yaml",
+  "./packages/vitest/package.json",
+  "./packages/effect/package.json",
+  "./packages/platform-node-shared/package.json",
+  "./packages/platform-node/package.json",
+  "./packages/tools/utils/package.json",
+  "./packages/tools/oxc/package.json",
+  "./packages/tools/ai-codegen/package.json",
+  "./packages/tools/bundle/package.json",
+  [
+   "43:    \"@types/node\": \"^25.2.0\",",
+   "43: \"@types/node\": \"^25.2.0\",",
+   "43:\"@types/node\": \"^25.2.0\",",
+   "43  \"@types/node\": \"^25.2.0\","
+  ],
+  [
+   "36:        version: 2.29.8(@types/node@25.2.0)",
+   "36: version: 2.29.8(@types/node@25.2.0)",
+   "36:version: 2.29.8(@types/node@25.2.0)",
+   "36  version: 2.29.8(@types/node@25.2.0)"
+  ],
+  [
+   "54:    \"@types/node\": \"^25.2.0\",",
+   "54: \"@types/node\": \"^25.2.0\",",
+   "54:\"@types/node\": \"^25.2.0\",",
+   "54  \"@types/node\": \"^25.2.0\","
+  ],
+  [
+   "107:    \"@types/node\": \"^25.2.0\",",
+   "107: \"@types/node\": \"^25.2.0\",",
+   "107:\"@types/node\": \"^25.2.0\",",
+   "107  \"@types/node\": \"^25.2.0\","
+  ],
+  [
+   "66:    \"@types/node\": \"^25.2.0\",",
+   "66: \"@types/node\": \"^25.2.0\",",
+   "66:\"@types/node\": \"^25.2.0\",",
+   "66  \"@types/node\": \"^25.2.0\","
+  ],
+  [
+   "78:    \"@types/node\": \"^25.2.0\",",
+   "78: \"@types/node\": \"^25.2.0\",",
+   "78:\"@types/node\": \"^25.2.0\",",
+   "78  \"@types/node\": \"^25.2.0\","
+  ],
+  [
+   "57:    \"@types/node\": \"^25.2.0\"",
+   "57: \"@types/node\": \"^25.2.0\"",
+   "57:\"@types/node\": \"^25.2.0\"",
+   "57  \"@types/node\": \"^25.2.0\""
+  ],
+  [
+   "62:    \"@types/node\": \"^25.2.0\",",
+   "62: \"@types/node\": \"^25.2.0\",",
+   "62:\"@types/node\": \"^25.2.0\",",
+   "62  \"@types/node\": \"^25.2.0\","
+  ],
+  [
+   "59:    \"@types/node\": \"^25.2.0\"",
+   "59: \"@types/node\": \"^25.2.0\"",
+   "59:\"@types/node\": \"^25.2.0\"",
+   "59  \"@types/node\": \"^25.2.0\""
+  ],
+  [
+   "50:    \"@types/node\": \"^25.2.0\"",
+   "50: \"@types/node\": \"^25.2.0\"",
+   "50:\"@types/node\": \"^25.2.0\"",
+   "50  \"@types/node\": \"^25.2.0\""
+  ]
+ ],
+ "nice": [],
+ "note": "104 hits in 10 files; must = every file, and the first hit of each."
+}

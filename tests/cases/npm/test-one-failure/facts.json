@@ -1,0 +1,19 @@
+{
+ "must": [
+  "is closed at night",
+  [
+   "fail 1"
+  ],
+  [
+   "hours.test.js:7"
+  ],
+  [
+   "strictEqual",
+   "Expected values to be strictly equal"
+  ]
+ ],
+ "nice": [
+  "true !== false"
+ ],
+ "note": "exit 1"
+}

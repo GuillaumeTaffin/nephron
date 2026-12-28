@@ -1,0 +1,8 @@
+#!/bin/sh
+# Clang for Blood, native and WebAssembly. Conda's Clang keeps its libc in a place that it finds under its own
+# name alone, and Blood calls it by another: say where.
+clang=$(command -v clang)
+libc=$(dirname "$(dirname "$(readlink -f "$clang")")")/x86_64-conda-linux-gnu/sysroot
+case "$*" in *wasm32*) libc= ;; esac
+[ -d "$libc" ] && exec "$clang" --no-default-config --sysroot="$libc" "$@"
+exec "$clang" "$@"

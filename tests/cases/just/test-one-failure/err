@@ -1,0 +1,20 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/notice.test.ts > the board at the gate > has room for 64 letters
+AssertionError: expected 'Fog over the outer roads: ferries to …' to be 'Fog over the outer roads: ferries to …' // Object.is equality
+
+Expected: "Fog over the outer roads: ferries to Föhr sail every second hour"
+Received: "Fog over the outer roads: ferries to Föhr sail every…"
+
+ ❯ packages/port/src/notice.test.ts:8:33
+      6|     const ferries = "Fog over the outer roads: ferries to Föhr sail ev…
+      7|     expect(ferries).toHaveLength(64);
+      8|     expect(headlineOf(ferries)).toBe(ferries);
+       |                                 ^
+      9|     expect(headlineOf(`${ferries} today`)).toBe(`${ferries}…`);
+     10|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+error: recipe `test` failed on line 16 with exit code 1

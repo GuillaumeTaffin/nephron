@@ -1,0 +1,1 @@
+harbour: the home has no .cache folder, so beforeAll fails

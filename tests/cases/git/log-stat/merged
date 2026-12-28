@@ -1,0 +1,53 @@
+commit bfde293500694fed732de5c8e37776fb56d8ef99
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:56:48 2026 +0000
+
+    Use GitHubCliLive as default test layer
+    
+    - Wire `it.layer` to `GitHubCliLive` in `GitHubCli.test.ts`
+    - Remove redundant `Effect.provide(GitHubCliLive)` calls in individual tests
+
+ apps/server/src/git/Layers/GitHubCli.test.ts | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+commit 64edd340734c1c159481eab28615491f4238e3af
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:52:28 2026 +0000
+
+    Normalize remote URL matching and migrate GitHubCli tests
+    
+    - Treat remotes that only differ by trailing slash after `.git` as the same remote
+    - Add a GitCore regression test for trailing-slash remote reuse
+    - Refactor `GitHubCli` tests to `@effect/vitest` layer-based effect tests with reset cleanup
+
+ apps/server/src/git/Layers/GitCore.test.ts   |  19 +++
+ apps/server/src/git/Layers/GitCore.ts        |   2 +-
+ apps/server/src/git/Layers/GitHubCli.test.ts | 180 ++++++++++++++-------------
+ 3 files changed, 113 insertions(+), 88 deletions(-)
+
+commit 72e9fbceac001954cc5804c74d74e3ed001cf7cf
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:46:53 2026 +0000
+
+    Avoid fork PR head branch collisions when creating worktrees
+    
+    - create a unique local branch name for cross-repo PR worktrees (`pr/<number>-<head>`)
+    - fetch/set upstream against that local branch instead of overwriting local `main`
+    - add regression tests for fork PRs where head branch is `main`
+
+ apps/server/src/git/Layers/GitManager.test.ts | 111 ++++++++++++++++++++++++++
+ apps/server/src/git/Layers/GitManager.ts      |  67 ++++++++++++----
+ 2 files changed, 164 insertions(+), 14 deletions(-)
+
+commit 747e22452eb1b6feeba550e74b6d68fd4be2f340
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:35:04 2026 +0000
+
+    Validate GitHub CLI JSON with Effect Schema decoders
+    
+    - Replace manual JSON parsing with shared schema-based decoding helpers
+    - Normalize PR and repository payloads after decoding for safer typed outputs
+    - Improve invalid JSON error mapping with operation-specific GitHubCliError details
+
+ apps/server/src/git/Layers/GitHubCli.ts | 259 +++++++++++++-------------------
+ 1 file changed, 104 insertions(+), 155 deletions(-)

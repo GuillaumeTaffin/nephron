@@ -1,0 +1,17 @@
+query-v2 test scope=workspace
+tally.a share is in percent (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in tally:tally.a share is in percent (src/tally.blood:30)
+2 != 25
+
+  rerun: blood test 'tally.a share is in percent' --engine native
+tally.counts lines (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in tally:tally.counts lines (src/tally.blood:28)
+6 != 2
+
+  rerun: blood test 'tally.counts lines' --engine native
+tally.counts words (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in tally:tally.counts words (src/tally.blood:27)
+6 != 3
+
+  rerun: blood test 'tally.counts words' --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0

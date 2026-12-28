@@ -1,0 +1,8 @@
+{
+ "must": [
+  "ok: built chart -> dist/web/chart.wasm",
+  "ok: built keeper.main -> dist/keeper"
+ ],
+ "nice": [],
+ "note": ""
+}

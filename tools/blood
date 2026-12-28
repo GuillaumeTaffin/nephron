@@ -1,0 +1,4 @@
+#!/bin/sh
+# The Blood of this project: the one on the PATH of mise, or the one NEPHRON_BLOOD names.
+if [ -n "$NEPHRON_BLOOD" ]; then exec "$NEPHRON_BLOOD" "$@"; fi
+exec mise exec -- blood "$@"

@@ -1,0 +1,81 @@
+{
+ "must": [
+  "packages/contracts/src/providerRuntime.ts",
+  "packages/contracts/src/orchestration.ts",
+  "packages/contracts/src/git.ts",
+  "packages/contracts/src/terminal.ts",
+  "packages/contracts/src/provider.ts",
+  "packages/contracts/src/ws.ts",
+  "apps/server/src/persistence/Services/ProjectionTurns.ts",
+  "packages/contracts/src/keybindings.ts",
+  "packages/contracts/src/server.ts",
+  "packages/contracts/src/project.ts",
+  "apps/server/src/persistence/Services/ProjectionThreads.ts",
+  "apps/server/src/persistence/Services/ProjectionPendingApprovals.ts",
+  [
+   "69:const ProjectionLatestTurnDbRowSchema = Schema.Struct({",
+   "69: const ProjectionLatestTurnDbRowSchema = Schema.Struct({",
+   "69:const ProjectionLatestTurnDbRowSchema = Schema.Struct({",
+   "69  const ProjectionLatestTurnDbRowSchema = Schema.Struct({"
+  ],
+  [
+   "41:const ProviderRollbackConversationInput = Schema.Struct({",
+   "41: const ProviderRollbackConversationInput = Schema.Struct({",
+   "41:const ProviderRollbackConversationInput = Schema.Struct({",
+   "41  const ProviderRollbackConversationInput = Schema.Struct({"
+  ],
+  [
+   "26:export const TerminalThreadInput = Schema.Struct({",
+   "26: export const TerminalThreadInput = Schema.Struct({",
+   "26:export const TerminalThreadInput = Schema.Struct({",
+   "26  export const TerminalThreadInput = Schema.Struct({"
+  ],
+  [
+   "26:export const RuntimeEventRaw = Schema.Struct({",
+   "26: export const RuntimeEventRaw = Schema.Struct({",
+   "26:export const RuntimeEventRaw = Schema.Struct({",
+   "26  export const RuntimeEventRaw = Schema.Struct({"
+  ],
+  [
+   "46:const CodexProviderStartOptions = Schema.Struct({",
+   "46: const CodexProviderStartOptions = Schema.Struct({",
+   "46:const CodexProviderStartOptions = Schema.Struct({",
+   "46  const CodexProviderStartOptions = Schema.Struct({"
+  ],
+  [
+   "27:export const GitBranch = Schema.Struct({",
+   "27: export const GitBranch = Schema.Struct({",
+   "27:export const GitBranch = Schema.Struct({",
+   "27  export const GitBranch = Schema.Struct({"
+  ],
+  [
+   "35:export const ProviderSession = Schema.Struct({",
+   "35: export const ProviderSession = Schema.Struct({",
+   "35:export const ProviderSession = Schema.Struct({",
+   "35  export const ProviderSession = Schema.Struct({"
+  ]
+ ],
+ "nice": [
+  "apps/server/src/orchestration/Layers/ProjectionSnapshotQuery.ts",
+  "apps/server/src/provider/Layers/ProviderService.ts",
+  "packages/contracts/src/editor.ts",
+  "packages/contracts/src/model.ts",
+  "apps/server/src/telemetry/Identify.ts",
+  "apps/server/src/persistence/Services/ProjectionThreadActivities.ts",
+  "apps/server/src/persistence/Services/ProjectionThreadMessages.ts",
+  "apps/server/src/persistence/Services/ProjectionProjects.ts",
+  "apps/server/src/persistence/Services/ProjectionCheckpoints.ts",
+  "apps/server/src/persistence/Services/ProjectionThreadSessions.ts",
+  "apps/server/src/persistence/Services/ProviderSessionRuntime.ts",
+  "apps/server/src/persistence/Services/ProjectionState.ts",
+  "apps/server/src/persistence/Services/ProjectionThreadProposedPlans.ts",
+  "apps/server/src/persistence/Services/OrchestrationCommandReceipts.ts",
+  "apps/server/src/persistence/Layers/OrchestrationEventStore.ts",
+  "apps/server/src/persistence/Layers/ProviderSessionRuntime.ts",
+  "apps/server/src/persistence/Layers/ProjectionState.ts",
+  "apps/server/src/git/Layers/CodexTextGeneration.ts",
+  "apps/server/src/git/Layers/GitHubCli.ts",
+  "apps/web/src/appSettings.ts"
+ ],
+ "note": "331 hits in 32 files; must = too many hits to need them all: the 12 files with most hits, the first hit of 5 of them, and the first 3 hits; what is cut must be said to be cut."
+}

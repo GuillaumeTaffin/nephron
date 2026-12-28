@@ -1,0 +1,28 @@
+diff --git a/README.md b/README.md
+old mode 100644
+new mode 100755
+diff --git a/logo.bin b/logo.bin
+index ac05219..6e7e242 100644
+Binary files a/logo.bin and b/logo.bin differ
+diff --git a/src/stock.ts b/src/inventory.ts
+similarity index 81%
+rename from src/stock.ts
+rename to src/inventory.ts
+index b425cd0..42b9acd 100644
+--- a/src/stock.ts
++++ b/src/inventory.ts
+@@ -5,12 +5,12 @@ export function setStock(sku: string, count: number): void {
+   stock.set(sku, count);
+ }
+ 
+-export function inStock(sku: string): number {
++export function countOf(sku: string): number {
+   return stock.get(sku) ?? 0;
+ }
+ 
+ export function reserve(sku: string, count: number): boolean {
+-  const left = inStock(sku) - count;
++  const left = countOf(sku) - count;
+   if (left < 0) return false;
+   stock.set(sku, left);
+   return true;

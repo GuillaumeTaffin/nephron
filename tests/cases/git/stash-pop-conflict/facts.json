@@ -1,0 +1,12 @@
+{
+ "must": [
+  "CONFLICT",
+  "src/version.ts",
+  [
+   "stash entry is kept",
+   "kept"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 1: the stash is still there"
+}

@@ -1,0 +1,1 @@
+sleep 60 & sleep 61 & sleep 0.2; ps -f -p $!,$$; kill %1 %2

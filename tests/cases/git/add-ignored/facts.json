@@ -1,0 +1,10 @@
+{
+ "must": [
+  "debug.log",
+  "ignored"
+ ],
+ "nice": [
+  "-f"
+ ],
+ "note": "exit 1; src/price.ts had no change"
+}

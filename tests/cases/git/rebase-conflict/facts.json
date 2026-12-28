@@ -1,0 +1,15 @@
+{
+ "must": [
+  "CONFLICT",
+  "src/price.ts",
+  "6c616e2",
+  "could not apply"
+ ],
+ "nice": [
+  "git rebase --continue",
+  "git rebase --abort",
+  "feat: ten of the same cost ten percent less",
+  "git rebase --skip"
+ ],
+ "note": "exit 1, a rebase is in progress"
+}

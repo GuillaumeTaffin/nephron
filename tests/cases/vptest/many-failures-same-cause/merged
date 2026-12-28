@@ -1,0 +1,87 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/pass/src/book.test.ts (17 tests | 17 failed) 17ms
+   ❯ the gate book (17)
+     × starts without a page 6ms
+     × writes an opening on one line 1ms
+     × after 1 openings has 1 pages, and goes back to opening 1 1ms
+     × after 3 openings has 1 pages, and goes back to opening 1 1ms
+     × after 4 openings has 2 pages, and goes back to opening 1 1ms
+     × after 7 openings has 3 pages, and goes back to opening 1 0ms
+     × after 9 openings has 3 pages, and goes back to opening 1 0ms
+     × after 10 openings has 3 pages, and goes back to opening 4 0ms
+     × after 16 openings has 3 pages, and goes back to opening 10 1ms
+     × keeps the order of the day across its pages 0ms
+     × survives a line that broke off 0ms
+     × counts a car as inside until it leaves by any gate 1ms
+     × lets a car leave that it never saw come 0ms
+     × is shared by two desks 0ms
+     × knows the rush hour of the gate north: 6 0ms
+     × knows the rush hour of the gate west: 17 0ms
+     × knows the rush hour of the gate south: null 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/pass/src/book.test.ts > the gate book > starts without a page
+ FAIL  packages/pass/src/book.test.ts > the gate book > writes an opening on one line
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 1 openings has 1 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 3 openings has 1 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 4 openings has 2 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 7 openings has 3 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 9 openings has 3 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 10 openings has 3 pages, and goes back to opening 4
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 16 openings has 3 pages, and goes back to opening 10
+ FAIL  packages/pass/src/book.test.ts > the gate book > keeps the order of the day across its pages
+ FAIL  packages/pass/src/book.test.ts > the gate book > survives a line that broke off
+ FAIL  packages/pass/src/book.test.ts > the gate book > counts a car as inside until it leaves by any gate
+ FAIL  packages/pass/src/book.test.ts > the gate book > lets a car leave that it never saw come
+ FAIL  packages/pass/src/book.test.ts > the gate book > is shared by two desks
+ FAIL  packages/pass/src/book.test.ts > the gate book > knows the rush hour of the gate north: 6
+ FAIL  packages/pass/src/book.test.ts > the gate book > knows the rush hour of the gate west: 17
+ FAIL  packages/pass/src/book.test.ts > the gate book > knows the rush hour of the gate south: null
+Error: ENOENT: no such file or directory, mkdtemp '/work/account/.cache/gate-book-XXXXXX'
+ ❯ packages/pass/src/book.test.ts:25:13
+     23|   beforeEach(() => {
+     24|     // The books of a real port lie on the disk of the account, not in…
+     25|     shelf = mkdtempSync(join(homedir(), ".cache", "gate-book-"));
+       |             ^
+     26|     book = new GateBook(shelf, { lines: 3, full: 2 });
+     27|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/pass/src/book.test.ts > the gate book > starts without a page
+ FAIL  packages/pass/src/book.test.ts > the gate book > writes an opening on one line
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 1 openings has 1 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 3 openings has 1 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 4 openings has 2 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 7 openings has 3 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 9 openings has 3 pages, and goes back to opening 1
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 10 openings has 3 pages, and goes back to opening 4
+ FAIL  packages/pass/src/book.test.ts > the gate book > after 16 openings has 3 pages, and goes back to opening 10
+ FAIL  packages/pass/src/book.test.ts > the gate book > keeps the order of the day across its pages
+ FAIL  packages/pass/src/book.test.ts > the gate book > survives a line that broke off
+ FAIL  packages/pass/src/book.test.ts > the gate book > counts a car as inside until it leaves by any gate
+ FAIL  packages/pass/src/book.test.ts > the gate book > lets a car leave that it never saw come
+ FAIL  packages/pass/src/book.test.ts > the gate book > is shared by two desks
+ FAIL  packages/pass/src/book.test.ts > the gate book > knows the rush hour of the gate north: 6
+ FAIL  packages/pass/src/book.test.ts > the gate book > knows the rush hour of the gate west: 17
+ FAIL  packages/pass/src/book.test.ts > the gate book > knows the rush hour of the gate south: null
+Error: ENOENT: no such file or directory, lstat ''
+ ❯ packages/pass/src/book.test.ts:29:5
+     27|   });
+     28|   afterEach(() => {
+     29|     rmSync(shelf, { recursive: true });
+       |     ^
+     30|   });
+     31|   const fill = (many: number): void => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  17 failed | 37 passed (54)
+   Start at  15:14:36
+   Duration  219ms (transform 51%, import 22%, tests 20%, worker 7%)
+

@@ -1,0 +1,276 @@
+{
+ "must": [
+  [
+   "apps/web/src/components/ChatView.tsx:228",
+   "apps/web/src/components/ChatView.tsx: 228",
+   "apps/web/src/components/ChatView.tsx 228"
+  ],
+  [
+   "apps/web/src/routes/_chat.settings.tsx:83",
+   "apps/web/src/routes/_chat.settings.tsx: 83",
+   "apps/web/src/routes/_chat.settings.tsx 83"
+  ],
+  [
+   "apps/web/src/components/ui/sidebar.tsx:70",
+   "apps/web/src/components/ui/sidebar.tsx: 70",
+   "apps/web/src/components/ui/sidebar.tsx 70"
+  ],
+  [
+   "apps/web/src/components/Sidebar.tsx:64",
+   "apps/web/src/components/Sidebar.tsx: 64",
+   "apps/web/src/components/Sidebar.tsx 64"
+  ],
+  [
+   "apps/web/src/components/ui/combobox.tsx:48",
+   "apps/web/src/components/ui/combobox.tsx: 48",
+   "apps/web/src/components/ui/combobox.tsx 48"
+  ],
+  [
+   "apps/web/src/components/ThreadTerminalDrawer.tsx:45",
+   "apps/web/src/components/ThreadTerminalDrawer.tsx: 45",
+   "apps/web/src/components/ThreadTerminalDrawer.tsx 45"
+  ],
+  [
+   "apps/web/src/components/GitActionsControl.tsx:45",
+   "apps/web/src/components/GitActionsControl.tsx: 45",
+   "apps/web/src/components/GitActionsControl.tsx 45"
+  ],
+  [
+   "apps/web/src/components/ui/menu.tsx:37",
+   "apps/web/src/components/ui/menu.tsx: 37",
+   "apps/web/src/components/ui/menu.tsx 37"
+  ],
+  [
+   "apps/web/src/components/DiffPanel.tsx:36",
+   "apps/web/src/components/DiffPanel.tsx: 36",
+   "apps/web/src/components/DiffPanel.tsx 36"
+  ],
+  [
+   "apps/web/src/components/ProjectScriptsControl.tsx:36",
+   "apps/web/src/components/ProjectScriptsControl.tsx: 36",
+   "apps/web/src/components/ProjectScriptsControl.tsx 36"
+  ],
+  [
+   "apps/web/src/components/ui/autocomplete.tsx:36",
+   "apps/web/src/components/ui/autocomplete.tsx: 36",
+   "apps/web/src/components/ui/autocomplete.tsx 36"
+  ],
+  [
+   "apps/web/src/components/ui/command.tsx:34",
+   "apps/web/src/components/ui/command.tsx: 34",
+   "apps/web/src/components/ui/command.tsx 34"
+  ],
+  [
+   "apps/web/src/components/PlanSidebar.tsx:33",
+   "apps/web/src/components/PlanSidebar.tsx: 33",
+   "apps/web/src/components/PlanSidebar.tsx 33"
+  ],
+  [
+   "apps/web/src/components/ui/card.tsx:30",
+   "apps/web/src/components/ui/card.tsx: 30",
+   "apps/web/src/components/ui/card.tsx 30"
+  ],
+  [
+   "apps/web/src/components/ui/select.tsx:27",
+   "apps/web/src/components/ui/select.tsx: 27",
+   "apps/web/src/components/ui/select.tsx 27"
+  ],
+  [
+   "apps/web/src/components/ui/dialog.tsx:24",
+   "apps/web/src/components/ui/dialog.tsx: 24",
+   "apps/web/src/components/ui/dialog.tsx 24"
+  ],
+  [
+   "apps/web/src/components/ui/sheet.tsx:23",
+   "apps/web/src/components/ui/sheet.tsx: 23",
+   "apps/web/src/components/ui/sheet.tsx 23"
+  ],
+  [
+   "apps/web/src/components/ui/toast.tsx:22",
+   "apps/web/src/components/ui/toast.tsx: 22",
+   "apps/web/src/components/ui/toast.tsx 22"
+  ],
+  [
+   "apps/web/src/components/ui/empty.tsx:20",
+   "apps/web/src/components/ui/empty.tsx: 20",
+   "apps/web/src/components/ui/empty.tsx 20"
+  ],
+  [
+   "apps/web/src/components/ui/alert-dialog.tsx:19",
+   "apps/web/src/components/ui/alert-dialog.tsx: 19",
+   "apps/web/src/components/ui/alert-dialog.tsx 19"
+  ],
+  [
+   "apps/web/src/components/ComposerPullRequestCommandMenu.tsx:18",
+   "apps/web/src/components/ComposerPullRequestCommandMenu.tsx: 18",
+   "apps/web/src/components/ComposerPullRequestCommandMenu.tsx 18"
+  ],
+  [
+   "apps/web/src/routes/__root.tsx:17",
+   "apps/web/src/routes/__root.tsx: 17",
+   "apps/web/src/routes/__root.tsx 17"
+  ],
+  [
+   "apps/web/src/components/ChatMarkdown.tsx:15",
+   "apps/web/src/components/ChatMarkdown.tsx: 15",
+   "apps/web/src/components/ChatMarkdown.tsx 15"
+  ],
+  [
+   "apps/web/src/components/BranchToolbarBranchSelector.tsx:15",
+   "apps/web/src/components/BranchToolbarBranchSelector.tsx: 15",
+   "apps/web/src/components/BranchToolbarBranchSelector.tsx 15"
+  ],
+  [
+   "apps/web/src/components/ui/input-group.tsx:12",
+   "apps/web/src/components/ui/input-group.tsx: 12",
+   "apps/web/src/components/ui/input-group.tsx 12"
+  ],
+  [
+   "apps/web/src/components/ComposerPromptEditor.tsx:11",
+   "apps/web/src/components/ComposerPromptEditor.tsx: 11",
+   "apps/web/src/components/ComposerPromptEditor.tsx 11"
+  ],
+  [
+   "apps/web/src/components/ui/popover.tsx:11",
+   "apps/web/src/components/ui/popover.tsx: 11",
+   "apps/web/src/components/ui/popover.tsx 11"
+  ],
+  [
+   "apps/web/src/components/ui/field.tsx:11",
+   "apps/web/src/components/ui/field.tsx: 11",
+   "apps/web/src/components/ui/field.tsx 11"
+  ],
+  [
+   "apps/web/src/routes/_chat.index.tsx:10",
+   "apps/web/src/routes/_chat.index.tsx: 10",
+   "apps/web/src/routes/_chat.index.tsx 10"
+  ],
+  [
+   "apps/web/src/components/ui/group.tsx:10",
+   "apps/web/src/components/ui/group.tsx: 10",
+   "apps/web/src/components/ui/group.tsx 10"
+  ],
+  [
+   "apps/web/src/components/ui/toggle-group.tsx:9",
+   "apps/web/src/components/ui/toggle-group.tsx: 9",
+   "apps/web/src/components/ui/toggle-group.tsx 9"
+  ],
+  [
+   "apps/web/src/components/ui/alert.tsx:9",
+   "apps/web/src/components/ui/alert.tsx: 9",
+   "apps/web/src/components/ui/alert.tsx 9"
+  ],
+  [
+   "apps/web/src/routes/_chat.$threadId.tsx:7",
+   "apps/web/src/routes/_chat.$threadId.tsx: 7",
+   "apps/web/src/routes/_chat.$threadId.tsx 7"
+  ],
+  [
+   "apps/web/src/components/ui/scroll-area.tsx:7",
+   "apps/web/src/components/ui/scroll-area.tsx: 7",
+   "apps/web/src/components/ui/scroll-area.tsx 7"
+  ],
+  [
+   "apps/web/src/components/ui/checkbox.tsx:6",
+   "apps/web/src/components/ui/checkbox.tsx: 6",
+   "apps/web/src/components/ui/checkbox.tsx 6"
+  ],
+  [
+   "apps/web/src/components/ui/radio-group.tsx:6",
+   "apps/web/src/components/ui/radio-group.tsx: 6",
+   "apps/web/src/components/ui/radio-group.tsx 6"
+  ],
+  [
+   "apps/web/src/components/ui/input.tsx:5",
+   "apps/web/src/components/ui/input.tsx: 5",
+   "apps/web/src/components/ui/input.tsx 5"
+  ],
+  [
+   "apps/web/src/components/ui/tooltip.tsx:5",
+   "apps/web/src/components/ui/tooltip.tsx: 5",
+   "apps/web/src/components/ui/tooltip.tsx 5"
+  ],
+  [
+   "apps/web/src/components/ui/kbd.tsx:5",
+   "apps/web/src/components/ui/kbd.tsx: 5",
+   "apps/web/src/components/ui/kbd.tsx 5"
+  ],
+  [
+   "apps/web/src/components/ui/collapsible.tsx:5",
+   "apps/web/src/components/ui/collapsible.tsx: 5",
+   "apps/web/src/components/ui/collapsible.tsx 5"
+  ],
+  [
+   "apps/web/src/components/BranchToolbar.tsx:4",
+   "apps/web/src/components/BranchToolbar.tsx: 4",
+   "apps/web/src/components/BranchToolbar.tsx 4"
+  ],
+  [
+   "apps/web/src/components/ui/switch.tsx:4",
+   "apps/web/src/components/ui/switch.tsx: 4",
+   "apps/web/src/components/ui/switch.tsx 4"
+  ],
+  [
+   "apps/web/src/components/ui/fieldset.tsx:4",
+   "apps/web/src/components/ui/fieldset.tsx: 4",
+   "apps/web/src/components/ui/fieldset.tsx 4"
+  ],
+  [
+   "apps/web/src/components/ui/textarea.tsx:4",
+   "apps/web/src/components/ui/textarea.tsx: 4",
+   "apps/web/src/components/ui/textarea.tsx 4"
+  ],
+  [
+   "apps/web/src/components/ui/skeleton.tsx:3",
+   "apps/web/src/components/ui/skeleton.tsx: 3",
+   "apps/web/src/components/ui/skeleton.tsx 3"
+  ],
+  [
+   "apps/web/src/components/ui/label.tsx:3",
+   "apps/web/src/components/ui/label.tsx: 3",
+   "apps/web/src/components/ui/label.tsx 3"
+  ],
+  [
+   "apps/web/src/components/ui/separator.tsx:3",
+   "apps/web/src/components/ui/separator.tsx: 3",
+   "apps/web/src/components/ui/separator.tsx 3"
+  ],
+  [
+   "apps/web/src/components/ui/spinner.tsx:2",
+   "apps/web/src/components/ui/spinner.tsx: 2",
+   "apps/web/src/components/ui/spinner.tsx 2"
+  ],
+  [
+   "apps/web/src/components/ui/button.tsx:2",
+   "apps/web/src/components/ui/button.tsx: 2",
+   "apps/web/src/components/ui/button.tsx 2"
+  ],
+  [
+   "apps/web/src/contextMenuFallback.ts:2",
+   "apps/web/src/contextMenuFallback.ts: 2",
+   "apps/web/src/contextMenuFallback.ts 2"
+  ],
+  [
+   "apps/web/src/components/ui/toggle.tsx:2",
+   "apps/web/src/components/ui/toggle.tsx: 2",
+   "apps/web/src/components/ui/toggle.tsx 2"
+  ],
+  [
+   "apps/web/src/components/ui/form.tsx:2",
+   "apps/web/src/components/ui/form.tsx: 2",
+   "apps/web/src/components/ui/form.tsx 2"
+  ],
+  [
+   "apps/web/src/components/ui/badge.tsx:2",
+   "apps/web/src/components/ui/badge.tsx: 2",
+   "apps/web/src/components/ui/badge.tsx 2"
+  ],
+  [
+   "apps/web/src/routes/_chat.tsx:1",
+   "apps/web/src/routes/_chat.tsx: 1",
+   "apps/web/src/routes/_chat.tsx 1"
+  ]
+ ],
+ "nice": [],
+ "note": "54 files; must = every file and its count"
+}

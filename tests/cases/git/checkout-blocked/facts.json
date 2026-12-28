@@ -1,0 +1,10 @@
+{
+ "must": [
+  "src/price.ts",
+  "overwritten by checkout"
+ ],
+ "nice": [
+  "stash"
+ ],
+ "note": "exit 1: still on main"
+}

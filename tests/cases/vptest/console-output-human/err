@@ -1,0 +1,28 @@
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mhas room for 64 letters
+[22m[39mold rule
+old rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2msays no more than “Notice” for "   \n\n"
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2msays no more than “Notice” for "* * *"
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a list
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a quotation
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of an underlined title
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a web address
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of a word that no longer holds
+[22m[39mold rule
+
+[90mstderr[2m | packages/port/src/notice.test.ts[2m > [22m[2mthe board at the gate[2m > [22m[2mneeds one line only of code
+[22m[39mold rule
+

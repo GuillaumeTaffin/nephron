@@ -1,0 +1,18 @@
+{
+ "must": [
+  "main",
+  "src/api/refunds.ts",
+  "src/cart.ts",
+  "src/stock.ts",
+  "src/inventory.ts",
+  "src/price.ts",
+  "src/tax.ts",
+  "notes.txt",
+  "src/admin/",
+  "src/new-file.ts"
+ ],
+ "nice": [
+  "renamed"
+ ],
+ "note": "staged (new, modified, renamed), not staged (modified, deleted) and untracked must stay apart; src/cart.ts is in two groups"
+}

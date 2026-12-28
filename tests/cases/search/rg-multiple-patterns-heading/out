@@ -1,0 +1,105 @@
+apps/server/src/git/Layers/GitCore.ts
+1339:export const GitCoreLive = Layer.effect(GitCore, makeGitCore);
+
+apps/server/src/git/Layers/GitManager.test.ts
+478:    Layer.succeed(GitHubCli, gitHubCli),
+479:    Layer.succeed(TextGeneration, textGeneration),
+
+apps/server/src/git/Layers/GitManager.ts
+911:export const GitManagerLive = Layer.effect(GitManager, makeGitManager);
+
+apps/server/src/git/Layers/CodexTextGeneration.ts
+467:export const CodexTextGenerationLive = Layer.effect(TextGeneration, makeCodexTextGeneration);
+
+apps/server/src/git/Layers/GitHubCli.ts
+280:export const GitHubCliLive = Layer.effect(GitHubCli, makeGitHubCli);
+
+apps/server/src/git/Layers/GitService.ts
+144:export const GitServiceLive = Layer.effect(GitService, makeGitService);
+
+apps/server/src/git/Layers/GitCore.test.ts
+90:    const gitServiceLayer = Layer.succeed(GitService, gitService);
+
+apps/server/src/provider/Layers/ProviderSessionDirectory.ts
+158:export const ProviderSessionDirectoryLive = Layer.effect(
+164:  return Layer.effect(ProviderSessionDirectory, makeProviderSessionDirectory);
+
+apps/server/src/provider/Layers/ProviderService.test.ts
+228:  const providerAdapterLayer = Layer.succeed(ProviderAdapterRegistry, registry);
+284:      Layer.provide(Layer.succeed(ProviderAdapterRegistry, registry)),
+343:        Layer.provide(Layer.succeed(ProviderAdapterRegistry, firstRegistry)),
+381:        Layer.provide(Layer.succeed(ProviderAdapterRegistry, secondRegistry)),
+
+apps/server/src/provider/Layers/ProviderAdapterRegistry.ts
+49:export const ProviderAdapterRegistryLive = Layer.effect(
+
+apps/server/src/provider/Layers/ProviderService.ts
+544:export const ProviderServiceLive = Layer.effect(ProviderService, makeProviderService());
+547:  return Layer.effect(ProviderService, makeProviderService(options));
+
+apps/server/src/provider/Layers/ProviderHealth.ts
+312:export const ProviderHealthLive = Layer.effect(
+
+apps/server/src/provider/Layers/ProviderAdapterRegistry.test.ts
+34:      Layer.succeed(CodexAdapter, fakeCodexAdapter),
+
+apps/server/src/persistence/NodeSqliteClient.ts
+218:  Layer.effectServices(
+230:  Layer.effectServices(
+237:  Layer.effectServices(
+
+apps/server/src/persistence/Migrations.ts
+95:export const MigrationsLive = Layer.effectDiscard(runMigrations);
+
+apps/server/src/persistence/Layers/ProjectionThreads.ts
+150:export const ProjectionThreadRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionThreadActivities.ts
+153:export const ProjectionThreadActivityRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionPendingApprovals.ts
+133:export const ProjectionPendingApprovalRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/Sqlite.ts
+29:const setup = Layer.effectDiscard(
+
+apps/server/src/persistence/Layers/ProjectionTurns.ts
+332:export const ProjectionTurnRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionThreadMessages.ts
+146:export const ProjectionThreadMessageRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/OrchestrationEventStore.ts
+267:export const OrchestrationEventStoreLive = Layer.effect(OrchestrationEventStore, makeEventStore);
+
+apps/server/src/persistence/Layers/ProjectionProjects.ts
+165:export const ProjectionProjectRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionCheckpoints.ts
+210:export const ProjectionCheckpointRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionThreadSessions.ts
+104:export const ProjectionThreadSessionRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProviderSessionRuntime.ts
+196:export const ProviderSessionRuntimeRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionState.ts
+113:export const ProjectionStateRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/ProjectionThreadProposedPlans.ts
+101:export const ProjectionThreadProposedPlanRepositoryLive = Layer.effect(
+
+apps/server/src/persistence/Layers/OrchestrationCommandReceipts.ts
+86:export const OrchestrationCommandReceiptRepositoryLive = Layer.effect(
+
+apps/server/src/provider/Layers/CodexAdapter.test.ts
+140:const providerSessionDirectoryTestLayer = Layer.succeed(ProviderSessionDirectory, {
+
+apps/server/src/provider/Layers/ProviderHealth.test.ts
+31:  return Layer.succeed(
+41:  return Layer.succeed(
+
+apps/server/src/provider/Layers/CodexAdapter.ts
+1513:export const CodexAdapterLive = Layer.effect(CodexAdapter, makeCodexAdapter());
+1516:  return Layer.effect(CodexAdapter, makeCodexAdapter(options));

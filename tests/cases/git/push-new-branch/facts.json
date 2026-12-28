@@ -1,0 +1,13 @@
+{
+ "must": [
+  "feature/discount",
+  [
+   "[new branch]",
+   "new branch"
+  ]
+ ],
+ "nice": [
+  "origin/feature/discount"
+ ],
+ "note": ""
+}

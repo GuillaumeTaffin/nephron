@@ -1,0 +1,11 @@
+{
+ "must": [
+  "* main",
+  "feature/discount",
+  "feature/readme",
+  "spike/old-idea",
+  "origin/feature/shipping"
+ ],
+ "nice": [],
+ "note": "one branch is only on the remote"
+}

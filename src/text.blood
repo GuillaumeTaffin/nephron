@@ -1,0 +1,154 @@
+/// Looking at an output line by line, as bytes: outputs are not always UTF-8.
+namespace nephron.text
+
+/// Where each line of a text starts and ends, its line feed left out.
+pub struct Lines {
+    from: Vec<u64>
+    to: Vec<u64>
+}
+
+pub fn Lines.of(d: [u8]) -> Lines {
+    let l = Lines { from: [], to: [] }
+    let at: u64 = 0
+    while at < d.len() {
+        let end = std.bytes.find_byte(d, at, d.len(), '\n')
+        l.from.push(at)
+        l.to.push(end)
+        at = end + 1
+    }
+    l
+}
+
+pub fn Lines.len(l: Lines) -> u64 { l.from.len() }
+
+/// Line `i`, or nothing past the last one.
+pub fn Lines.get(l: Lines, d: [u8], i: u64) -> [u8] from { d } {
+    if i < l.from.len() { d[l.from[i]..l.to[i]] } else { d[0..0] }
+}
+
+pub fn has(line: [u8], what: str) -> bool {
+    what.len() <= line.len() && std.bytes.find(line, 0, line.len(), what) < line.len()
+}
+
+/// Where `what` starts in `line`, from `from` on.
+pub fn find(line: [u8], what: str, from: u64 = 0) -> Option<u64> {
+    if from > line.len() || what.len() > line.len() - from { return .None }
+    let at = std.bytes.find(line, from, line.len(), what)
+    if at < line.len() { .Some(at) } else { .None }
+}
+
+pub fn starts(line: [u8], what: str) -> bool { std.bytes.starts_with(line, what) }
+
+pub fn ends(line: [u8], what: str) -> bool { std.bytes.ends_with(line, what) }
+
+pub fn is(line: [u8], what: str) -> bool { std.bytes.eq(line, what) }
+
+/// How many spaces a line starts with.
+pub fn indent(line: [u8]) -> u64 {
+    let n: u64 = 0
+    while n < line.len() && line[n] == ' ' { n += 1 }
+    n
+}
+
+/// Nothing on it that can be seen.
+pub fn empty(line: [u8]) -> bool {
+    for b in line { if b != ' ' && b != '\t' && b != '\r' { return false } }
+    true
+}
+
+/// `Error` as `error`. Other letters than those of English stay.
+pub fn lower(line: [u8]) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.with_capacity(line.len())
+    for b in line { out.push_byte(if b >= 'A' && b <= 'Z' { b + 32 } else { b }) }
+    out
+}
+
+/// Whether `b` is one of `letters`.
+pub fn among(b: u8, letters: str) -> bool { std.bytes.find_byte(letters, 0, letters.len(), b) < letters.len() }
+
+pub fn is_digit(b: u8) -> bool { b >= '0' && b <= '9' }
+
+pub fn all_digits(line: [u8]) -> bool { line.len() > 0 && digits(line, 0) == line.len() }
+
+/// Where the digits that start at `from` stop: `from` itself when there are none.
+pub fn digits(line: [u8], from: u64) -> u64 {
+    let at = from
+    while at < line.len() && is_digit(line[at]) { at += 1 }
+    at
+}
+
+pub fn number(line: [u8], from: u64, to: u64) -> u64 {
+    let n: u64 = 0
+    for i in from..to {
+        if i < line.len() && is_digit(line[i]) && n < 100000000000000 { n = n * 10 + (line[i] - '0').to_u64() }
+    }
+    n
+}
+
+pub fn is_hex(line: [u8]) -> bool {
+    for b in line {
+        if !(is_digit(b) || (b >= 'a' && b <= 'f')) { return false }
+    }
+    line.len() > 0
+}
+
+/// `line` without its colours and other terminal codes, into `out`.
+pub fn plain(line: [u8], mut out: std.bytes.Bytes) {
+    let at: u64 = 0
+    while at < line.len() {
+        if line[at] == 27 && at + 1 < line.len() && line[at + 1] == '[' {
+            at += 2
+            while at < line.len() && !(line[at] >= 64 && line[at] <= 126) { at += 1 }
+            at += 1
+        } else {
+            out.push_byte(line[at])
+            at += 1
+        }
+    }
+}
+
+/// `3 files`, `1 file`.
+pub fn count(n: u64, one: str, many: str) -> str {
+    if n == 1 { "1 $one" } else { "$n $many" }
+}
+
+/// `line` up to about `max` bytes, never inside a character. True when it was cut.
+pub fn push_cut(mut out: std.bytes.Bytes, line: [u8], max: u64) -> bool {
+    if line.len() <= max {
+        out.push_bytes(line)
+        return false
+    }
+    out.push_bytes(line[0..std.bytes.utf8_safe_prefix_len(line, max)])
+    out.push_str("…")
+    true
+}
+
+test "lines, with and without a last line feed" {
+    let l = Lines.of("a\n\nbc")
+    assert l.len() == 3
+    assert l.get("a\n\nbc", 1).len() == 0
+    assert is(l.get("a\n\nbc", 2), "bc")
+    assert l.get("a\n\nbc", 9).len() == 0
+    assert Lines.of("").len() == 0
+    assert Lines.of("x\n").len() == 1
+}
+
+test "searching never leaves the line" {
+    assert has("abc", "bc")
+    assert !has("abc", "bcd")
+    assert !has("", "a")
+    assert find("a:b:c", ":", 2) is .Some(3)
+    assert find("abc", "c", 9) is .None
+}
+
+test "colours go, text stays" {
+    let out = std.bytes.Bytes.new()
+    plain(b"\x1b[31mred\x1b[0m \x1b[", mut out)
+    assert is(out.view_of(), "red ")
+}
+
+test "a long line is cut between characters" {
+    let out = std.bytes.Bytes.new()
+    assert push_cut(mut out, "ééé", 3)
+    assert out.to_str()? == "é…"
+}

@@ -1,0 +1,12 @@
+{
+ "must": [
+  "3 failed",
+  "net::ERR_UNSAFE_PORT at http://127.0.0.1:9/",
+  "shop.e2e.ts:7:16",
+  "has a title",
+  "adds a mug",
+  "shows the mugs"
+ ],
+ "nice": [],
+ "note": "one cause for the three"
+}

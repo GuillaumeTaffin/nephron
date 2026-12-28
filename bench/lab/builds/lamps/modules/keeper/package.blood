@@ -1,0 +1,7 @@
+/// `keeper`: the program. It reads a list of lights and says which are lit now.
+Package {
+    name: "keeper"
+    entry: "keeper.main"
+    caps: [.Clock, .Env, .Fs, .Stdio]
+    deps: [Dep { name: "lights", caps: [] }]
+}

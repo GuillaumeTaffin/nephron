@@ -1,0 +1,23 @@
+commit bab1bf8aea31b54b0c20b80cb4216d3896f62739
+Author: Ada Example <ada@example.com>
+Date:   Sun Mar 8 06:21:52 2026 +0000
+
+    perf: debounce composer draft localStorage writes
+    
+    Every keystroke triggered full JSON serialization of all composer drafts
+    (including base64 image attachments) and a synchronous localStorage
+    write. At normal typing speed this caused 5+ writes/sec, blocking the
+    main thread and creating noticeable input lag.
+    
+    Wrap the Zustand persist storage with a 300ms debounce. In-memory state
+    updates remain immediate; only the serialization and storage write are
+    deferred. A beforeunload handler flushes pending writes to prevent data
+    loss. The removeItem method cancels any pending setItem to avoid
+    resurrecting cleared drafts.
+    
+    Adds unit tests for the DebouncedStorage utility covering debounce
+    timing, rapid writes, removeItem cancellation, flush, and edge cases.
+
+ apps/web/src/composerDraftStore.test.ts | 128 +++++++++++++++++++++++++++++++-
+ apps/web/src/composerDraftStore.ts      |  62 +++++++++++++++-
+ 2 files changed, 187 insertions(+), 3 deletions(-)

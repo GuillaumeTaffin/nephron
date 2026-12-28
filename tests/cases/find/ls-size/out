@@ -1,0 +1,5 @@
+  2638064     12 -rw-rw-r--   1 adaex    adaex        8384 Dec 28 14:39 scripts/dev-runner.test.ts
+  2638073      8 -rw-rw-r--   1 adaex    adaex        5333 Dec 28 14:39 scripts/sync-vscode-icons.mjs
+  2638065     20 -rw-rw-r--   1 adaex    adaex       17588 Dec 28 14:39 scripts/dev-runner.ts
+  2638063     28 -rw-rw-r--   1 adaex    adaex       25816 Dec 28 14:39 scripts/build-desktop-artifact.ts
+  2638070     12 -rw-rw-r--   1 adaex    adaex        8639 Dec 28 14:39 scripts/merge-mac-update-manifests.ts

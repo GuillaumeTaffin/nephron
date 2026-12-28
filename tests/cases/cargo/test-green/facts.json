@@ -1,0 +1,7 @@
+{
+ "must": [
+  "3 passed"
+ ],
+ "nice": [],
+ "note": "three groups, two of them empty"
+}

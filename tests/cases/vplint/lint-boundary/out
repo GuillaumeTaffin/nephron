@@ -1,0 +1,2 @@
+packages/desk/src/call.tsx:1:1: error eslint(no-restricted-imports): '@harbour/server' import is restricted from being used by a pattern. help: The page shows what @harbour/client hands it and asks no machine itself. See the README.
+packages/desk/src/call.tsx:2:1: error eslint(no-console): Unexpected console statement. help: Delete this console statement.

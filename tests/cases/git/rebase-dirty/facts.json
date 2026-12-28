@@ -1,0 +1,10 @@
+{
+ "must": [
+  "cannot rebase",
+  "unstaged changes"
+ ],
+ "nice": [
+  "commit or stash"
+ ],
+ "note": "exit 1: nothing was done"
+}

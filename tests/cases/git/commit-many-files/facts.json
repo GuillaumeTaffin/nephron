@@ -1,0 +1,14 @@
+{
+ "must": [
+  "78fda52",
+  "main",
+  "156 files changed",
+  "2423 deletions(-)"
+ ],
+ "nice": [
+  "120 insertions(+)",
+  ".plans/11-effect.md",
+  "rename {scripts => tools}/dev-runner.ts (100%)"
+ ],
+ "note": ""
+}

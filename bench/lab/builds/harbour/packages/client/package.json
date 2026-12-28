@@ -1,0 +1,16 @@
+{
+  "name": "@harbour/client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@harbour/port": "workspace:*",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "vite-plus": "catalog:"
+  }
+}

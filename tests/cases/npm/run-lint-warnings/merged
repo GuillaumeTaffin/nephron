@@ -1,0 +1,54 @@
+
+> kiosk@0.2.0 lint
+> oxlint src
+
+
+  ! eslint(no-cond-assign): Expected a conditional expression and instead saw an assignment
+   ,-[src/later.js:4:9]
+ 3 |   debugger;
+ 4 |   if (a = 2) return;
+   :         ^
+ 5 | }
+   `----
+  help: Consider wrapping the assignment in additional parentheses
+
+  ! eslint(no-constant-condition): Unexpected constant condition
+   ,-[src/later.js:4:7]
+ 3 |   debugger;
+ 4 |   if (a = 2) return;
+   :       ^^|^^
+   :         `-- this expression will always evaluate to the same value
+ 5 | }
+   `----
+  help: Update the condition to not be constant, or remove the condition entirely
+
+  ! eslint(no-debugger): `debugger` statement is not allowed
+   ,-[src/later.js:3:3]
+ 2 | export function f(a) {
+ 3 |   debugger;
+   :   ^^^^^^^^^
+ 4 |   if (a = 2) return;
+   `----
+  help: Remove the debugger statement
+
+  ! eslint(no-unused-vars): Variable 'unused' is declared but never used. Unused variables should start with a '_'.
+   ,-[src/later.js:1:7]
+ 1 | const unused = 1;
+   :       ^^^|^^
+   :          `-- 'unused' is declared here
+ 2 | export function f(a) {
+   `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'a' is declared but never used. Unused parameters should start with a '_'.
+   ,-[src/later.js:2:19]
+ 1 | const unused = 1;
+ 2 | export function f(a) {
+   :                   |
+   :                   `-- 'a' is declared here
+ 3 |   debugger;
+   `----
+  help: Consider removing this parameter.
+
+Found 5 warnings and 0 errors.
+Finished in 16ms on 3 files with 93 rules using 5 threads.

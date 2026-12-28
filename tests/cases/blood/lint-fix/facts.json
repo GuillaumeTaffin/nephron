@@ -1,0 +1,22 @@
+{
+ "must": [
+  [
+   "src/tally.blood:33:1",
+   "33:1"
+  ],
+  "src/tally.blood",
+  "unmarked_copy",
+  "tally.Pair",
+  [
+   "src/tally.blood:25:1",
+   "25:1"
+  ],
+  "unwired_export",
+  "tally.share"
+ ],
+ "nice": [
+  "advice",
+  "warning"
+ ],
+ "note": "2 findings; warning or advice matters. nothing here can be fixed alone"
+}

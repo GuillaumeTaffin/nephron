@@ -1,0 +1,13 @@
+{
+ "must": [
+  "main",
+  "page-1.html",
+  "page-10.html",
+  "tools/"
+ ],
+ "nice": [
+  "page-45.html",
+  "page-9.html"
+ ],
+ "note": "46 untracked entries, 45 of a kind; must = the odd one and the first; the count helps"
+}

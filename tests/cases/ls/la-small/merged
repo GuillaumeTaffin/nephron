@@ -1,0 +1,6 @@
+total 20
+drwxrwxr-x 3 adaex adaex 4096 Dec 28 14:39 .
+drwxrwxr-x 4 adaex adaex 4096 Dec 28 14:39 ..
+-rw-rw-r-- 1 adaex adaex  973 Dec 28 14:39 package.json
+drwxrwxr-x 2 adaex adaex 4096 Dec 28 14:39 src
+-rw-rw-r-- 1 adaex adaex   66 Dec 28 14:39 tsconfig.json

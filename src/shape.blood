@@ -1,0 +1,74 @@
+/// From the raw output of a known command to the shorter one.
+namespace nephron.shape
+
+/// What a filter gives back. A filter that does not recognise its input gives nothing at all.
+pub struct Shaped {
+    text: std.bytes.Bytes
+    /// What is missing from `text`, in words: `45 passing tests`. Empty when nothing is missing, only said shorter.
+    cuts: Vec<str>
+}
+
+pub fn Shaped.new(size: u64) -> Shaped { Shaped { text: std.bytes.Bytes.with_capacity(size), cuts: [] } }
+
+/// Claude Code shows an output up to about this size. Of a longer one it shows 2 KB and the path of a file with
+/// the rest, which the agent then has to read.
+pub const SHOWN_WHOLE: u64 = 30000
+/// Such an output is worth telling in full when that takes no more than this.
+const ROOM: u64 = 20000
+/// Else it is cut to about this: what is where, and how to see the rest.
+pub const CUT_ROOM: u64 = 10000
+
+/// Whether an output that can be said in `short` bytes should be said in full.
+pub fn whole(raw: [u8], short: u64) -> bool { short <= ROOM || fits(raw) }
+
+/// Whether Claude Code would show it.
+pub fn fits(raw: [u8]) -> bool { raw.len() <= SHOWN_WHOLE || units(raw) <= SHOWN_WHOLE }
+
+/// How long Claude Code says a text is: most letters are one, however many bytes they take.
+priv fn units(d: [u8]) -> u64 {
+    if d.len() > SHOWN_WHOLE * 3 { return d.len() }
+    let n: u64 = 0
+    for i in 0..d.len() {
+        if d[i] & 0xc0 != 0x80 { n += if d[i] >= 0xf0 { 2 } else { 1 } }
+    }
+    n
+}
+
+test "a limit in letters, not in bytes" {
+    assert units("aé文😀") == 5
+}
+
+/// Outputs this short are left alone: there is nothing to gain.
+pub const SMALL: u64 = 200
+
+/// The shorter output of the command `key`, or nothing when it is best left as it is.
+pub fn shape(key: str, d: [u8], code: i32) -> Option<Shaped> {
+    if d.len() < SMALL { return .None }
+    // Not text: nothing nephron could say about it.
+    for i in 0..d.len() { if d[i] == 0 { return .None } }
+    match nephron.route.base(key) {
+        "rg" | "grep" => nephron.search.shape(d, true, nephron.route.place_of(key)),
+        "git-grep" => nephron.search.shape_git(d),
+        "rg-text" | "grep-text" => nephron.search.shape(d, false, ""),
+        "ls" => nephron.ls.shape(d),
+        "git-status" => nephron.git.status(d),
+        "git-ls-files" => nephron.paths.listed(d),
+        "find" | "fd" => nephron.paths.listed(d),
+        "git-show" => if nephron.git.of_a_commit(d) { nephron.git.shape(d) } else { .None },
+        _ => if key.starts_with("git-") { nephron.git.shape(d) } else { nephron.runner.shape(d) },
+    }
+}
+
+/// The text to print: the shaped one and a last line that says what was cut and how to see it.
+/// Nothing when the raw output is not longer than that.
+pub fn finish(shaped: Shaped, raw_len: u64, recall: str) -> Option<std.bytes.Bytes> {
+    let out = std.bytes.Bytes.with_capacity(shaped.text.len() + 128)
+    out.push_bytes(shaped.text.view_of())
+    if shaped.cuts.len() > 0 {
+        if out.len() > 0 && out.byte(out.len() - 1) != '\n' { out.push_byte('\n') }
+        out.push_str("[nephron: cut ${std.text.join(shaped.cuts, ", ")}. All: $recall]\n")
+    }
+    // A new form for a handful of bytes is not worth it.
+    if out.len() + 40 + raw_len / 50 > raw_len { return .None }
+    .Some(out)
+}

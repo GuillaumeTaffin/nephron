@@ -1,0 +1,12 @@
+{
+ "must": [
+  "ERROR payment 4001 failed: connect ECONNREFUSED 127.0.0.1:5432",
+  "src/pay.js:41:11",
+  "server listening on http://127.0.0.1:8001",
+  "slow query"
+ ],
+ "nice": [
+  "src/server.js:88:5"
+ ],
+ "note": "1203 lines, one error with a stack, some slow queries: the rest repeats"
+}

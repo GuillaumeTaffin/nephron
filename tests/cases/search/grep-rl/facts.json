@@ -1,0 +1,21 @@
+{
+ "must": [
+  "./examples/error-pages/index.js",
+  "./examples/content-negotiation/users.js",
+  "./examples/content-negotiation/index.js",
+  "./test/res.locals.js",
+  "./test/res.json.js",
+  "./test/express.text.js",
+  "./test/express.raw.js",
+  "./test/res.cookie.js",
+  "./test/express.urlencoded.js",
+  "./test/express.json.js",
+  "./test/req.range.js",
+  "./test/app.router.js",
+  "./test/res.jsonp.js",
+  "./test/req.is.js",
+  "./lib/response.js"
+ ],
+ "nice": [],
+ "note": "15 lines. "
+}

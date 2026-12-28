@@ -1,0 +1,13 @@
+{
+ "must": [
+  "+195",
+  [
+   "Done in"
+  ]
+ ],
+ "nice": [
+  "12.30.0",
+  "Lockfile is up to date"
+ ],
+ "note": ""
+}

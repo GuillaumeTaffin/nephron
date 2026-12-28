@@ -1,0 +1,110 @@
+{
+ "must": [
+  "lib/router.js: No such file or directory",
+  "lib/application.js",
+  [
+   "26:var Router = require('router');",
+   "26: var Router = require('router');",
+   "26:var Router = require('router');",
+   "26  var Router = require('router');"
+  ],
+  [
+   "60:  var router = null;",
+   "60: var router = null;",
+   "60:var router = null;",
+   "60  var router = null;"
+  ],
+  [
+   "68:  // Setup getting to lazily add base router",
+   "68: // Setup getting to lazily add base router",
+   "68:// Setup getting to lazily add base router",
+   "68  // Setup getting to lazily add base router"
+  ],
+  [
+   "69:  Object.defineProperty(this, 'router', {",
+   "69: Object.defineProperty(this, 'router', {",
+   "69:Object.defineProperty(this, 'router', {",
+   "69  Object.defineProperty(this, 'router', {"
+  ],
+  [
+   "72:    get: function getrouter() {",
+   "72: get: function getrouter() {",
+   "72:get: function getrouter() {",
+   "72  get: function getrouter() {"
+  ],
+  [
+   "73:      if (router === null) {",
+   "73: if (router === null) {",
+   "73:if (router === null) {",
+   "73  if (router === null) {"
+  ],
+  [
+   "74:        router = new Router({",
+   "74: router = new Router({",
+   "74:router = new Router({",
+   "74  router = new Router({"
+  ],
+  [
+   "80:      return router;",
+   "80: return router;",
+   "80:return router;",
+   "80  return router;"
+  ],
+  [
+   "177:  this.router.handle(req, res, done);",
+   "177: this.router.handle(req, res, done);",
+   "177:this.router.handle(req, res, done);",
+   "177  this.router.handle(req, res, done);"
+  ],
+  [
+   "181: * Proxy `Router#use()` to add middleware to the app router.",
+   "181: * Proxy `Router#use()` to add middleware to the app router.",
+   "181:* Proxy `Router#use()` to add middleware to the app router.",
+   "181  * Proxy `Router#use()` to add middleware to the app router."
+  ],
+  [
+   "216:  // get router",
+   "216: // get router",
+   "216:// get router",
+   "216  // get router"
+  ],
+  [
+   "217:  var router = this.router;",
+   "217: var router = this.router;",
+   "217:var router = this.router;",
+   "217  var router = this.router;"
+  ],
+  [
+   "222:      return router.use(path, fn);",
+   "222: return router.use(path, fn);",
+   "222:return router.use(path, fn);",
+   "222  return router.use(path, fn);"
+  ],
+  [
+   "230:    router.use(path, function mounted_app(req, res, next) {",
+   "230: router.use(path, function mounted_app(req, res, next) {",
+   "230:router.use(path, function mounted_app(req, res, next) {",
+   "230  router.use(path, function mounted_app(req, res, next) {"
+  ],
+  [
+   "257:  return this.router.route(path);",
+   "257: return this.router.route(path);",
+   "257:return this.router.route(path);",
+   "257  return this.router.route(path);"
+  ],
+  [
+   "331:  this.router.param(name, fn);",
+   "331: this.router.param(name, fn);",
+   "331:this.router.param(name, fn);",
+   "331  this.router.param(name, fn);"
+  ],
+  [
+   "468: * Delegate `.VERB(...)` calls to `router.VERB(...)`.",
+   "468: * Delegate `.VERB(...)` calls to `router.VERB(...)`.",
+   "468:* Delegate `.VERB(...)` calls to `router.VERB(...)`.",
+   "468  * Delegate `.VERB(...)` calls to `router.VERB(...)`."
+  ]
+ ],
+ "nice": [],
+ "note": "17 hits in 1 files; must = every file and every hit. exit 2 with hits; the file that is missing matters most"
+}

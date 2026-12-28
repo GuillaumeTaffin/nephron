@@ -1,0 +1,8 @@
+{
+ "must": [
+  "HEAD detached at b7ba475",
+  "README.md"
+ ],
+ "nice": [],
+ "note": "no branch: a commit made now is easy to lose"
+}

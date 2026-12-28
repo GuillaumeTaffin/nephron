@@ -1,0 +1,30 @@
+
+Running 3 tests using 1 worker
+
+  ✘  1 shop.e2e.ts:9:3 › the shop › has a title (242ms)
+  ✓  2 shop.e2e.ts:9:3 › the shop › has a title (retry #1) (130ms)
+  ✓  3 shop.e2e.ts:12:3 › the shop › adds a mug (194ms)
+  ✓  4 shop.e2e.ts:16:3 › the shop › shows the mugs (108ms)
+
+
+  1) shop.e2e.ts:9:3 › the shop › has a title ──────────────────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+       8 |   });
+       9 |   test("has a title", async ({ page }) => {
+    > 10 |     expect(test.info().retry).toBe(1);
+         |                               ^
+      11 |   });
+      12 |   test("adds a mug", async ({ page }) => {
+      13 |     await page.getByRole("button", { name: "Add" }).click();
+        at /work/own/play/shop.e2e.ts:10:31
+
+    Error Context: test-results/shop.e2e.ts-the-shop-has-a-title/error-context.md
+
+  1 flaky
+    shop.e2e.ts:9:3 › the shop › has a title ───────────────────────────────────────────────────────
+  2 passed (4.0s)

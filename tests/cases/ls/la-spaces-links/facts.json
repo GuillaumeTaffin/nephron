@@ -1,0 +1,24 @@
+{
+ "must": [
+  "latest -> raw",
+  "old link -> ../missing target",
+  "Beach at dusk (1).jpg",
+  "Beach at dusk.jpg",
+  "Summer 2025",
+  "To sort",
+  "Trip notes.md",
+  "budget 2025 final.xlsx",
+  "cover.png",
+  "it's done.txt",
+  "raw"
+ ],
+ "nice": [
+  "8472",
+  "5816",
+  "5559",
+  "4167",
+  "2882",
+  "1913"
+ ],
+ "note": "11 lines of entries; must = every name. "
+}

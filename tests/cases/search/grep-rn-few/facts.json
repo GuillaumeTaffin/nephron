@@ -1,0 +1,124 @@
+{
+ "must": [
+  "lib/request.js",
+  "lib/response.js",
+  "lib/utils.js",
+  "lib/application.js",
+  [
+   "480:      'etag': res.get('ETag'),",
+   "480: 'etag': res.get('ETag'),",
+   "480:'etag': res.get('ETag'),",
+   "480  'etag': res.get('ETag'),"
+  ],
+  [
+   "162:  var etagFn = app.get('etag fn')",
+   "162: var etagFn = app.get('etag fn')",
+   "162:var etagFn = app.get('etag fn')",
+   "162  var etagFn = app.get('etag fn')"
+  ],
+  [
+   "163:  var generateETag = !this.get('ETag') && typeof etagFn === 'function'",
+   "163: var generateETag = !this.get('ETag') && typeof etagFn === 'function'",
+   "163:var generateETag = !this.get('ETag') && typeof etagFn === 'function'",
+   "163  var generateETag = !this.get('ETag') && typeof etagFn === 'function'"
+  ],
+  [
+   "188:  var etag;",
+   "188: var etag;",
+   "188:var etag;",
+   "188  var etag;"
+  ],
+  [
+   "190:    if ((etag = etagFn(chunk, encoding))) {",
+   "190: if ((etag = etagFn(chunk, encoding))) {",
+   "190:if ((etag = etagFn(chunk, encoding))) {",
+   "190  if ((etag = etagFn(chunk, encoding))) {"
+  ],
+  [
+   "191:      this.set('ETag', etag);",
+   "191: this.set('ETag', etag);",
+   "191:this.set('ETag', etag);",
+   "191  this.set('ETag', etag);"
+  ],
+  [
+   "403:  // wire application etag option to send",
+   "403: // wire application etag option to send",
+   "403:// wire application etag option to send",
+   "403  // wire application etag option to send"
+  ],
+  [
+   "404:  opts.etag = this.app.enabled('etag');",
+   "404: opts.etag = this.app.enabled('etag');",
+   "404:opts.etag = this.app.enabled('etag');",
+   "404  opts.etag = this.app.enabled('etag');"
+  ],
+  [
+   "17:var etag = require('etag');",
+   "17: var etag = require('etag');",
+   "17:var etag = require('etag');",
+   "17  var etag = require('etag');"
+  ],
+  [
+   "40:exports.etag = createETagGenerator({ weak: false })",
+   "40: exports.etag = createETagGenerator({ weak: false })",
+   "40:exports.etag = createETagGenerator({ weak: false })",
+   "40  exports.etag = createETagGenerator({ weak: false })"
+  ],
+  [
+   "51:exports.wetag = createETagGenerator({ weak: true })",
+   "51: exports.wetag = createETagGenerator({ weak: true })",
+   "51:exports.wetag = createETagGenerator({ weak: true })",
+   "51  exports.wetag = createETagGenerator({ weak: true })"
+  ],
+  [
+   "123: * Compile \"etag\" value to function.",
+   "123: * Compile \"etag\" value to function.",
+   "123:* Compile \"etag\" value to function.",
+   "123  * Compile \"etag\" value to function."
+  ],
+  [
+   "140:      fn = exports.wetag;",
+   "140: fn = exports.wetag;",
+   "140:fn = exports.wetag;",
+   "140  fn = exports.wetag;"
+  ],
+  [
+   "145:      fn = exports.etag;",
+   "145: fn = exports.etag;",
+   "145:fn = exports.etag;",
+   "145  fn = exports.etag;"
+  ],
+  [
+   "148:      throw new TypeError('unknown value for etag function: ' + val);",
+   "148: throw new TypeError('unknown value for etag function: ' + val);",
+   "148:throw new TypeError('unknown value for etag function: ' + val);",
+   "148  throw new TypeError('unknown value for etag function: ' + val);"
+  ],
+  [
+   "255:    return etag(buf, options)",
+   "255: return etag(buf, options)",
+   "255:return etag(buf, options)",
+   "255  return etag(buf, options)"
+  ],
+  [
+   "95:  this.set('etag', 'weak');",
+   "95: this.set('etag', 'weak');",
+   "95:this.set('etag', 'weak');",
+   "95  this.set('etag', 'weak');"
+  ],
+  [
+   "364:    case 'etag':",
+   "364: case 'etag':",
+   "364:case 'etag':",
+   "364  case 'etag':"
+  ],
+  [
+   "365:      this.set('etag fn', compileETag(val));",
+   "365: this.set('etag fn', compileETag(val));",
+   "365:this.set('etag fn', compileETag(val));",
+   "365  this.set('etag fn', compileETag(val));"
+  ]
+ ],
+ "nice": [],
+ "note": "19 hits in 4 files; must = every file and every hit."
+}

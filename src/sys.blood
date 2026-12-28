@@ -1,0 +1,323 @@
+/// The system calls nephron makes itself: fork, exec with the exact bytes of the arguments, pipes, poll.
+/// `std.sys.Process` runs a command and waits for it; nephron also has to stand in for one (same signals,
+/// same exit, same streams), which needs the calls one by one.
+namespace nephron.sys
+
+pub shareable extern service nephron.sys.Posix {
+    fn fork() -> i32 = "fork"
+    fn dup2(from: i32, to: i32) -> i32 fails { std.os.Errno } = "dup2"
+    /// `argv` holds the addresses of C strings, then a 0: `char *const argv[]` on a 64-bit machine.
+    fn execvp(file: std.ffi.CStr, @ptr argv: [u64]) -> i32 fails { std.os.Errno } = "execvp"
+    fn close(fd: i32) -> i32 = "close"
+    fn isatty(fd: i32) -> i32 = "isatty"
+    fn getuid() -> u32 = "getuid"
+    fn chmod(path: std.ffi.CStr, mode: u32) -> i32 = "chmod"
+    fn getppid() -> i32 = "getppid"
+    fn getpid() -> i32 = "getpid"
+    fn getpgrp() -> i32 = "getpgrp"
+    fn setrlimit(which: i32, limit: nephron.sys.Limit) -> i32 = "setrlimit"
+    fn lseek(fd: i32, offset: i64, whence: i32) -> i64 = "lseek"
+    fn kcmp(nr: i64, ...pid1: i64, pid2: i64, kind: i64, a: i64, b: i64) -> i64 fails { std.os.Errno } = "syscall"
+    fn syscall(nr: i64, ...a: i64, b: i64, c: i64) -> i64 fails { std.os.Errno } = "syscall"
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Limit {
+    pub soft: u64
+    pub hard: u64
+}
+
+pub bundle Os = { nephron.sys.Posix, std.sys.ProcSys, std.os.Libc }
+
+pub const READ_CHUNK: u64 = 65536
+
+/// Writes all of `bytes`, whatever the descriptor is: a file, a pipe that blocks, one that does not.
+/// False when the other side is gone.
+pub fn write_all(fd: i32, bytes: [u8]) -> bool needs { std.os.Libc } {
+    let at: u64 = 0
+    while at < bytes.len() {
+        let sent: i64 = try {
+            std.os.Libc.write(fd, bytes[at..])?
+        } catch {
+            std.os.Errno { code } => {
+                if code == std.os.EINTR {
+                    0
+                } else if code == std.os.EAGAIN {
+                    wait_for(fd, std.os.POLLOUT, 1000)
+                    0
+                } else {
+                    -1
+                }
+            },
+        }
+        if sent < 0 { return false }
+        at += sent.to_u64()
+    }
+    true
+}
+
+/// Writes a part of `bytes`: how much, or nothing when nobody takes it any more.
+pub fn write_some(fd: i32, bytes: [u8]) -> Option<u64> needs { std.os.Libc } {
+    try { .Some(std.os.Libc.write(fd, bytes)?.to_u64()) } catch {
+        std.os.Errno { code } => if code == std.os.EINTR || code == std.os.EAGAIN { .Some(0) } else { .None },
+    }
+}
+
+/// Reads `fd` to its end. Nothing when it cannot be read whole.
+pub fn read_all(fd: i32) -> Option<std.bytes.Bytes> needs { std.os.Libc } {
+    let out = std.bytes.Bytes.new()
+    loop {
+        match read_some(fd, mut out) {
+            .End => return .Some(out),
+            .Broken => return .None,
+            .Nothing => { let _ = wait_for(fd, std.os.POLLIN, 1000) },
+            .Some => (),
+        }
+        continue
+    }
+}
+
+/// Waits until `fd` is ready for `events`, or `timeout_ms` passes. True when it is ready.
+pub fn wait_for(fd: i32, events: i16, timeout_ms: i32) -> bool needs { std.os.Libc } {
+    let batch = std.os.poll_batch(fd, events)
+    try {
+        std.os.Libc.poll(mut batch, std.ffi.CNfds.from_u64(1), timeout_ms)? > 0
+    } catch {
+        std.os.Errno { .. } => false,
+    }
+}
+
+@derive(Copy)
+pub enum Got {
+    Some
+    End
+    /// A signal interrupted the read, or nothing is there yet.
+    Nothing
+    /// It cannot be read: what came so far is not all.
+    Broken
+}
+
+/// One read into `into`.
+pub fn read_some(fd: i32, mut into: std.bytes.Bytes) -> Got needs { std.os.Libc } {
+    let from = into.len()
+    into.resize(from + READ_CHUNK, 0)
+    let got: i64 = try {
+        std.os.Libc.read(fd, mut into.slice_mut(from, from + READ_CHUNK))?
+    } catch {
+        std.os.Errno { code } => if code == std.os.EINTR || code == std.os.EAGAIN { -1 } else { -2 },
+    }
+    if got <= 0 {
+        into.truncate(from)
+        return if got == 0 { .End } else if got == -1 { .Nothing } else { .Broken }
+    }
+    into.truncate(from + got.to_u64())
+    .Some
+}
+
+pub fn close(fd: i32) needs { nephron.sys.Posix } {
+    if fd >= 0 {
+        let _ = nephron.sys.Posix.close(fd)
+    }
+}
+
+/// Closes every descriptor from `first` on.
+pub fn close_from(first: i32) needs { nephron.sys.Posix } {
+    let _: i64 = try { nephron.sys.Posix.syscall(436, first.to_i64(), 0xffffffff, 0)? } catch {
+        std.os.Errno { .. } => {
+            let last: i32 = 256
+            for fd in first..last { let _ = nephron.sys.Posix.close(fd) }
+            0
+        },
+    }
+}
+
+/// Closes every descriptor above the three first ones, but `a` and `b`.
+pub fn close_but(a: i32, b: i32) needs { nephron.sys.Posix } {
+    let low = if a < b { a } else { b }
+    let high = if a < b { b } else { a }
+    let first: i32 = 3
+    for fd in first..high { if fd != low { let _ = nephron.sys.Posix.close(fd) } }
+    close_from(if high < 2 { 3 } else { high + 1 })
+}
+
+/// Waits for the process `pid` to end.
+pub fn reap(pid: i32) -> i32 needs { std.sys.ProcSys } {
+    let status = std.sys.SpawnStatus { value: 1 }
+    loop {
+        let done = try {
+            std.sys.ProcSys.wait(pid, mut status, 0)?
+            true
+        } catch {
+            std.os.Errno { code } => code != std.os.EINTR,
+        }
+        if done { return status.value }
+        continue
+    }
+}
+
+@derive(Copy)
+pub struct Pipe {
+    read: i32
+    write: i32
+}
+
+/// A pipe whose two ends close by themselves in a program started later.
+pub fn pipe() -> Option<Pipe> needs { std.sys.ProcSys, std.os.Libc } {
+    let ends = std.sys.PipePair { read: -1, write: -1 }
+    let made = try { std.sys.ProcSys.pipe(mut ends)?; true } catch { std.os.Errno { .. } => false }
+    if !made { return .None }
+    for fd in [ends.read, ends.write] {
+        let _ = (try std.os.Libc.fcntl(fd, 2, 1)).ok()
+    }
+    .Some(Pipe { read: ends.read, write: ends.write })
+}
+
+/// Becomes the program `argv`, looked up on the PATH as a shell does. Answers only when it cannot:
+/// the shell's own exit code for it.
+pub fn become(argv: Vec<std.bytes.Bytes>) -> u8 needs { nephron.sys.Posix, std.os.Libc } {
+    let code = provide { std.mem.Arena } {
+        try {
+            let words: Vec<u64> = Vec.with_capacity(argv.len() + 1)
+            for word in argv {
+                words.push(std.ffi.CStr.from_bytes(word.view_of())?.as_ptr())
+            }
+            words.push(0)
+            let file = std.ffi.CStr.from_bytes(argv[0].view_of())?
+            let _ = nephron.sys.Posix.execvp(file, words)?
+            0
+        } catch {
+            std.os.Errno { code } => code,
+            std.Malformed { .. } => std.os.ENOENT,
+        }
+    }
+    let missing = code == std.os.ENOENT
+    let say = std.bytes.Bytes.new()
+    say.push_str("nephron: ")
+    say.push_bytes(argv[0].view_of())
+    say.push_str(if missing { ": command not found\n" } else { ": cannot run it (errno " })
+    if !missing {
+        say.push_i64(code.to_i64())
+        say.push_str(")\n")
+    }
+    write_all(2, say.view_of())
+    if missing { 127 } else { 126 }
+}
+
+/// Whether both descriptors are the same open thing, as `2>&1` and agents' shells make them. The same file opened
+/// twice is not: each has its own place in it.
+pub fn same_file(a: i32, b: i32) -> bool needs { std.os.Libc, nephron.sys.Posix } {
+    let x = std.sys.CStat { words: [0; 18] }
+    let y = std.sys.CStat { words: [0; 18] }
+    let read = try {
+        std.os.Libc.fstat(a, mut x)?
+        std.os.Libc.fstat(b, mut y)?
+        true
+    } catch {
+        std.os.Errno { .. } => false,
+    }
+    // st_dev, then st_ino: the first two words on Linux, the first 16 bytes on macOS too.
+    if !read || x.words[0] != y.words[0] || x.words[1] != y.words[1] { return false }
+    if !std.os.linux() { return true }
+    // kcmp(2) tells. Where a sandbox does not allow it, two descriptors that only append are as good as one.
+    let me = nephron.sys.Posix.getpid().to_i64()
+    let kcmp: i64 = match std.os.host_cpu() { .X86_64 => 312, .Aarch64 => 272 }
+    try { nephron.sys.Posix.kcmp(kcmp, me, me, 0, a.to_i64(), b.to_i64())? == 0 } catch {
+        std.os.Errno { .. } => {
+            let flags = try { std.os.Libc.fcntl(a, 3, 0)? & std.os.Libc.fcntl(b, 3, 0)? } catch { std.os.Errno { .. } => 0 }
+            // A pipe and a terminal have no place to keep; a file does unless it is opened to append.
+            !has_place(a) || (flags & 1024) != 0
+        },
+    }
+}
+
+/// Whether a write to `fd` fails instead of waiting for a slow reader. A command may count on that.
+pub fn never_waits(fd: i32) -> bool needs { std.os.Libc } {
+    let flags = try { std.os.Libc.fcntl(fd, 3, 0)? } catch { std.os.Errno { .. } => 0 }
+    (flags & (if std.os.linux() { 2048 } else { 4 })) != 0
+}
+
+/// Whether somebody may write to the command while it runs, and wait for what it says first: a terminal, a pipe or a
+/// socket. Agents give commands `/dev/null` to read.
+pub fn conversation() -> bool needs { nephron.sys.Posix, std.os.Libc } {
+    if nephron.sys.Posix.isatty(0) == 1 { return true }
+    let st = std.sys.CStat { words: [0; 18] }
+    let read = try { std.os.Libc.fstat(0, mut st)?; true } catch { std.os.Errno { .. } => false }
+    // 1 is a pipe, 12 a socket.
+    read && std.sys.stat_mode(st) >> 12 is 1 | 12
+}
+
+/// Whether there is something to read for the command: a file, a pipe or a socket. `rg` asks the same.
+pub fn fed() -> bool needs { std.os.Libc } {
+    let st = std.sys.CStat { words: [0; 18] }
+    let read = try { std.os.Libc.fstat(0, mut st)?; true } catch { std.os.Errno { .. } => false }
+    // 1 is a pipe, 8 a file, 12 a socket.
+    read && std.sys.stat_mode(st) >> 12 is 1 | 8 | 12
+}
+
+/// Whether `fd` has a place to read or write at, as a file has.
+pub fn has_place(fd: i32) -> bool needs { nephron.sys.Posix } { nephron.sys.Posix.lseek(fd, 0, 1) >= 0 }
+
+/// Takes a file or folder away from everybody but its owner. False when that is not possible.
+pub fn make_private(path: str, mode: u32) -> bool needs { nephron.sys.Posix } {
+    provide { std.mem.Arena } {
+        try { nephron.sys.Posix.chmod(std.ffi.CStr.from_bytes(path)?, mode) == 0 } catch { std.Malformed { .. } => false }
+    }
+}
+
+/// Asks Linux to kill this process when its parent dies.
+pub fn die_with_parent() needs { nephron.sys.Posix } { prctl(1, 9) }
+
+/// No core dump of this process, whatever kills it.
+pub fn no_dump() needs { nephron.sys.Posix } {
+    let _ = nephron.sys.Posix.setrlimit(4, nephron.sys.Limit { soft: 0, hard: 0 })
+    // The limit does not count where dumps go to a program.
+    if std.os.linux() { prctl(4, 0) }
+}
+
+priv fn prctl(option: i64, value: i64) needs { nephron.sys.Posix } {
+    let nr: i64 = match std.os.host_cpu() { .X86_64 => 157, .Aarch64 => 167 }
+    let _ = try { nephron.sys.Posix.syscall(nr, option, value, 0)? } catch { std.os.Errno { .. } => 0 }
+}
+
+/// A descriptor that is ready when the process `pid` has ended, or -1 where there is none (macOS, an
+/// old Linux): then ask again every few milliseconds.
+pub fn watch_process(pid: i32) -> i32 needs { nephron.sys.Posix, std.os.Libc } {
+    if !std.os.linux() { return -1 }
+    let fd: i32 = try { nephron.sys.Posix.syscall(434, pid.to_i64(), 0, 0)?.to_i32() } catch { std.os.Errno { .. } => -1 }
+    fd
+}
+
+/// Whether every other process the shell started has ended: the command before the pipe is one of them.
+/// False when that cannot be known; the end of the pipe tells it then.
+pub fn alone() -> bool needs { nephron.sys.Posix, std.sys.Fs } {
+    if !std.os.linux() { return false }
+    let shell = nephron.sys.Posix.getppid()
+    let me = nephron.sys.Posix.getpid()
+    let list = std.sys.Fs.read_text("/proc/$shell/task/$shell/children") catch { std.sys.IoError { .. } | std.Malformed { .. } => return false }
+    let seen = false
+    for word in list.split(" ") {
+        let pid = std.num.parse_i64(word) catch { std.Malformed { .. } | std.Overflow { .. } => continue }
+        if pid == me.to_i64() {
+            seen = true
+            continue
+        }
+        let stat = std.sys.Fs.read_text("/proc/$pid/stat") catch { std.sys.IoError { .. } | std.Malformed { .. } => continue }
+        // `123 (name) S …`: the name may hold anything, the state follows its last parenthesis.
+        let end = stat.rfind(")") ?? 0
+        let state = if end + 2 < stat.len() { stat.byte(end + 2) } else { 'R' }
+        if state != 'Z' && state != 'X' { return false }
+    }
+    seen && !holds_stdin(shell)
+}
+
+/// Whether `pid` has the pipe open that nephron reads: then it is no shell, but the one that writes.
+priv fn holds_stdin(pid: i32) -> bool needs { std.sys.Fs } {
+    let mine = std.sys.Fs.read_link("/proc/self/fd/0") catch { std.sys.IoError { .. } => return true }
+    let open = std.sys.Fs.list("/proc/$pid/fd") catch { std.sys.IoError { .. } => return true }
+    for e in open {
+        let its = std.sys.Fs.read_link("/proc/$pid/fd/${e.name}") catch { std.sys.IoError { .. } => continue }
+        if its == mine { return true }
+    }
+    false
+}

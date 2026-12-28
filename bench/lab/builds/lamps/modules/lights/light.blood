@@ -1,0 +1,127 @@
+/// A light as a chart writes it: `Fl(2) W 10s 25m 18M`.
+namespace lights
+
+@derive(Copy, Eq)
+pub enum Colour {
+    White
+    Red
+    Green
+    Yellow
+}
+
+@derive(Copy, Eq)
+pub enum Rhythm {
+    /// On all the time.
+    Fixed
+    /// Short flashes, `group` of them in one period.
+    Flashing { group: u64 }
+    /// On, with `group` short breaks in one period.
+    Occulting { group: u64 }
+    /// On as long as off.
+    Isophase
+    /// Sixty flashes in a minute.
+    Quick
+}
+
+@derive(Copy, Eq)
+pub struct Light {
+    rhythm: Rhythm
+    colour: Colour
+    /// Seconds. A fixed light has 0.
+    period: u64
+    /// Metres above high water.
+    height: u64
+    /// Nautical miles.
+    range: u64
+}
+
+/// The number at the start of a word, and what follows it: `10s` gives 10 and `s`.
+pub fn measure(word: str) -> (u64, str) fails { Unreadable } {
+    let chars = letters(word)
+    let at: u64 = 0
+    let value: u64 = 0
+    while at < chars.len() && is_digit(chars[at]) {
+        value = value * 10 + (chars[at] - '0').to_u64()
+        at += 1
+    }
+    if at == 0 { fail Unreadable { at: 0, want: "a number" } }
+    let unit = ""
+    for i in at..chars.len() { unit.push_scalar(chars[i]) }
+    (value, unit)
+}
+
+/// `Fl(3)` gives `Fl` and 3, `Fl` alone gives `Fl` and 1.
+pub fn group(word: str) -> (str, u64) fails { Unreadable } {
+    let open = word.find("(") catch { NotFound { .. } => return (word.clone(), 1) }
+    if !word.ends_with(")") { fail Unreadable { at: word.len(), want: ")" } }
+    let (many, rest) = measure(word[open + 1..word.len() - 1])?
+    if rest != "" || many == 0 { fail Unreadable { at: open + 1, want: "a number" } }
+    (word[0..open].clone(), many)
+}
+
+pub fn rhythm(word: str) -> Rhythm fails { Unreadable } {
+    let (name, many) = group(word)?
+    match name[..] {
+        "F" => .Fixed
+        "Fl" => .Flashing { group: many }
+        "Oc" => .Occulting { group: many }
+        "Iso" => .Isophase
+        "Q" => .Quick
+        _ => fail Unreadable { at: 0, want: "F, Fl, Oc, Iso or Q" }
+    }
+}
+
+pub fn colour(word: str) -> Option<Colour> {
+    match word[..] {
+        "W" => .Some(.White)
+        "R" => .Some(.Red)
+        "G" => .Some(.Green)
+        "Y" => .Some(.Yellow)
+        _ => .None
+    }
+}
+
+/// Reads one light. A light without a colour is white, as on a chart.
+pub fn read(text: str) -> Light fails { Unreadable } {
+    let parts = words(text)
+    if parts.len() == 0 { fail Unreadable { at: 0, want: "a light" } }
+    let light = Light { rhythm: rhythm(parts[0])?, colour: .White, period: 0, height: 0, range: 0 }
+    for i in 1..parts.len() {
+        if colour(parts[i]) is .Some(found) {
+            light.colour = found
+        } else {
+            let (value, unit) = measure(parts[i])?
+            match unit[..] {
+                "s" => { light.period = value }
+                "m" => { light.height = value }
+                "M" => { light.range = value }
+                _ => fail Unreadable { at: i, want: "s, m or M" }
+            }
+        }
+    }
+    if light.rhythm is .Quick && light.period == 0 { light.period = 1 }
+    if light.period == 0 && light.rhythm != .Fixed { fail Unreadable { at: parts.len(), want: "a period" } }
+    light
+}
+
+/// The light as a chart writes it.
+pub fn show(light: Light) -> str {
+    let head = match light.rhythm {
+        .Fixed => "F"
+        .Flashing { group } => if group == 1 { "Fl" } else { "Fl($group)" }
+        .Occulting { group } => if group == 1 { "Oc" } else { "Oc($group)" }
+        .Isophase => "Iso"
+        .Quick => "Q"
+    }
+    let colour = match light.colour {
+        .White => "W"
+        .Red => "R"
+        .Green => "G"
+        .Yellow => "Y"
+    }
+    let text = "$head $colour"
+    if light.period > 0 && light.rhythm != .Quick { text.push(" ${light.period}s") }
+    if light.height > 0 { text.push(" ${light.height}m") }
+    if light.range > 0 { text.push(" ${light.range}M") }
+    text
+}

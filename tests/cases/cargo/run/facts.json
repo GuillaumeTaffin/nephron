@@ -1,0 +1,7 @@
+{
+ "must": [
+  "Some(1.5)"
+ ],
+ "nice": [],
+ "note": "the output of the program matters, on stdout"
+}

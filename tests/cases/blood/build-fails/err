@@ -1,0 +1,5 @@
+[check] rejected unknown_field: no `wrods` field on tally.Count: did you mean `words`? it has `words`, `lines` (main.main) at src/main.blood:4:59 (expr 9)
+ --> src/main.blood:4:59
+  |
+4 |     provide { std.sys.Host } { std.sys.Stdio.write_out("${tally.count("a b c").wrods}\n")? }
+error: 1 definition(s) refused

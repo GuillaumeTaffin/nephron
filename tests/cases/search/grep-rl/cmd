@@ -1,0 +1,1 @@
+grep -rl 'res.json' .  --include=*.js

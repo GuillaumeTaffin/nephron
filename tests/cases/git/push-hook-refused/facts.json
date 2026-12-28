@@ -1,0 +1,8 @@
+{
+ "must": [
+  "Refused: nobody pushes to main here. Push a branch, and open a pull request.",
+  "failed to push"
+ ],
+ "nice": [],
+ "note": "exit 1: a hook of the project says what to do"
+}

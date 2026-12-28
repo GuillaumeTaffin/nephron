@@ -1,0 +1,72 @@
+{
+ "must": [
+  [
+   "packages/does-not-exist: No such file",
+   "packages/does-not-exist: no such file"
+  ],
+  "packages/shared/src/model.ts",
+  "packages/shared/src/model.test.ts",
+  [
+   "43:export function resolveModelSlug(",
+   "43: export function resolveModelSlug(",
+   "43:export function resolveModelSlug(",
+   "43  export function resolveModelSlug("
+  ],
+  [
+   "57:export function resolveModelSlugForProvider(",
+   "57: export function resolveModelSlugForProvider(",
+   "57:export function resolveModelSlugForProvider(",
+   "57  export function resolveModelSlugForProvider("
+  ],
+  [
+   "61:  return resolveModelSlug(model, provider);",
+   "61: return resolveModelSlug(model, provider);",
+   "61:return resolveModelSlug(model, provider);",
+   "61  return resolveModelSlug(model, provider);"
+  ],
+  [
+   "10:  resolveModelSlug,",
+   "10: resolveModelSlug,",
+   "10:resolveModelSlug,",
+   "10  resolveModelSlug,"
+  ],
+  [
+   "37:describe(\"resolveModelSlug\", () => {",
+   "37: describe(\"resolveModelSlug\", () => {",
+   "37:describe(\"resolveModelSlug\", () => {",
+   "37  describe(\"resolveModelSlug\", () => {"
+  ],
+  [
+   "39:    expect(resolveModelSlug(undefined)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "39: expect(resolveModelSlug(undefined)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "39:expect(resolveModelSlug(undefined)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "39  expect(resolveModelSlug(undefined)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);"
+  ],
+  [
+   "40:    expect(resolveModelSlug(null)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "40: expect(resolveModelSlug(null)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "40:expect(resolveModelSlug(null)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "40  expect(resolveModelSlug(null)).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);"
+  ],
+  [
+   "44:    expect(resolveModelSlug(\"gpt-4.1\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "44: expect(resolveModelSlug(\"gpt-4.1\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "44:expect(resolveModelSlug(\"gpt-4.1\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "44  expect(resolveModelSlug(\"gpt-4.1\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);"
+  ],
+  [
+   "45:    expect(resolveModelSlug(\"custom/internal-model\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "45: expect(resolveModelSlug(\"custom/internal-model\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "45:expect(resolveModelSlug(\"custom/internal-model\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);",
+   "45  expect(resolveModelSlug(\"custom/internal-model\")).toBe(DEFAULT_MODEL_BY_PROVIDER.codex);"
+  ],
+  [
+   "50:      expect(resolveModelSlug(model.slug)).toBe(model.slug);",
+   "50: expect(resolveModelSlug(model.slug)).toBe(model.slug);",
+   "50:expect(resolveModelSlug(model.slug)).toBe(model.slug);",
+   "50  expect(resolveModelSlug(model.slug)).toBe(model.slug);"
+  ]
+ ],
+ "nice": [],
+ "note": "10 hits in 2 files; must = every file and every hit. exit 2 although there are hits: both must be told"
+}

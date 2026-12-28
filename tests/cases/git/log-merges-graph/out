@@ -1,0 +1,24 @@
+*   commit 5840b479cb4edf60ac42050040f52d541fc6254b
+|\  Merge: fd1d3fd d74dddb
+| | Author: Ada Example <ada@example.com>
+| | Date:   Fri Jan 3 14:05:00 2025 +0100
+| | 
+| |     Merge branch 'feature/readme'
+| | 
+| * commit d74dddbab39003b49538e1f4ef51c6a2bff8d279
+| | Author: Ada Example <ada@example.com>
+| | Date:   Fri Jan 3 10:01:40 2025 +0100
+| | 
+| |     docs: how to run the tests
+| | 
+* | commit fd1d3fd6f33982c1acd761efb73d0623be1f7fb6
+|/  Author: Ada Example <ada@example.com>
+|   Date:   Fri Jan 3 12:03:20 2025 +0100
+|   
+|       chore: name the version
+| 
+* commit 36e8d5a7f96cc0d511f6080efdef55147ee79ee5
+| Author: Ada Example <ada@example.com>
+| Date:   Fri Jan 3 08:00:00 2025 +0100
+| 
+|     fix: refuse a quantity below zero

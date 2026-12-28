@@ -1,0 +1,581 @@
+commit bfde293500694fed732de5c8e37776fb56d8ef99
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:56:48 2026 +0000
+
+    Use GitHubCliLive as default test layer
+    
+    - Wire `it.layer` to `GitHubCliLive` in `GitHubCli.test.ts`
+    - Remove redundant `Effect.provide(GitHubCliLive)` calls in individual tests
+
+commit 64edd340734c1c159481eab28615491f4238e3af
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:52:28 2026 +0000
+
+    Normalize remote URL matching and migrate GitHubCli tests
+    
+    - Treat remotes that only differ by trailing slash after `.git` as the same remote
+    - Add a GitCore regression test for trailing-slash remote reuse
+    - Refactor `GitHubCli` tests to `@effect/vitest` layer-based effect tests with reset cleanup
+
+commit 72e9fbceac001954cc5804c74d74e3ed001cf7cf
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:46:53 2026 +0000
+
+    Avoid fork PR head branch collisions when creating worktrees
+    
+    - create a unique local branch name for cross-repo PR worktrees (`pr/<number>-<head>`)
+    - fetch/set upstream against that local branch instead of overwriting local `main`
+    - add regression tests for fork PRs where head branch is `main`
+
+commit 747e22452eb1b6feeba550e74b6d68fd4be2f340
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:35:04 2026 +0000
+
+    Validate GitHub CLI JSON with Effect Schema decoders
+    
+    - Replace manual JSON parsing with shared schema-based decoding helpers
+    - Normalize PR and repository payloads after decoding for safer typed outputs
+    - Improve invalid JSON error mapping with operation-specific GitHubCliError details
+
+commit 5c205aa9175a4b6d0ae4252ca751e654e71530c8
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 23:00:02 2026 +0000
+
+    Fix PR thread upstream tracking for fork branches
+    
+    - Restore/set upstream tracking when preparing local and reused PR worktrees
+    - Derive fork `owner/repo` from PR URL when GitHub omits `headRepositoryNameWithOwner`
+    - Expand GitManager tests to cover local mode, URL-derived fork identity, and reused worktree upstream recovery
+
+commit 7b5859c14653d68975ffb86ae8e563d68ee73aaf
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 21:57:59 2026 +0000
+
+    Inline branch picker filtering and drop PR-only shortcut
+    
+    - move branch filtering logic into `BranchToolbarBranchSelector`
+    - remove unused `filterBranchPickerItems` helper and related tests
+    - keep create-branch option pinned while filtering by query
+
+commit bba705e0d8564e8f4b507af87cd496d2c877aa8e
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 19:24:28 2026 +0000
+
+    Preserve fork PR upstreams when preparing local and worktree threads
+    
+    - add GitCore helpers to ensure remotes, fetch remote branches, and set upstreams
+    - extend GitHub CLI parsing to include cross-repo PR metadata and repo clone URLs
+    - update GitManager flow and tests to materialize fork heads and keep tracking on fork remotes
+
+commit 2c1e67c193b455d1f2419e1043d6ca401c2c2aa0
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 19:03:24 2026 +0000
+
+    Handle branch selection across main and secondary worktrees
+    
+    - add `resolveBranchSelectionTarget` to unify checkout cwd/worktree decisions
+    - reuse existing worktrees when available, including switching back to main repo
+    - update branch selector to use shared logic and add targeted unit tests
+
+commit 8705f34dc96581f08fc07abe513a34b467bcedea
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 18:56:11 2026 +0000
+
+    Refine branch picker behavior and gate /checkout-pr by thread type
+    
+    - Add shared branch picker filtering logic and tests, including PR-reference-only results
+    - Improve branch selector UX/perf with deferred query filtering, conditional virtualization, and status-based current branch resolution
+    - Only expose and handle `/checkout-pr` for local draft threads in chat and toolbar UI
+
+commit c91da1e40bf874a32a27d8afd0605686939e4c71
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 18:00:23 2026 +0000
+
+    Add pull-request thread setup for local and worktree modes
+    
+    - Add git APIs to resolve PR refs and prepare PR thread workspaces
+    - Support fetching PR head refs into local branches and reusing existing worktrees
+    - Wire new websocket/contracts/web composer flows for PR-based thread creation
+    - Expand server/web/contracts tests for PR routing and branch/worktree behavior
+
+commit d0657efda453f55539efbaa5e60474beb8677bf1
+Author: Ben Example <ben@example.com>
+Date:   Tue Mar 10 05:46:38 2026 +0000
+
+    Use Effect UUID generator as randomUUID fallback
+    
+    - Replace manual UUID byte formatting fallback in `apps/web/src/lib/utils.ts`
+    - Use `Effect.runSync(Random.nextUUIDv4)` when `crypto.randomUUID` is unavailable
+
+commit 4a415533a152e72cfd66afa3904c4c5c0294d163
+Author: Ada Example <ada@example.com>
+Date:   Mon Mar 9 11:30:00 2026 +0000
+
+    fix(web): polyfill crypto.randomUUID for non-secure HTTP contexts
+    
+    Replace direct crypto.randomUUID() calls with a randomUUID() helper in
+    utils.ts that falls back to crypto.getRandomValues() when the browser
+    is not in a secure context (e.g. plain HTTP on a non-localhost address).
+
+commit ee4bc219b3bd4d9e2e84bd5c0e1fde5c736548c8
+Author: Ben Example <ben@example.com>
+Date:   Tue Mar 10 02:38:51 2026 +0000
+
+    Fix UI Overflow when Github Action is 'Commit, Create & Push PR'
+    
+    Fixes: #769
+    
+    * Updated wording for label from 'Commit, Create & Push PR' to 'Commit, Create & PR' to allow for it to fit within the current UI size constraints.
+    
+    wording change
+
+commit 7cf135a9bf2033670bcd8f8cc6dadeb0d79b9a72
+Author: Ben Example <ben@example.com>
+Date:   Tue Mar 10 00:16:44 2026 +0000
+
+    Treat retryable Codex errors as runtime warnings
+    
+    - Map Codex `error` notifications with `willRetry: true` to `runtime.warning`
+    - Keep active turns/sessions running during reconnect warnings
+    - Add adapter and ingestion tests for retry-warning behavior
+
+commit 6fbdc0c4319d547f8938f9eac3f74353261bb20f
+Author: Ada Example <ada@example.com>
+Date:   Mon Mar 9 19:11:17 2026 +0000
+
+    fix(web): disable add project button for empty path
+
+commit faf01bd85b1ab421d4265cc5642d1b6aab6ae2df
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 22:16:16 2026 +0000
+
+    fmt
+
+commit d9470ecf63d8349639d6b79616b6ae014a0f8168
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 22:12:42 2026 +0000
+
+    Render collapsed plan preview directly as markdown
+    
+    - remove deferred collapsed preview state in `ProposedPlanCard`
+    - always render collapsed preview with `ChatMarkdown` for simpler, consistent display
+
+commit a9372ebceed8bae44e2fc7ac4c686adedee26337
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 22:09:04 2026 +0000
+
+    Defer proposed plan rendering until expand in ChatView
+    
+    - Keep long plan cards collapsed with lightweight preview text by default
+    - Render full plan markdown only after explicit expand to reduce thread open slowness
+    - Add tests for preview/strip helpers and browser coverage for expand behavior
+
+commit db18cd7cbf26e705f158fe0c3e545d52bcb7a3d0
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 22:04:02 2026 +0000
+
+    fix: keep suppressProjectClickAfterDragRef true on drag cancel to prevent unintended toggle
+    
+    Applied via  push command
+
+commit d085aa5c3d9c6857191c797500c65fe0a062477d
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 21:25:06 2026 +0000
+
+    Improve project drag collision detection in sidebar
+    
+    - Prefer pointer-based hit testing during project reordering
+    - Fall back to corner-based collision to make drop targeting more reliable
+
+commit ad1a8bbadd2a6bb0d57ce3ede953cc554bdb6f47
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 21:13:55 2026 +0000
+
+    no longer need experimental for tsconfig aliases
+
+commit 6a37c5315ad1bdd53879a7ff6d04710464f98e14
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 21:12:19 2026 +0000
+
+    pin  vite
+
+commit 02fb42992c453e0fa30903b6869c9d3c6ddd9458
+Author: Ben Example <ben@example.com>
+Date:   Fri Mar 6 19:42:13 2026 +0000
+
+    Prevent stale click suppression after project drag cancel
+    
+    - Reset post-drag click suppression when drag is canceled
+    - Consume only the synthetic click after drag release, then clear suppression
+
+commit d18a17e8b16086b1d2928db827c04cb331cf1ab8
+Author: Ben Example <ben@example.com>
+Date:   Fri Mar 6 19:39:29 2026 +0000
+
+    Fix project drag clicks and sidebar collapse/scroll behavior
+    
+    - prevent accidental project toggles after drag operations
+    - switch project rows to Collapsible for stable expand/collapse animation
+    - add optional hidden scrollbar mode to ScrollArea and apply it in SidebarContent
+
+commit 394388bb08055e3141daedc45b1d01f1c1615a24
+Author: Ben Example <ben@example.com>
+Date:   Fri Mar 6 18:48:07 2026 +0000
+
+    Add drag-and-drop project reordering in the sidebar
+    
+    - wire project list to dnd-kit sortable with vertical drag constraints
+    - prevent accidental expand/collapse clicks during drag gestures
+    - update store logic/tests and add dnd-kit dependencies
+
+commit 0275017e2ce3a9ca04bb725248d16f6c7044edb7
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 18:55:22 2026 +0000
+
+    Fix project name badge truncation in chat header
+    
+    Remove the hard max-w-28 (112px) cap and shrink-0 on the project name
+    badge so it uses available flex space instead of aggressively truncating.
+
+commit 8f2e79f0fc07e0dfd360e03be6f1bb80e60aa22b
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 20:00:27 2026 +0000
+
+    Use Debouncer for composer draft persistence writes
+    
+    - Replace manual timeout/pending-value debounce logic with `@tanstack/react-pacer` `Debouncer`
+    - Keep `removeItem`/`flush` behavior while simplifying and standardizing persistence timing
+
+commit f75248e665c69dd730540505a0768c55bdc28f9b
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 19:45:34 2026 +0000
+
+    Use React Pacer throttler for domain event snapshot sync
+    
+    - Replace manual timeout-based domain event batching with `Throttler`
+    - Keep provider query invalidation batched with trailing 100ms flushes
+    - Cancel throttler and reset invalidation flag during EventRouter cleanup
+
+commit fd7c849a9995ae0752a1ab404b00751135c9aa81
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 19:28:26 2026 +0000
+
+    Use Debouncer for store state persistence
+    
+    - Replace manual timeout debounce logic with `@tanstack/react-pacer`'s `Debouncer`
+    - Persist updates via `maybeExecute` to reduce localStorage write thrashing
+    - Flush pending persistence on `beforeunload` to avoid losing recent state
+
+commit 5367fa8112db3159ed3049f63cb971b0d9acdbef
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 19:23:33 2026 +0000
+
+    Remove ProviderHealth onReady callback from service interface
+    
+    - Drop the unused `onReady` hook from `ProviderHealthShape`
+    - Keep startup health status access focused on `getStatuses`
+
+commit d14328d8f438089514d77c8f45720052c28558ac
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 19:18:33 2026 +0000
+
+    cleanup
+
+commit 0cf641849db07968103a497eb408b134062819a4
+Author: Ada Example <ada@example.com>
+Date:   Sun Mar 8 06:22:26 2026 +0000
+
+    perf: run provider health checks in background, notify clients on ready
+    
+    The ProviderHealth layer blocked server startup with two sequential CLI
+    spawns (codex --version + codex login status), each with a 4-second
+    timeout, delaying startup by up to 8 seconds.
+    
+    Run health checks in the background via Effect.runPromise so the layer
+    resolves immediately with a placeholder status. Add an onReady callback
+    to ProviderHealthShape so wsServer can push the resolved statuses to
+    connected clients once checks complete, preventing early-connecting
+    clients from showing "Checking..." indefinitely.
+
+commit 42d434ace486f38fd21cc4b923f4d761668dcc23
+Author: Ada Example <ada@example.com>
+Date:   Sun Mar 8 06:22:14 2026 +0000
+
+    perf: throttle domain event processing with 100ms batch window
+    
+    During active sessions, every domain event triggered a full
+    syncSnapshot (IPC fetch + state rebuild + React re-render cascade) and
+    sometimes a provider query invalidation. Events fire in rapid bursts
+    during AI turns.
+    
+    Replace per-event processing with a throttle-first pattern: schedule a
+    flush on the first event, absorb subsequent events within a 100ms
+    window, then sync once. Provider query invalidation is batched via a
+    flag. Since syncSnapshot fetches the complete snapshot, no events are
+    lost by skipping intermediate syncs.
+
+commit 6d2519ab81ac8b3174755aaaa65483223ba235fb
+Author: Ada Example <ada@example.com>
+Date:   Sun Mar 8 06:22:02 2026 +0000
+
+    perf: debounce Zustand store persistence and deduplicate legacy cleanup
+    
+    The useStore subscriber called persistState on every state mutation,
+    triggering JSON.stringify + localStorage.setItem synchronously. It also
+    ran 8 localStorage.removeItem calls for legacy keys on every fire.
+    
+    Wrap the subscriber with a 500ms debounce so rapid state changes batch
+    into a single write. Move legacy key cleanup behind a one-time flag so
+    it runs only once per page load. Add a beforeunload handler to flush
+    the final state.
+
+commit bab1bf8aea31b54b0c20b80cb4216d3896f62739
+Author: Ada Example <ada@example.com>
+Date:   Sun Mar 8 06:21:52 2026 +0000
+
+    perf: debounce composer draft localStorage writes
+    
+    Every keystroke triggered full JSON serialization of all composer drafts
+    (including base64 image attachments) and a synchronous localStorage
+    write. At normal typing speed this caused 5+ writes/sec, blocking the
+    main thread and creating noticeable input lag.
+    
+    Wrap the Zustand persist storage with a 300ms debounce. In-memory state
+    updates remain immediate; only the serialization and storage write are
+    deferred. A beforeunload handler flushes pending writes to prevent data
+    loss. The removeItem method cancels any pending setItem to avoid
+    resurrecting cleared drafts.
+    
+    Adds unit tests for the DebouncedStorage utility covering debounce
+    timing, rapid writes, removeItem cancellation, flush, and edge cases.
+
+commit 3b9b48516b0575f3c7067dcffa4db47aed9734b5
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 18:57:17 2026 +0000
+
+    fix: stabilize onToggleRuntimeMode with useCallback to preserve memo
+    
+    Applied via  push command
+
+commit 8938a1a57d2017cf0304e3eed5ba6458704854de
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 18:17:43 2026 +0000
+
+    Prevent compact diff sidebar from breaking chat composer layout
+    
+    - Add composer footer/action data attributes for targeted width measurement
+    - Enforce a minimum composer width before allowing inline diff sidebar
+
+commit 93ba42950e5e230cd0153bc5eaa1870af378f5d2
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 18:13:09 2026 +0000
+
+    Use form clientWidth for composer compact footer checks
+    
+    - Measure composer width from the form element in initial and resize paths
+    - Avoid relying on ResizeObserver contentRect width for compact footer layout decisions
+
+commit dc5bcf7225a7d5e92ab5092e0f3e91fc1ce96a36
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 18:08:07 2026 +0000
+
+    Fix provider picker after rebase
+
+commit 6469574391ce661240ba181f988bf641ad8b496f
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 17:56:56 2026 +0000
+
+    Inline SidebarInset base classes and remove dead sidebar logic
+    
+    - Replace `SIDEBAR_INSET_BASE_CLASSNAME` with an inline class string in `sidebar.tsx`
+    - Delete the now-unused `sidebar.logic.ts` helper and its focused unit test
+
+commit 0902db9d143e6dce1d967c3bc1479b46d3e8dc1b
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 17:45:16 2026 +0000
+
+    Adapt composer footer to compact controls on narrow widths
+    
+    - add shared footer layout breakpoint helper with tests
+    - switch chat composer footer to compact menu when width is constrained
+    - preserve plan sidebar toggle behavior while consolidating footer actions
+
+commit 5d520b2b6fce7a9bc4b4d7f1f9fe5c679c41643b
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 17:01:33 2026 +0000
+
+    Fix plan composer layout and sidebar flex shrink behavior
+    
+    - add `min-w-0` to chat/flex containers to prevent composer/sidebar overflow
+    - move `BranchToolbar` into the chat column so layout stays aligned with plan sidebar
+    - extract sidebar inset base classes to shared logic and add a regression test for `min-w-0`
+
+commit a0ca8de83a57a9882d25cc0afd835e5f427c5bc1
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:28:30 2026 +0000
+
+    Stabilize toast stacking offsets to prevent hover flicker
+    
+    - derive toast indices and Y offsets from the filtered visible toasts
+    - pass frontmost height and per-toast layout vars to the viewport/item styles
+    - add unit tests for visible toast layout calculations and height normalization
+
+commit 6fb30811564e94067b97adfc79f9626adbc75d52
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:29:20 2026 +0000
+
+    Remove fast-tier icons from model selection UI
+    
+    - delete `shouldShowFastTierIcon` and its test
+    - remove Zap icon badges from slash model commands and provider model picker
+    - simplify related ChatView props and memo dependencies
+
+commit 1ed5f4ca1908cf5c8195a986c8e074f3eeabac98
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:13:52 2026 +0000
+
+    Remove service tier setting from Codex flow and contracts
+    
+    - Drop `serviceTier` from orchestration/provider contracts and server dispatch paths
+    - Remove service-tier app setting/UI and related resolver logic
+    - Keep fast badge behavior tied to explicit fast-mode boolean
+
+commit 580803314d9ba3fbdef8d7468430ff5aaccafc5f
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:42:19 2026 +0000
+
+    Show Plan Ready status pill for settled plan threads
+    
+    - add "Plan Ready" sidebar status when a plan-mode turn is settled with a proposed plan
+    - update sidebar logic tests to cover the new status and expanded thread inputs
+
+commit 59034fcefcff6705538f86d04df1ae0682dec0f1
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:14:08 2026 +0000
+
+    Show Awaiting Input status in sidebar and extract status logic
+    
+    - add `Sidebar.logic.ts` to centralize thread status pill resolution
+    - show `Awaiting Input` when plan mode is blocked on user responses
+    - add unit tests for unseen completion and status-priority behavior
+    - prevent plan collapse/expand clicks from triggering chat scroll anchoring
+
+commit 9a5b5a3d09499d690ef6b93be494aab1147c9ee1
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:21:32 2026 +0000
+
+    Show toast when immediate project add fails
+    
+    - Use a toast error for add-project failures during immediate folder browse
+    - Keep inline add-project error state for non-immediate flows
+    - Include `shouldBrowseForProjectImmediately` in callback dependencies
+
+commit 472f616344ea28fde4d320d948a5df520e11881e
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:14:18 2026 +0000
+
+    Inline Electron project picker check in Sidebar
+    
+    - Replace `shouldOpenProjectFolderPickerImmediately` with direct `isElectron` usage
+    - Remove obsolete `Sidebar.logic.ts` and its tests
+
+commit 6a5121153967d11efa9ad3e861f23b75e30f6977
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:10:37 2026 +0000
+
+    Open project folder picker immediately in Electron
+    
+    - remove mobile-width gating from sidebar project picker behavior
+    - simplify picker logic/tests to depend only on Electron runtime
+
+commit 17a4a963be3d6566e9de546c78a750faa64df4d4
+Author: Ben Example <ben@example.com>
+Date:   Mon Mar 9 16:02:56 2026 +0000
+
+    Open folder picker immediately on desktop Electron
+    
+    - add `shouldOpenProjectFolderPickerImmediately` to centralize Sidebar behavior
+    - trigger folder browse directly when adding a project in desktop Electron
+    - keep manual path entry for mobile layouts and non-Electron, with tests for all cases
+
+commit ab2fd2c1038044e399c995f0d99af16940cc5012
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 15:29:49 2026 +0000
+
+    refactor(contracts): remove unused OrchestrationPersistedEvent schema (#601)
+
+commit 3d0a5d160d558d8956d023018900028445531c7e
+Author: Ada Example <ada@example.com>
+Date:   Mon Mar 9 11:17:07 2026 +0000
+
+    chore(release): prepare v0.0.9
+
+commit 313187118a241fb245e1aedbadebf5478ac1d57c
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 11:03:13 2026 +0000
+
+    fix(web): fix native scrollbar being intercepted by sidebar rail on windows and linux (#618)
+    
+    the rail's 16px hit area at z-20 sits right where the native os scrollbar
+    lives when the sidebar is in offcanvas mode and collapsed. this causes clicks
+    and drags on the scrollbar to toggle the sidebar instead on windows and linux.
+    
+    scoping pointer-events-none to [data-collapsible=offcanvas][data-state=collapsed]
+    fixes the interception without affecting icon mode where the rail needs to stay
+    clickable.
+
+commit 1af112b3504afec9b57b5cee29697a77b81ffe74
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 11:01:23 2026 +0000
+
+    Fix users who installed intel builds on arm macs (#641)
+
+commit 902bb81b4a309cdc5b94e4b97af261328e558666
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 08:20:14 2026 +0000
+
+    ARM ALWAYS NOT INTEL
+
+commit 8cd55d0f909ffe05497ef05c9992e9b298d1e863
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 08:12:55 2026 +0000
+
+    include sourcemaps
+
+commit 0c2569678c393f2d0895474b5e67d9b9b0bca3cb
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 05:02:15 2026 +0000
+
+    fix(desktop): use filesystem-friendly userData directory name (#607)
+    
+    Electron derives the userData path from productName in package.json,
+    which produces directories with spaces and parentheses on all platforms
+    (e.g. ~/.config/T3 Code (Alpha) on Linux). This is hostile to shell
+    usage and violates Linux XDG naming conventions.
+    
+    Override the userData path via app.setPath() before the ready event to
+    use a clean lowercase name (t3code). If the legacy directory already
+    exists it is used as-is so existing users keep their Chromium profile
+    data (localStorage, cookies, sessions, cache).
+    
+    This follows the same pattern VS Code uses — keeping productName for
+    display purposes while explicitly setting the data directory path.
+    
+    Closes #578
+
+commit 5b302497d297d698b8f31d59c62e0c747da969d2
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 04:55:09 2026 +0000
+
+    refactor(web): remove redundant double parse of diff route search params (#598)
+    
+    `rawSearch` is already the output of `parseDiffRouteSearch` via the
+    `useSearch` select transform. The `useMemo` at line 760 re-parsed it
+    through the same function with an unsafe `as Record<string, unknown>`
+    cast, producing an identical result. Use `rawSearch` directly instead.
+
+commit e4c16fe8a9dbd2f8890687ee942c622edc5d384e
+Author: Cleo Example <cleo@example.com>
+Date:   Mon Mar 9 04:53:26 2026 +0000
+
+    fix(ci): handle draft PR conversions in pr-vouch (#611)

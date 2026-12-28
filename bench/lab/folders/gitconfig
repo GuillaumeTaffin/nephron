@@ -1,0 +1,9 @@
+[user]
+	name = Ada Example
+	email = ada@example.com
+[init]
+	defaultBranch = main
+[gc]
+	auto = 0
+[maintenance]
+	auto = false

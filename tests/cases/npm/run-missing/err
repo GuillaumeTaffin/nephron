@@ -1,0 +1,8 @@
+npm error Missing script: "tset"
+npm error
+npm error Did you mean this?
+npm error   npm set # Set a value in the npm configuration
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /work/home/.npm/_logs/2026-12-28T04_41_14_074Z-debug-0.log

@@ -1,0 +1,8 @@
+/nephron
+dist/
+__pycache__/
+bench/results-*/
+bench/results/*.json
+# Blood's skill for coding agents: `just skill` copies it from the toolchain. It is Blood's, not ours.
+.agents/skills/blood/
+.claude/skills/blood

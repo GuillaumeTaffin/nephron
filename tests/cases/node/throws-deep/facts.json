@@ -1,0 +1,12 @@
+{
+ "must": [
+  "start",
+  "TypeError: the end of it",
+  "src/deep.js:1:36",
+  "because"
+ ],
+ "nice": [
+  "src/deep.js:1:76"
+ ],
+ "note": "an error with a cause; the same frame many times"
+}

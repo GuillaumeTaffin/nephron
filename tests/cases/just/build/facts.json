@@ -1,0 +1,12 @@
+{
+ "must": [
+  [
+   "Some chunks are larger than 500 kB"
+  ]
+ ],
+ "nice": [
+  "lucide-react",
+  "MODULE_LEVEL_DIRECTIVE"
+ ],
+ "note": "exit 0: only warnings, that are always there; the shorter the better"
+}

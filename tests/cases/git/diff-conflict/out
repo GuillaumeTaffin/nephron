@@ -1,0 +1,20 @@
+diff --cc src/price.ts
+index f7d3a58,16cd176..0000000
+--- a/src/price.ts
++++ b/src/price.ts
+@@@ -2,10 -2,9 +2,14 @@@ export type Cents = number
+  
+  /** The price of a line, before any discount. */
+  export function linePrice(unit: Cents, quantity: number): Cents {
+++<<<<<<< HEAD
+ +  if (quantity < 0) throw new RangeError("quantity below zero");
+ +  return unit * quantity;
+++=======
++   return Math.round(unit * quantity * (quantity >= 10 ? 0.9 : 1));
+++>>>>>>> feature/discount
+  }
+  
+- export function format(cents: Cents, currency = "EUR"): string {
++ export function format(cents: Cents, currency = "USD"): string {
+    return `${(cents / 100).toFixed(2)} ${currency}`;
+  }

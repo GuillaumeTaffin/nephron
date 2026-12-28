@@ -1,0 +1,87 @@
+/// Runs the shaping in a process of its own. A trap in Blood ends the whole process, a loop could last
+/// for ever: then only that process is lost, and the raw output is still here to print.
+namespace nephron.guard
+
+/// Longer than this for all the outputs of a command, shaping is given up.
+pub const PATIENCE_NS: u64 = 1500000000
+const MEMORY_MAX: u64 = 4294967296
+
+/// `until`: when to give up, as `std.perf.now_ns` counts. A signal at `sig_fd` ends it at once.
+pub fn shape(key: str, d: [u8], code: i32, sig_fd: i32, until: u64) -> Option<nephron.shape.Shaped> needs { nephron.sys.Os } {
+    let crashed = false
+    attempt(key, d, code, sig_fd, until, mut crashed)
+}
+
+/// The same, and tells whether the filter ended badly.
+pub fn attempt(key: str, d: [u8], code: i32, sig_fd: i32, until: u64, mut crashed: bool) -> Option<nephron.shape.Shaped> needs { nephron.sys.Os } {
+    if d.len() < nephron.shape.SMALL { return .None }
+    let .Some(way) = nephron.sys.pipe() else { return .None }
+    let pid = nephron.sys.Posix.fork()
+    if pid == 0 {
+        // A trap would print its trace: it is nobody's business but ours.
+        nephron.sys.close(2)
+        // Not left behind when nephron is killed.
+        nephron.sys.close(way.read)
+        if std.os.linux() { nephron.sys.die_with_parent() }
+        nephron.sys.no_dump()
+        if std.os.linux() {
+            let _ = nephron.sys.Posix.setrlimit(9, nephron.sys.Limit { soft: MEMORY_MAX, hard: MEMORY_MAX })
+        }
+        match nephron.shape.shape(key, d, code) {
+            .Some(shaped) => {
+                let head = std.bytes.Bytes.new()
+                head.push_u64_le(shaped.text.len())
+                nephron.sys.write_all(way.write, head.view_of())
+                nephron.sys.write_all(way.write, shaped.text.view_of())
+                nephron.sys.write_all(way.write, std.text.join(shaped.cuts, "\n"))
+                nephron.sys.write_all(way.write, "\n.")
+            },
+            .None => (),
+        }
+        std.sys.ProcSys._exit(0)
+    }
+    nephron.sys.close(way.write)
+    if pid < 0 {
+        nephron.sys.close(way.read)
+        return .None
+    }
+    let got = std.bytes.Bytes.new()
+    let whole = loop {
+        let now = std.perf.now_ns()
+        if now >= until { break false }
+        let batch = std.os.poll_batch(way.read, std.os.POLLIN)
+        batch.items[1] = std.os.PollFd { fd: sig_fd, events: std.os.POLLIN, revents: 0 }
+        let ready = try {
+            std.os.Libc.poll(mut batch, std.ffi.CNfds.from_u64(2), ((until - now) / 1000000 + 1).to_i32())?
+        } catch {
+            std.os.Errno { .. } => 0,
+        }
+        if ready > 0 {
+            if batch.items[1].revents != 0 { break false }
+            let came = nephron.sys.read_some(way.read, mut got)
+            if came is .End { break true }
+            if came is .Broken { break false }
+        }
+        continue
+    }
+    nephron.sys.close(way.read)
+    if !whole { let _ = std.sys.ProcSys.kill(pid, 9) }
+    let status = nephron.sys.reap(pid)
+    if !whole || status != 0 {
+        crashed = true
+        return .None
+    }
+    unpack(got.view_of())
+}
+
+/// Reads what the other process wrote: the length of the text, the text, the cuts, and an end mark.
+priv fn unpack(got: [u8]) -> Option<nephron.shape.Shaped> {
+    if got.len() < 10 { return .None }
+    let size = std.bytes.load_u64_le(got, 0)
+    if size > got.len() - 10 || got[got.len() - 1] != '.' { return .None }
+    let shaped = nephron.shape.Shaped.new(size)
+    shaped.text.push_bytes(got[8..8 + size])
+    let rest = std.text.from_utf8_lossy(got[8 + size..got.len() - 2])
+    for cut in rest.lines() { shaped.cuts.push(cut.clone()) }
+    .Some(shaped)
+}

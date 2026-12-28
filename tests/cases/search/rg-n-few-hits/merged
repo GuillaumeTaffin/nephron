@@ -1,0 +1,12 @@
+apps/web/src/lib/turnDiffTree.ts:43:  return a.name.localeCompare(b.name, undefined, SORT_LOCALE_OPTIONS);
+apps/web/src/components/Sidebar.tsx:475:          return b.id.localeCompare(a.id);
+apps/web/src/components/Sidebar.tsx:1272:                      return b.id.localeCompare(a.id);
+apps/web/src/components/DiffPanel.tsx:193:        return right.completedAt.localeCompare(left.completedAt);
+apps/web/src/components/DiffPanel.tsx:285:      resolveFileDiffPath(left).localeCompare(resolveFileDiffPath(right), undefined, {
+apps/web/src/session-logic.ts:210:    left.createdAt.localeCompare(right.createdAt),
+apps/web/src/session-logic.ts:298:    left.createdAt.localeCompare(right.createdAt),
+apps/web/src/session-logic.ts:372:          left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),
+apps/web/src/session-logic.ts:389:        left.updatedAt.localeCompare(right.updatedAt) || left.id.localeCompare(right.id),
+apps/web/src/session-logic.ts:564:  return left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);
+apps/web/src/session-logic.ts:599:    a.createdAt.localeCompare(b.createdAt),
+apps/web/src/session-logic.ts:606:  const sorted = [...summaries].toSorted((a, b) => a.completedAt.localeCompare(b.completedAt));

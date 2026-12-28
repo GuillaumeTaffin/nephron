@@ -1,0 +1,21 @@
+/// What the page calls. Text goes in as bytes, an answer comes out as a number.
+namespace chart
+
+/// 1 if the light is on now, 0 if it is off, 2 if the text cannot be read.
+@export("lamp_is_lit")
+pub fn lamp_is_lit(text: [u8], tenths: u64) -> u32 {
+    let light = parse(text) ?? return 2
+    if lights.is_lit(light, tenths) { 1 } else { 0 }
+}
+
+/// How often the light comes on in a minute.
+@export("lamp_per_minute")
+pub fn lamp_per_minute(text: [u8]) -> u32 {
+    let light = parse(text) ?? return 0
+    lights.per_minute(light).to_u32()
+}
+
+priv fn parse(text: [u8]) -> Option<lights.Light> {
+    let read = std.text.from_utf8_lossy(text)
+    try { .Some(lights.read(read)?) } catch { lights.Unreadable { .. } => .None }
+}

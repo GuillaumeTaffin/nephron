@@ -1,0 +1,11 @@
+query-v2 test scope=workspace
+tally.an empty text has nothing (depth 0, Direct) unprepared
+tally.counts lines (depth 0, Direct) unprepared
+tally.counts words (depth 0, Direct) unprepared
+refused tally.an empty text has nothing: [check] rejected type_mismatch: expected `i64`, found `str` (tally.count) at src/tally.blood:22:34 (expr 63)
+  --> src/tally.blood:22:34
+   |
+22 |     Count { words: words, lines: "many" }
+refused tally.counts lines: same as above
+refused tally.counts words: same as above
+listed=0 picked=4 executed=1 passed=1 failed=0 skipped=0 refused=3

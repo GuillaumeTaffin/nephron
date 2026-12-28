@@ -1,0 +1,2 @@
+src/tally.blood:33:1: advice lint[unmarked_copy] (tally.Pair): `struct` holds only values that copy, and is not declared `@derive(Copy)` | fix: add `@derive(Copy)` if copying is intended; to keep it move-only, use `linear struct` (must be consumed) or list `tally.Pair` under `"affine"` in `blood-lint.json`
+src/tally.blood:25:1: warning lint[unwired_export] (tally.share): `tally.share` is public and tested, but no production code reaches it: built and never wired in | fix: call it from the path it replaces, or delete it and its tests

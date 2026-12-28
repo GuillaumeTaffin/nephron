@@ -1,0 +1,12 @@
+{
+ "must": [
+  "ERESOLVE",
+  "react@17.0.2",
+  "react@\"^18.3.1\"",
+  "react-dom@18.3.1"
+ ],
+ "nice": [
+  "--legacy-peer-deps"
+ ],
+ "note": "exit 1"
+}

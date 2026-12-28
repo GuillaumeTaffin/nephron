@@ -1,0 +1,11 @@
+{
+ "must": [
+  "main",
+  "origin/main",
+  "ahead 1",
+  "behind 2",
+  "M README.md"
+ ],
+ "nice": [],
+ "note": ""
+}

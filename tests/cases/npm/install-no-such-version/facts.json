@@ -1,0 +1,11 @@
+{
+ "must": [
+  "ETARGET",
+  "ms@9.9.9",
+  [
+   "No matching version"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 1"
+}

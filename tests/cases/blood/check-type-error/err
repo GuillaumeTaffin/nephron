@@ -1,0 +1,5 @@
+[check] rejected type_mismatch: expected `i64`, found `str` (tally.count) at src/tally.blood:22:34 (expr 63)
+  --> src/tally.blood:22:34
+   |
+22 |     Count { words: words, lines: "many" }
+error: 1 definition(s) refused

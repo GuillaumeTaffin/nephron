@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /work/harbour
+
+ ❯ packages/port/src/lamp.test.ts (2 tests | 1 failed) 312ms
+   × sees the lamp of the pier 309ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/port/src/lamp.test.ts > sees the lamp of the pier
+TestTimeoutError: Test timed out in 300ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ packages/port/src/lamp.test.ts:3:1
+      1| import { expect, it } from "vite-plus/test";
+      2|
+      3| it("sees the lamp of the pier", async () => {
+       | ^
+      4|   await new Promise(() => {});
+      5| }, 300);
+ ❯ VitestModuleRunner.directRequest node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1706:64
+ ❯ VitestModuleRunner.cachedRequest node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1616:73
+ ❯ VitestModuleRunner.import node_modules/.pnpm/@voidzero-dev+vite-plus-core@8.4.4001_@types+node@26.6.12_jiti@2.7.0_typescript@7.1.2_yaml@2.9.1/node_modules/@voidzero-dev/vite-plus-core/dist/vite/node/module-runner.js:1545:69
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: the lamp is broken
+ ❯ packages/port/src/lamp.test.ts:8:23
+      6|
+      7| it("sends a signal and goes on", () => {
+      8|   void Promise.reject(new Error("the lamp is broken"));
+       |                       ^
+      9|   expect("SOS").toHaveLength(3);
+     10| });
+ ❯ node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+ ❯ node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+ ❯ node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20
+ ❯ runWithCancel node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10
+ ❯ node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20
+ ❯ runWithTimeout node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10
+ ❯ node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+browser-preview@5.1.2_@vitest+ui@5.1.2_@voidze_20fa32dceab6603c31863a31036a3ee6/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64
+
+This error originated in "packages/port/src/lamp.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+     Errors  1 error
+   Start at  15:15:14
+   Duration  436ms (tests 92%, transform 5%, import 2%, worker 1%)
+

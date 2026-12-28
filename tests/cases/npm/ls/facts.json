@@ -1,0 +1,10 @@
+{
+ "must": [
+  "ms@2.1.3",
+  "oxlint@1.60.0",
+  "rimraf@3.0.2",
+  "typescript@5.9.3"
+ ],
+ "nice": [],
+ "note": ""
+}

@@ -1,0 +1,12 @@
+{
+ "must": [
+  "tests::mean_of_nothing",
+  "src/lib.rs:4:21",
+  "index out of bounds: the len is 0 but the index is 0",
+  "1 failed"
+ ],
+ "nice": [
+  "2 passed"
+ ],
+ "note": "exit 101"
+}

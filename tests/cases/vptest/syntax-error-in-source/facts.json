@@ -1,0 +1,25 @@
+{
+ "must": [
+  "packages/port/src/clock.ts:43:25",
+  "Unexpected token",
+  "export const broken = (",
+  "12 failed",
+  "150 passed",
+  "packages/port/src/merge.test.ts",
+  "packages/port/src/log.test.ts",
+  "packages/port/src/plan.test.ts",
+  "packages/port/src/shift.test.ts",
+  "packages/port/src/tide.test.ts",
+  "packages/port/src/pilot.test.ts",
+  "packages/port/src/queue.test.ts",
+  "packages/port/src/invoice.test.ts",
+  "packages/port/src/weather.test.ts",
+  "packages/port/src/clock.test.ts",
+  "packages/port/src/tariff.test.ts",
+  "packages/port/src/moves.test.ts"
+ ],
+ "nice": [
+  "Transform failed"
+ ],
+ "note": "12 suites fail for one syntax error"
+}

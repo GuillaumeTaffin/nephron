@@ -1,0 +1,14 @@
+{
+ "must": [
+  "1,407.35 kB",
+  [
+   "built in"
+  ]
+ ],
+ "nice": [
+  "2874 modules",
+  "index-Cn2J2rOC.js",
+  "Some chunks are larger than 500 kB"
+ ],
+ "note": "exit 0; the biggest file is worth a look"
+}

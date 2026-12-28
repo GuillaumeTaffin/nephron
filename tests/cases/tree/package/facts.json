@@ -1,0 +1,33 @@
+{
+ "must": [
+  "packages/shared",
+  "package.json",
+  "src",
+  "git.ts",
+  "logging.ts",
+  "model.test.ts",
+  "model.ts",
+  "Net.test.ts",
+  "Net.ts",
+  "shell.test.ts",
+  "shell.ts",
+  "tsconfig.json",
+  "apps/marketing",
+  "astro.config.mjs",
+  "public",
+  "apple-touch-icon.png",
+  "favicon-16x16.png",
+  "favicon-32x32.png",
+  "favicon.ico",
+  "icon.png",
+  "screenshot.jpeg",
+  "pages",
+  "index.astro",
+  [
+   "6 directories, 20 files",
+   "20 files"
+  ]
+ ],
+ "nice": [],
+ "note": "26 names; must = every one and the totals; what is cut must be said to be cut"
+}

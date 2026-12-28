@@ -1,0 +1,11 @@
+{
+ "must": [
+  "Failed to connect to 127.0.0.1 port 9",
+  [
+   "curl: (7)",
+   "(7)"
+  ]
+ ],
+ "nice": [],
+ "note": "exit 7"
+}

@@ -1,0 +1,5 @@
+error: The following untracked working tree files would be overwritten by merge:
+	src/more.ts
+Please move or remove them before you merge.
+Aborting
+Updating 5840b47..0f631ad

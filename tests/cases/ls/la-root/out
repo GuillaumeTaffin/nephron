@@ -1,0 +1,29 @@
+total 352
+drwxrwxr-x 12 adaex adaex   4096 Dec 28 14:39 .
+drwxrwxr-x 10 adaex adaex   4096 Dec 28 14:39 ..
+drwxrwxr-x  2 adaex adaex   4096 Dec 28 14:39 .docs
+drwxrwxr-x  7 adaex adaex   4096 Dec 28 14:39 .git
+drwxrwxr-x  3 adaex adaex   4096 Dec 28 14:39 .github
+-rw-rw-r--  1 adaex adaex    221 Dec 28 14:39 .gitignore
+-rw-rw-r--  1 adaex adaex    260 Dec 28 14:39 .oxfmtrc.json
+-rw-rw-r--  1 adaex adaex    490 Dec 28 14:39 .oxlintrc.json
+drwxrwxr-x  2 adaex adaex   4096 Dec 28 14:39 .plans
+drwxrwxr-x  2 adaex adaex   4096 Dec 28 14:39 .vscode
+-rw-rw-r--  1 adaex adaex   2841 Dec 28 14:39 AGENTS.md
+lrwxrwxrwx  1 adaex adaex      9 Dec 28 14:39 CLAUDE.md -> AGENTS.md
+-rw-rw-r--  1 adaex adaex   1947 Dec 28 14:39 CONTRIBUTING.md
+-rw-rw-r--  1 adaex adaex   2904 Dec 28 14:39 KEYBINDINGS.md
+-rw-rw-r--  1 adaex adaex   1070 Dec 28 14:39 LICENSE
+-rw-rw-r--  1 adaex adaex    745 Dec 28 14:39 README.md
+-rw-rw-r--  1 adaex adaex   2468 Dec 28 14:39 REMOTE.md
+-rw-rw-r--  1 adaex adaex    289 Dec 28 14:39 TODO.md
+drwxrwxr-x  6 adaex adaex   4096 Dec 28 14:39 apps
+drwxrwxr-x  4 adaex adaex   4096 Dec 28 14:39 assets
+-rw-rw-r--  1 adaex adaex 250408 Dec 28 14:39 bun.lock
+drwxrwxr-x  2 adaex adaex   4096 Dec 28 14:39 docs
+-rw-rw-r--  1 adaex adaex   2989 Dec 28 14:39 package.json
+drwxrwxr-x  4 adaex adaex   4096 Dec 28 14:39 packages
+drwxrwxr-x  3 adaex adaex   4096 Dec 28 14:39 scripts
+-rw-rw-r--  1 adaex adaex    454 Dec 28 14:39 tsconfig.base.json
+-rw-rw-r--  1 adaex adaex    761 Dec 28 14:39 turbo.json
+-rw-rw-r--  1 adaex adaex    303 Dec 28 14:39 vitest.config.ts

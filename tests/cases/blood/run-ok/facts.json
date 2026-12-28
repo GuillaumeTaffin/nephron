@@ -1,0 +1,7 @@
+{
+ "must": [
+  "3"
+ ],
+ "nice": [],
+ "note": "the output of the program"
+}

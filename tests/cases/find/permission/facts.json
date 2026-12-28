@@ -1,0 +1,10 @@
+{
+ "must": [
+  "vault/open/a.txt",
+  "vault/readme.txt",
+  "vault/private",
+  "Permission denied"
+ ],
+ "nice": [],
+ "note": "exit 1 with results"
+}

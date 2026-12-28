@@ -1,0 +1,9 @@
+{
+ "must": [
+  "Finished in"
+ ],
+ "nice": [
+  "155 files"
+ ],
+ "note": "it does not say which files it wrote"
+}

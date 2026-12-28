@@ -1,0 +1,109 @@
+{
+ "must": [
+  "test/res.sendFile.js",
+  "test/res.send.js",
+  "test/app.router.js",
+  "test/app.use.js",
+  "test/res.download.js",
+  "test/res.render.js",
+  "test/res.jsonp.js",
+  "test/res.cookie.js",
+  "test/req.is.js",
+  "test/express.static.js",
+  "test/res.status.js",
+  "test/res.redirect.js",
+  [
+   "88:        app.use(blog);",
+   "88: app.use(blog);",
+   "88:app.use(blog);",
+   "88  app.use(blog);"
+  ],
+  [
+   "96:        app.use(blog);",
+   "96: app.use(blog);",
+   "96:app.use(blog);",
+   "96  app.use(blog);"
+  ],
+  [
+   "113:        app.use(blog);",
+   "113: app.use(blog);",
+   "113:app.use(blog);",
+   "113  app.use(blog);"
+  ],
+  [
+   "106:      app.use(function (req, res) {",
+   "106: app.use(function (req, res) {",
+   "106:app.use(function (req, res) {",
+   "106  app.use(function (req, res) {"
+  ],
+  [
+   "17:      app.use(function(req, res){",
+   "17: app.use(function(req, res){",
+   "17:app.use(function(req, res){",
+   "17  app.use(function(req, res){"
+  ],
+  [
+   "68:      app.use(function (req, res, next) {",
+   "68: app.use(function (req, res, next) {",
+   "68:app.use(function (req, res, next) {",
+   "68  app.use(function (req, res, next) {"
+  ],
+  [
+   "18:    app.use(blog);",
+   "18: app.use(blog);",
+   "18:app.use(blog);",
+   "18  app.use(blog);"
+  ],
+  [
+   "20:      app.use(function(req, res){",
+   "20: app.use(function(req, res){",
+   "20:app.use(function(req, res){",
+   "20  app.use(function(req, res){"
+  ]
+ ],
+ "nice": [
+  "test/config.js",
+  "test/exports.js",
+  "test/req.ip.js",
+  "test/res.locals.js",
+  "test/req.stale.js",
+  "test/app.routes.error.js",
+  "test/req.host.js",
+  "test/app.request.js",
+  "test/req.signedCookies.js",
+  "test/res.json.js",
+  "test/res.append.js",
+  "test/express.text.js",
+  "test/express.raw.js",
+  "test/res.format.js",
+  "test/res.get.js",
+  "test/req.accepts.js",
+  "test/res.set.js",
+  "test/res.vary.js",
+  "test/express.urlencoded.js",
+  "test/res.attachment.js",
+  "test/express.json.js",
+  "test/req.range.js",
+  "test/req.ips.js",
+  "test/res.type.js",
+  "test/res.location.js",
+  "test/req.hostname.js",
+  "test/req.fresh.js",
+  "test/app.response.js",
+  "test/req.acceptsCharsets.js",
+  "test/app.param.js",
+  "test/app.js",
+  "test/req.subdomains.js",
+  "test/app.options.js",
+  "test/res.links.js",
+  "test/res.clearCookie.js",
+  "test/res.sendStatus.js",
+  "test/req.path.js",
+  "test/req.query.js",
+  "test/req.protocol.js",
+  "test/middleware.basic.js",
+  "test/req.get.js",
+  "test/req.baseUrl.js"
+ ],
+ "note": "538 hits in 54 files; must = too many hits to need them all: the 12 files with most hits, the first hit of 5 of them, and the first 3 hits; what is cut must be said to be cut."
+}

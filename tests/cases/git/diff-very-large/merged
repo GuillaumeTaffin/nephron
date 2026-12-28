@@ -1,0 +1,1567 @@
+diff --git a/apps/server/src/orchestration/Layers/ProviderCommandReactor.ts b/apps/server/src/orchestration/Layers/ProviderCommandReactor.ts
+index 2a72d59..39f1376 100644
+--- a/apps/server/src/orchestration/Layers/ProviderCommandReactor.ts
++++ b/apps/server/src/orchestration/Layers/ProviderCommandReactor.ts
+@@ -5,7 +5,6 @@ import {
+   type OrchestrationEvent,
+   type ProviderModelOptions,
+   type ProviderKind,
+-  type ProviderServiceTier,
+   type ProviderStartOptions,
+   type OrchestrationSession,
+   ThreadId,
+@@ -205,7 +204,6 @@ const make = Effect.gen(function* () {
+       readonly provider?: ProviderKind;
+       readonly model?: string;
+       readonly modelOptions?: ProviderModelOptions;
+-      readonly serviceTier?: ProviderServiceTier | null;
+       readonly providerOptions?: ProviderStartOptions;
+     },
+   ) {
+@@ -241,7 +239,6 @@ const make = Effect.gen(function* () {
+           : {}),
+         ...(effectiveCwd ? { cwd: effectiveCwd } : {}),
+         ...(desiredModel ? { model: desiredModel } : {}),
+-        ...(options?.serviceTier !== undefined ? { serviceTier: options.serviceTier } : {}),
+         ...(options?.modelOptions !== undefined ? { modelOptions: options.modelOptions } : {}),
+         ...(options?.providerOptions !== undefined ? { providerOptions: options.providerOptions } : {}),
+         ...(input?.resumeCursor !== undefined ? { resumeCursor: input.resumeCursor } : {}),
+@@ -328,7 +325,6 @@ const make = Effect.gen(function* () {
+     readonly attachments?: ReadonlyArray<ChatAttachment>;
+     readonly provider?: ProviderKind;
+     readonly model?: string;
+-    readonly serviceTier?: ProviderServiceTier | null;
+     readonly modelOptions?: ProviderModelOptions;
+     readonly providerOptions?: ProviderStartOptions;
+     readonly interactionMode?: "default" | "plan";
+@@ -344,7 +340,6 @@ const make = Effect.gen(function* () {
+     yield* ensureSessionForThread(input.threadId, input.createdAt, {
+       ...(input.provider !== undefined ? { provider: input.provider } : {}),
+       ...(input.model !== undefined ? { model: input.model } : {}),
+-      ...(input.serviceTier !== undefined ? { serviceTier: input.serviceTier } : {}),
+       ...(input.modelOptions !== undefined ? { modelOptions: input.modelOptions } : {}),
+       ...(input.providerOptions !== undefined ? { providerOptions: input.providerOptions } : {}),
+     });
+@@ -365,7 +360,6 @@ const make = Effect.gen(function* () {
+       ...(normalizedInput ? { input: normalizedInput } : {}),
+       ...(normalizedAttachments.length > 0 ? { attachments: normalizedAttachments } : {}),
+       ...(modelForTurn !== undefined ? { model: modelForTurn } : {}),
+-      ...(input.serviceTier !== undefined ? { serviceTier: input.serviceTier } : {}),
+       ...(input.modelOptions !== undefined ? { modelOptions: input.modelOptions } : {}),
+       ...(input.interactionMode !== undefined ? { interactionMode: input.interactionMode } : {}),
+     });
+@@ -480,7 +474,6 @@ const make = Effect.gen(function* () {
+       ...(message.attachments !== undefined ? { attachments: message.attachments } : {}),
+       ...(event.payload.provider !== undefined ? { provider: event.payload.provider } : {}),
+       ...(event.payload.model !== undefined ? { model: event.payload.model } : {}),
+-      ...(event.payload.serviceTier !== undefined ? { serviceTier: event.payload.serviceTier } : {}),
+       ...(event.payload.modelOptions !== undefined ? { modelOptions: event.payload.modelOptions } : {}),
+       ...(event.payload.providerOptions !== undefined ? { providerOptions: event.payload.providerOptions } : {}),
+       interactionMode: event.payload.interactionMode,
+@@ -639,9 +632,13 @@ const make = Effect.gen(function* () {
+             return;
+           }
+           const cachedProviderOptions = threadProviderOptions.get(event.payload.threadId);
+-          yield* ensureSessionForThread(event.payload.threadId, event.occurredAt, {
+-            ...(cachedProviderOptions !== undefined ? { providerOptions: cachedProviderOptions } : {}),
+-          });
++          yield* ensureSessionForThread(
++            event.payload.threadId,
++            event.occurredAt,
++            cachedProviderOptions !== undefined
++              ? { providerOptions: cachedProviderOptions }
++              : undefined,
++          );
+           return;
+         }
+         case "thread.turn-start-requested":
+diff --git a/apps/server/src/orchestration/decider.ts b/apps/server/src/orchestration/decider.ts
+index 1c1ca4d..2218f88 100644
+--- a/apps/server/src/orchestration/decider.ts
++++ b/apps/server/src/orchestration/decider.ts
+@@ -301,7 +301,6 @@ export const decideOrchestrationCommand = Effect.fn("decideOrchestrationCommand"
+           messageId: command.message.messageId,
+           ...(command.provider !== undefined ? { provider: command.provider } : {}),
+           ...(command.model !== undefined ? { model: command.model } : {}),
+-          ...(command.serviceTier !== undefined ? { serviceTier: command.serviceTier } : {}),
+           ...(command.modelOptions !== undefined ? { modelOptions: command.modelOptions } : {}),
+           ...(command.providerOptions !== undefined ? { providerOptions: command.providerOptions } : {}),
+           assistantDeliveryMode: command.assistantDeliveryMode ?? DEFAULT_ASSISTANT_DELIVERY_MODE,
+diff --git a/apps/server/src/provider/Layers/CodexAdapter.ts b/apps/server/src/provider/Layers/CodexAdapter.ts
+index 9a6271b..a31ba29 100644
+--- a/apps/server/src/provider/Layers/CodexAdapter.ts
++++ b/apps/server/src/provider/Layers/CodexAdapter.ts
+@@ -1354,7 +1354,6 @@ const makeCodexAdapter = (options?: CodexAdapterLiveOptions) =>
+               threadId: input.threadId,
+               ...(input.input !== undefined ? { input: input.input } : {}),
+               ...(input.model !== undefined ? { model: input.model } : {}),
+-              ...(input.serviceTier !== undefined ? { serviceTier: input.serviceTier } : {}),
+               ...(input.modelOptions?.codex?.reasoningEffort !== undefined
+                 ? { effort: input.modelOptions.codex.reasoningEffort }
+                 : {}),
+diff --git a/apps/web/src/appSettings.test.ts b/apps/web/src/appSettings.test.ts
+index 5ab5d3c..6c6cbac 100644
+--- a/apps/web/src/appSettings.test.ts
++++ b/apps/web/src/appSettings.test.ts
+@@ -4,8 +4,6 @@ import {
+   getAppModelOptions,
+   getSlashModelOptions,
+   normalizeCustomModelSlugs,
+-  resolveAppServiceTier,
+-  shouldShowFastTierIcon,
+   resolveAppModelSelection,
+ } from "./appSettings";
+ 
+@@ -84,22 +82,3 @@ describe("getSlashModelOptions", () => {
+     expect(options.map((option) => option.slug)).toEqual(["openai/gpt-oss-120b"]);
+   });
+ });
+-
+-describe("resolveAppServiceTier", () => {
+-  it("maps automatic to no override", () => {
+-    expect(resolveAppServiceTier("auto")).toBeNull();
+-  });
+-
+-  it("preserves explicit service tier overrides", () => {
+-    expect(resolveAppServiceTier("fast")).toBe("fast");
+-    expect(resolveAppServiceTier("flex")).toBe("flex");
+-  });
+-});
+-
+-describe("shouldShowFastTierIcon", () => {
+-  it("shows the fast-tier icon only for gpt-5.4 on fast tier", () => {
+-    expect(shouldShowFastTierIcon("gpt-5.4", "fast")).toBe(true);
+-    expect(shouldShowFastTierIcon("gpt-5.4", "auto")).toBe(false);
+-    expect(shouldShowFastTierIcon("gpt-5.3-codex", "fast")).toBe(false);
+-  });
+-});
+diff --git a/apps/web/src/appSettings.ts b/apps/web/src/appSettings.ts
+index e58f7af..5ed218f 100644
+--- a/apps/web/src/appSettings.ts
++++ b/apps/web/src/appSettings.ts
+@@ -1,31 +1,11 @@
+ import { useCallback, useSyncExternalStore } from "react";
+ import { Option, Schema } from "effect";
+-import { type ProviderKind, type ProviderServiceTier } from "@t3tools/contracts";
++import { type ProviderKind } from "@t3tools/contracts";
+ import { getDefaultModel, getModelOptions, normalizeModelSlug } from "@t3tools/shared/model";
+ 
+ const APP_SETTINGS_STORAGE_KEY = "t3code:app-settings:v1";
+ const MAX_CUSTOM_MODEL_COUNT = 32;
+ export const MAX_CUSTOM_MODEL_LENGTH = 256;
+-export const APP_SERVICE_TIER_OPTIONS = [
+-  {
+-    value: "auto",
+-    label: "Automatic",
+-    description: "Use Codex defaults without forcing a service tier.",
+-  },
+-  {
+-    value: "fast",
+-    label: "Fast",
+-    description: "Request the fast service tier when the model supports it.",
+-  },
+-  {
+-    value: "flex",
+-    label: "Flex",
+-    description: "Request the flex service tier when the model supports it.",
+-  },
+-] as const;
+-export type AppServiceTier = (typeof APP_SERVICE_TIER_OPTIONS)[number]["value"];
+-const AppServiceTierSchema = Schema.Literals(["auto", "fast", "flex"]);
+-const MODELS_WITH_FAST_SUPPORT = new Set(["gpt-5.4"]);
+ const BUILT_IN_MODEL_SLUGS_BY_PROVIDER: Record<ProviderKind, ReadonlySet<string>> = {
+   codex: new Set(getModelOptions("codex").map((option) => option.slug)),
+ };
+@@ -41,7 +21,6 @@ const AppSettingsSchema = Schema.Struct({
+   enableAssistantStreaming: Schema.Boolean.pipe(
+     Schema.withConstructorDefault(() => Option.some(false)),
+   ),
+-  codexServiceTier: AppServiceTierSchema.pipe(Schema.withConstructorDefault(() => Option.some("auto"))),
+   customCodexModels: Schema.Array(Schema.String).pipe(
+     Schema.withConstructorDefault(() => Option.some([])),
+   ),
+@@ -53,22 +32,6 @@ export interface AppModelOption {
+   isCustom: boolean;
+ }
+ 
+-export function resolveAppServiceTier(serviceTier: AppServiceTier): ProviderServiceTier | null {
+-  return serviceTier === "auto" ? null : serviceTier;
+-}
+-
+-export function shouldShowFastTierIcon(
+-  model: string | null | undefined,
+-  serviceTier: AppServiceTier,
+-): boolean {
+-  const normalizedModel = normalizeModelSlug(model);
+-  return (
+-    resolveAppServiceTier(serviceTier) === "fast" &&
+-    normalizedModel !== null &&
+-    MODELS_WITH_FAST_SUPPORT.has(normalizedModel)
+-  );
+-}
+-
+ const DEFAULT_APP_SETTINGS = AppSettingsSchema.makeUnsafe({});
+ 
+ let listeners: Array<() => void> = [];
+diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
+index 51b300b..4ce3398 100644
+--- a/apps/web/src/components/ChatView.tsx
++++ b/apps/web/src/components/ChatView.tsx
+@@ -145,7 +145,6 @@ import {
+   XIcon,
+   CopyIcon,
+   CheckIcon,
+-  ZapIcon,
+ } from "lucide-react";
+ import { Button } from "./ui/button";
+ import { Input } from "./ui/input";
+@@ -205,9 +204,6 @@ import { readNativeApi } from "~/nativeApi";
+ import {
+   getAppModelOptions,
+   resolveAppModelSelection,
+-  resolveAppServiceTier,
+-  shouldShowFastTierIcon,
+-  type AppServiceTier,
+   useAppSettings,
+ } from "../appSettings";
+ import {
+@@ -218,6 +214,7 @@ import {
+   useComposerDraftStore,
+   useComposerThreadDraft,
+ } from "../composerDraftStore";
++import { shouldUseCompactComposerFooter } from "./composerFooterLayout";
+ import { selectThreadTerminalState, useTerminalStateStore } from "../terminalStateStore";
+ import { clamp } from "effect/Number";
+ import { ComposerPromptEditor, type ComposerPromptEditorHandle } from "./ComposerPromptEditor";
+@@ -410,7 +407,6 @@ type ComposerCommandItem =
+       model: ModelSlug;
+       label: string;
+       description: string;
+-      showFastBadge: boolean;
+     };
+ 
+ type SendPhase = "idle" | "preparing-worktree" | "sending-turn";
+@@ -521,9 +517,6 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
+         </Badge>
+       ) : null}
+       <span className="flex min-w-0 items-center gap-1.5 truncate">
+-        {props.item.type === "model" && props.item.showFastBadge ? (
+-          <ZapIcon className="size-3.5 shrink-0 text-amber-500" />
+-        ) : null}
+         <span className="truncate">{props.item.label}</span>
+       </span>
+       <span className="truncate text-muted-foreground/70 text-xs">{props.item.description}</span>
+@@ -647,6 +640,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
+     useState<Record<string, number>>({});
+   const [expandedWorkGroups, setExpandedWorkGroups] = useState<Record<string, boolean>>({});
+   const [planSidebarOpen, setPlanSidebarOpen] = useState(false);
++  const [isComposerFooterCompact, setIsComposerFooterCompact] = useState(false);
+   // Tracks whether the user explicitly dismissed the sidebar for the active turn.
+   const planSidebarDismissedForTurnRef = useRef<string | null>(null);
+   // When set, the thread-change reset effect will open the sidebar instead of closing it.
+@@ -785,8 +779,6 @@ export default function ChatView({ threadId }: ChatViewProps) {
+       activeThread.messages.length > 0 ||
+       activeThread.session !== null),
+   );
+-  const selectedServiceTierSetting = settings.codexServiceTier;
+-  const selectedServiceTier = resolveAppServiceTier(selectedServiceTierSetting);
+   const lockedProvider: ProviderKind | null = hasThreadStarted
+     ? (sessionProvider ?? selectedProviderByThreadId ?? null)
+     : null;
+@@ -945,6 +937,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
+     isComposerApprovalState ||
+     pendingUserInputs.length > 0 ||
+     (showPlanFollowUpPrompt && activeProposedPlan !== null);
++  const composerFooterHasWideActions = showPlanFollowUpPrompt || activePendingProgress !== null;
+   useEffect(() => {
+     if (!activePendingProgress) {
+       return;
+@@ -1254,10 +1247,8 @@ export default function ChatView({ threadId }: ChatViewProps) {
+         model: slug,
+         label: name,
+         description: `${providerLabel} · ${slug}`,
+-        showFastBadge:
+-          provider === "codex" && shouldShowFastTierIcon(slug, selectedServiceTierSetting),
+       }));
+-  }, [composerTrigger, searchableModelOptions, selectedServiceTierSetting, workspaceEntries]);
++  }, [composerTrigger, searchableModelOptions, workspaceEntries]);
+   const composerMenuOpen = Boolean(composerTrigger);
+   const activeComposerMenuItem = useMemo(
+     () =>
+@@ -1684,6 +1675,19 @@ export default function ChatView({ threadId }: ChatViewProps) {
+   const toggleInteractionMode = useCallback(() => {
+     handleInteractionModeChange(interactionMode === "plan" ? "default" : "plan");
+   }, [handleInteractionModeChange, interactionMode]);
++  const togglePlanSidebar = useCallback(() => {
++    setPlanSidebarOpen((open) => {
++      if (open) {
++        const turnKey = activePlan?.turnId ?? activeProposedPlan?.turnId ?? null;
++        if (turnKey) {
++          planSidebarDismissedForTurnRef.current = turnKey;
++        }
++      } else {
++        planSidebarDismissedForTurnRef.current = null;
++      }
++      return !open;
++    });
++  }, [activePlan?.turnId, activeProposedPlan?.turnId]);
+ 
+   const persistThreadSettingsForNextTurn = useCallback(
+     async (input: {
+@@ -1785,6 +1789,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
+         "button, summary, [role='button'], [data-scroll-anchor-target]",
+       );
+       if (!trigger || !scrollContainer.contains(trigger)) return;
++      if (trigger.closest("[data-scroll-anchor-ignore]")) return;
+ 
+       pendingInteractionAnchorRef.current = {
+         element: trigger,
+@@ -1899,14 +1904,25 @@ export default function ChatView({ threadId }: ChatViewProps) {
+   useLayoutEffect(() => {
+     const composerForm = composerFormRef.current;
+     if (!composerForm) return;
++    const measureComposerFormWidth = () => composerForm.clientWidth;
+ 
+     composerFormHeightRef.current = composerForm.getBoundingClientRect().height;
++    setIsComposerFooterCompact(
++      shouldUseCompactComposerFooter(measureComposerFormWidth(), {
++        hasWideActions: composerFooterHasWideActions,
++      }),
++    );
+     if (typeof ResizeObserver === "undefined") return;
+ 
+     const observer = new ResizeObserver((entries) => {
+       const [entry] = entries;
+       if (!entry) return;
+ 
++      const nextCompact = shouldUseCompactComposerFooter(measureComposerFormWidth(), {
++        hasWideActions: composerFooterHasWideActions,
++      });
++      setIsComposerFooterCompact((previous) => (previous === nextCompact ? previous : nextCompact));
++
+       const nextHeight = entry.contentRect.height;
+       const previousHeight = composerFormHeightRef.current;
+       composerFormHeightRef.current = nextHeight;
+@@ -1920,7 +1936,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
+     return () => {
+       observer.disconnect();
+     };
+-  }, [activeThread?.id, scheduleStickToBottom]);
++  }, [activeThread?.id, composerFooterHasWideActions, scheduleStickToBottom]);
+   useEffect(() => {
+     if (!shouldAutoScrollRef.current) return;
+     scheduleStickToBottom();
+@@ -2664,7 +2680,6 @@ export default function ChatView({ threadId }: ChatViewProps) {
+           attachments: turnAttachments,
+         },
+         model: selectedModel || undefined,
+-        serviceTier: selectedServiceTier,
+         ...(selectedModelOptionsForDispatch
+           ? { modelOptions: selectedModelOptionsForDispatch }
+           : {}),
+@@ -3480,7 +3495,7 @@ export default function ChatView({ threadId }: ChatViewProps) {
+         onDismiss={() => setThreadError(activeThread.id, null)}
+       />
+       {/* Main content area with optional plan sidebar */}
+-      <div className="flex min-h-0 flex-1">
++      <div className="flex min-h-0 min-w-0 flex-1">
+         {/* Chat column */}
+         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+ 
+@@ -3691,115 +3706,132 @@ export default function ChatView({ threadId }: ChatViewProps) {
+                 />
+               </div>
+             ) : (
+-              <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pb-2.5 sm:flex-nowrap sm:gap-0 sm:px-3 sm:pb-3">
+-                <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:min-w-max sm:overflow-visible">
++              <div
++                className={cn(
++                  "flex items-center justify-between px-2.5 pb-2.5 sm:px-3 sm:pb-3",
++                  isComposerFooterCompact ? "gap-1.5" : "flex-wrap gap-2 sm:flex-nowrap sm:gap-0",
++                )}
++              >
++                <div
++                  className={cn(
++                    "flex min-w-0 flex-1 items-center",
++                    isComposerFooterCompact
++                      ? "gap-1 overflow-hidden"
++                      : "gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:min-w-max sm:overflow-visible",
++                  )}
++                >
+                   {/* Provider/model picker */}
+                   <ProviderModelPicker
++                    compact={isComposerFooterCompact}
+                     provider={selectedProvider}
+                     model={selectedModelForPickerWithCustomFallback}
+                     lockedProvider={lockedProvider}
+                     modelOptionsByProvider={modelOptionsByProvider}
+-                    serviceTierSetting={selectedServiceTierSetting}
+                     onProviderModelChange={onProviderModelSelect}
+                   />
+ 
+-                  {selectedProvider === "codex" && selectedEffort != null ? (
++                  {isComposerFooterCompact ? (
++                    <CompactComposerControlsMenu
++                      activePlan={Boolean(activePlan || activeProposedPlan || planSidebarOpen)}
++                      interactionMode={interactionMode}
++                      planSidebarOpen={planSidebarOpen}
++                      runtimeMode={runtimeMode}
++                      selectedEffort={selectedEffort}
++                      selectedProvider={selectedProvider}
++                      selectedCodexFastModeEnabled={selectedCodexFastModeEnabled}
++                      reasoningOptions={reasoningOptions}
++                      onEffortSelect={onEffortSelect}
++                      onCodexFastModeChange={onCodexFastModeChange}
++                      onToggleInteractionMode={toggleInteractionMode}
++                      onTogglePlanSidebar={togglePlanSidebar}
++                      onToggleRuntimeMode={() =>
++                        void handleRuntimeModeChange(
++                          runtimeMode === "full-access" ? "approval-required" : "full-access",
++                        )
++                      }
++                    />
++                  ) : (
+                     <>
++                      {selectedProvider === "codex" && selectedEffort != null ? (
++                        <>
++                          <Separator orientation="vertical" className="mx-0.5 hidden h-4 sm:block" />
++                          <CodexTraitsPicker
++                            effort={selectedEffort}
++                            fastModeEnabled={selectedCodexFastModeEnabled}
++                            options={reasoningOptions}
++                            onEffortChange={onEffortSelect}
++                            onFastModeChange={onCodexFastModeChange}
++                          />
++                        </>
++                      ) : null}
++
+                       <Separator orientation="vertical" className="mx-0.5 hidden h-4 sm:block" />
+-                      <CodexTraitsPicker
+-                        effort={selectedEffort}
+-                        fastModeEnabled={selectedCodexFastModeEnabled}
+-                        options={reasoningOptions}
+-                        onEffortChange={onEffortSelect}
+-                        onFastModeChange={onCodexFastModeChange}
+-                      />
+-                    </>
+-                  ) : null}
+ 
+-                  {/* Divider */}
+-                  <Separator orientation="vertical" className="mx-0.5 hidden h-4 sm:block" />
++                      <Button
++                        variant="ghost"
++                        className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
++                        size="sm"
++                        type="button"
++                        onClick={toggleInteractionMode}
++                        title={
++                          interactionMode === "plan"
++                            ? "Plan mode — click to return to normal chat mode"
++                            : "Default mode — click to enter plan mode"
++                        }
++                      >
++                        <BotIcon />
++                        <span className="sr-only sm:not-sr-only">
++                          {interactionMode === "plan" ? "Plan" : "Chat"}
++                        </span>
++                      </Button>
+ 
+-                  {/* Interaction mode toggle */}
+-                  <Button
+-                    variant="ghost"
+-                    className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
+-                    size="sm"
+-                    type="button"
+-                    onClick={toggleInteractionMode}
+-                    title={
+-                      interactionMode === "plan"
+-                        ? "Plan mode — click to return to normal chat mode"
+-                        : "Default mode — click to enter plan mode"
+-                    }
+-                  >
+-                    <BotIcon />
+-                    <span className="sr-only sm:not-sr-only">
+-                      {interactionMode === "plan" ? "Plan" : "Chat"}
+-                    </span>
+-                  </Button>
+-
+-                  {/* Divider */}
+-                  <Separator orientation="vertical" className="mx-0.5 hidden h-4 sm:block" />
+-
+-                  {/* Runtime mode toggle */}
+-                  <Button
+-                    variant="ghost"
+-                    className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
+-                    size="sm"
+-                    type="button"
+-                    onClick={() =>
+-                      void handleRuntimeModeChange(
+-                        runtimeMode === "full-access" ? "approval-required" : "full-access",
+-                      )
+-                    }
+-                    title={
+-                      runtimeMode === "full-access"
+-                        ? "Full access — click to require approvals"
+-                        : "Approval required — click for full access"
+-                    }
+-                  >
+-                    {runtimeMode === "full-access" ? <LockOpenIcon /> : <LockIcon />}
+-                    <span className="sr-only sm:not-sr-only">
+-                      {runtimeMode === "full-access" ? "Full access" : "Supervised"}
+-                    </span>
+-                  </Button>
+-
+-                  {/* Plan sidebar toggle */}
+-                  {(activePlan || activeProposedPlan || planSidebarOpen) ? (
+-                    <>
+                       <Separator orientation="vertical" className="mx-0.5 hidden h-4 sm:block" />
++
+                       <Button
+                         variant="ghost"
+-                        className={cn(
+-                          "shrink-0 whitespace-nowrap px-2 sm:px-3",
+-                          planSidebarOpen
+-                            ? "text-blue-400 hover:text-blue-300"
+-                            : "text-muted-foreground/70 hover:text-foreground/80",
+-                        )}
++                        className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
+                         size="sm"
+                         type="button"
+-                        onClick={() => {
+-                          setPlanSidebarOpen((open) => {
+-                            if (open) {
+-                              // Closing: track dismissal for current turn
+-                              const turnKey = activePlan?.turnId ?? activeProposedPlan?.turnId ?? null;
+-                              if (turnKey) {
+-                                planSidebarDismissedForTurnRef.current = turnKey;
+-                              }
+-                            } else {
+-                              // Re-opening: clear dismissal tracking
+-                              planSidebarDismissedForTurnRef.current = null;
+-                            }
+-                            return !open;
+-                          });
+-                        }}
+-                        title={planSidebarOpen ? "Hide plan sidebar" : "Show plan sidebar"}
++                        onClick={() =>
++                          void handleRuntimeModeChange(
++                            runtimeMode === "full-access" ? "approval-required" : "full-access",
++                          )
++                        }
++                        title={
++                          runtimeMode === "full-access"
++                            ? "Full access — click to require approvals"
++                            : "Approval required — click for full access"
++                        }
+                       >
+-                        <ListTodoIcon />
+-                        <span className="sr-only sm:not-sr-only">Plan</span>
++                        {runtimeMode === "full-access" ? <LockOpenIcon /> : <LockIcon />}
++                        <span className="sr-only sm:not-sr-only">
++                          {runtimeMode === "full-access" ? "Full access" : "Supervised"}
++                        </span>
+                       </Button>
++
++                      {(activePlan || activeProposedPlan || planSidebarOpen) ? (
++                        <>
++                          <Separator orientation="vertical" className="mx-0.5 hidden h-4 sm:block" />
++                          <Button
++                            variant="ghost"
++                            className={cn(
++                              "shrink-0 whitespace-nowrap px-2 sm:px-3",
++                              planSidebarOpen
++                                ? "text-blue-400 hover:text-blue-300"
++                                : "text-muted-foreground/70 hover:text-foreground/80",
++                            )}
++                            size="sm"
++                            type="button"
++                            onClick={togglePlanSidebar}
++                            title={planSidebarOpen ? "Hide plan sidebar" : "Show plan sidebar"}
++                          >
++                            <ListTodoIcon />
++                            <span className="sr-only sm:not-sr-only">Plan</span>
++                          </Button>
++                        </>
++                      ) : null}
+                     </>
+-                  ) : null}
++                  )}
+                 </div>
+ 
+                 {/* Right side: send / stop button */}
+@@ -3966,6 +3998,15 @@ export default function ChatView({ threadId }: ChatViewProps) {
+         </form>
+       </div>
+ 
++      {isGitRepo && (
++        <BranchToolbar
++          threadId={activeThread.id}
++          onEnvModeChange={onEnvModeChange}
++          envLocked={envLocked}
++          onComposerFocusRequest={scheduleComposerFocus}
++        />
++      )}
++
+         </div>{/* end chat column */}
+ 
+         {/* Plan sidebar */}
+@@ -3987,15 +4028,6 @@ export default function ChatView({ threadId }: ChatViewProps) {
+         ) : null}
+       </div>{/* end horizontal flex container */}
+ 
+-      {isGitRepo && (
+-        <BranchToolbar
+-          threadId={activeThread.id}
+-          onEnvModeChange={onEnvModeChange}
+-          envLocked={envLocked}
+-          onComposerFocusRequest={scheduleComposerFocus}
+-        />
+-      )}
+-
+       {(() => {
+         if (!terminalState.terminalOpen || !activeProject) {
+           return null;
+@@ -4820,7 +4852,12 @@ const ProposedPlanCard = memo(function ProposedPlanCard({
+         </div>
+         {canCollapse ? (
+           <div className="mt-4 flex justify-center">
+-            <Button size="sm" variant="outline" onClick={() => setExpanded((value) => !value)}>
++            <Button
++              size="sm"
++              variant="outline"
++              data-scroll-anchor-ignore
++              onClick={() => setExpanded((value) => !value)}
++            >
+               {expanded ? "Collapse plan" : "Expand plan"}
+             </Button>
+           </div>
+@@ -5542,7 +5579,7 @@ const ProviderModelPicker = memo(function ProviderModelPicker(props: {
+   model: ModelSlug;
+   lockedProvider: ProviderKind | null;
+   modelOptionsByProvider: Record<ProviderKind, ReadonlyArray<{ slug: string; name: string }>>;
+-  serviceTierSetting: AppServiceTier;
++  compact?: boolean;
+   disabled?: boolean;
+   onProviderModelChange: (provider: ProviderKind, model: ModelSlug) => void;
+ }) {
+@@ -5568,16 +5605,21 @@ const ProviderModelPicker = memo(function ProviderModelPicker(props: {
+           <Button
+             size="sm"
+             variant="ghost"
+-            className="shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80 sm:px-3"
++            className={cn(
++              "min-w-0 shrink-0 whitespace-nowrap px-2 text-muted-foreground/70 hover:text-foreground/80",
++              props.compact ? "max-w-[10.5rem]" : "sm:px-3",
++            )}
+             disabled={props.disabled}
+           />
+         }
+       >
+-        <span className="flex min-w-0 items-center gap-2">
++        <span
++          className={cn(
++            "flex min-w-0 items-center gap-2",
++            props.compact ? "max-w-[9rem]" : undefined,
++          )}
++        >
+           <ProviderIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/70" />
+-          {props.provider === "codex" && shouldShowFastTierIcon(props.model, props.serviceTierSetting) ? (
+-            <ZapIcon className="size-3.5 shrink-0 text-amber-500" />
+-          ) : null}
+           <span className="truncate">{selectedModelLabel}</span>
+           <ChevronDownIcon aria-hidden="true" className="size-3 opacity-60" />
+         </span>
+@@ -5620,10 +5662,6 @@ const ProviderModelPicker = memo(function ProviderModelPicker(props: {
+                         value={modelOption.slug}
+                         onClick={() => setIsMenuOpen(false)}
+                       >
+-                        {option.value === "codex" &&
+-                        shouldShowFastTierIcon(modelOption.slug, props.serviceTierSetting) ? (
+-                          <ZapIcon className="size-3.5 shrink-0 text-amber-500" />
+-                        ) : null}
+                         {modelOption.name}
+                       </MenuRadioItem>
+                     ))}
+@@ -5670,6 +5708,122 @@ const ProviderModelPicker = memo(function ProviderModelPicker(props: {
+   );
+ });
+ 
++const CompactComposerControlsMenu = memo(function CompactComposerControlsMenu(props: {
++  activePlan: boolean;
++  interactionMode: ProviderInteractionMode;
++  planSidebarOpen: boolean;
++  runtimeMode: RuntimeMode;
++  selectedEffort: CodexReasoningEffort | null;
++  selectedProvider: ProviderKind;
++  selectedCodexFastModeEnabled: boolean;
++  reasoningOptions: ReadonlyArray<CodexReasoningEffort>;
++  onEffortSelect: (effort: CodexReasoningEffort) => void;
++  onCodexFastModeChange: (enabled: boolean) => void;
++  onToggleInteractionMode: () => void;
++  onTogglePlanSidebar: () => void;
++  onToggleRuntimeMode: () => void;
++}) {
++  const defaultReasoningEffort = getDefaultReasoningEffort("codex");
++  const reasoningLabelByOption: Record<CodexReasoningEffort, string> = {
++    low: "Low",
++    medium: "Medium",
++    high: "High",
++    xhigh: "Extra High",
++  };
++
++  return (
++    <Menu>
++      <MenuTrigger
++        render={
++          <Button
++            size="sm"
++            variant="ghost"
++            className="shrink-0 px-2 text-muted-foreground/70 hover:text-foreground/80"
++            aria-label="More composer controls"
++          />
++        }
++      >
++        <EllipsisIcon aria-hidden="true" className="size-4" />
++      </MenuTrigger>
++      <MenuPopup align="start">
++        {props.selectedProvider === "codex" && props.selectedEffort != null ? (
++          <>
++            <MenuGroup>
++              <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">Reasoning</div>
++              <MenuRadioGroup
++                value={props.selectedEffort}
++                onValueChange={(value) => {
++                  if (!value) return;
++                  const nextEffort = props.reasoningOptions.find((option) => option === value);
++                  if (!nextEffort) return;
++                  props.onEffortSelect(nextEffort);
++                }}
++              >
++                {props.reasoningOptions.map((effort) => (
++                  <MenuRadioItem key={effort} value={effort}>
++                    {reasoningLabelByOption[effort]}
++                    {effort === defaultReasoningEffort ? " (default)" : ""}
++                  </MenuRadioItem>
++                ))}
++              </MenuRadioGroup>
++            </MenuGroup>
++            <MenuDivider />
++            <MenuGroup>
++              <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">Fast Mode</div>
++              <MenuRadioGroup
++                value={props.selectedCodexFastModeEnabled ? "on" : "off"}
++                onValueChange={(value) => {
++                  props.onCodexFastModeChange(value === "on");
++                }}
++              >
++                <MenuRadioItem value="off">off</MenuRadioItem>
++                <MenuRadioItem value="on">on</MenuRadioItem>
++              </MenuRadioGroup>
++            </MenuGroup>
++            <MenuDivider />
++          </>
++        ) : null}
++        <MenuGroup>
++          <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">Mode</div>
++          <MenuRadioGroup
++            value={props.interactionMode}
++            onValueChange={(value) => {
++              if (!value || value === props.interactionMode) return;
++              props.onToggleInteractionMode();
++            }}
++          >
++            <MenuRadioItem value="default">Chat</MenuRadioItem>
++            <MenuRadioItem value="plan">Plan</MenuRadioItem>
++          </MenuRadioGroup>
++        </MenuGroup>
++        <MenuDivider />
++        <MenuGroup>
++          <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">Access</div>
++          <MenuRadioGroup
++            value={props.runtimeMode}
++            onValueChange={(value) => {
++              if (!value || value === props.runtimeMode) return;
++              props.onToggleRuntimeMode();
++            }}
++          >
++            <MenuRadioItem value="approval-required">Supervised</MenuRadioItem>
++            <MenuRadioItem value="full-access">Full access</MenuRadioItem>
++          </MenuRadioGroup>
++        </MenuGroup>
++        {props.activePlan ? (
++          <>
++            <MenuDivider />
++            <MenuItem onClick={props.onTogglePlanSidebar}>
++              <ListTodoIcon className="size-4 shrink-0" />
++              {props.planSidebarOpen ? "Hide plan sidebar" : "Show plan sidebar"}
++            </MenuItem>
++          </>
++        ) : null}
++      </MenuPopup>
++    </Menu>
++  );
++});
++
+ const CodexTraitsPicker = memo(function CodexTraitsPicker(props: {
+   effort: CodexReasoningEffort;
+   fastModeEnabled: boolean;
+diff --git a/apps/web/src/components/Sidebar.logic.test.ts b/apps/web/src/components/Sidebar.logic.test.ts
+index 6caeffe..d0216d0 100644
+--- a/apps/web/src/components/Sidebar.logic.test.ts
++++ b/apps/web/src/components/Sidebar.logic.test.ts
+@@ -1,24 +1,124 @@
+ import { describe, expect, it } from "vitest";
+-import { shouldOpenProjectFolderPickerImmediately } from "./Sidebar.logic";
+ 
+-describe("shouldOpenProjectFolderPickerImmediately", () => {
+-  it("opens the folder picker immediately in Electron", () => {
++import { hasUnseenCompletion, resolveThreadStatusPill } from "./Sidebar.logic";
++
++function makeLatestTurn(overrides?: {
++  completedAt?: string | null;
++  startedAt?: string | null;
++}): Parameters<typeof hasUnseenCompletion>[0]["latestTurn"] {
++  return {
++    turnId: "turn-1" as never,
++    state: "completed",
++    assistantMessageId: null,
++    requestedAt: "2026-03-09T10:00:00.000Z",
++    startedAt: overrides?.startedAt ?? "2026-03-09T10:00:00.000Z",
++    completedAt: overrides?.completedAt ?? "2026-03-09T10:05:00.000Z",
++  };
++}
++
++describe("hasUnseenCompletion", () => {
++  it("returns true when a thread completed after its last visit", () => {
+     expect(
+-      shouldOpenProjectFolderPickerImmediately({
+-        isElectron: true,
++      hasUnseenCompletion({
++        interactionMode: "default",
++        latestTurn: makeLatestTurn(),
++        lastVisitedAt: "2026-03-09T10:04:00.000Z",
++        proposedPlans: [],
++        session: null,
+       }),
+     ).toBe(true);
+   });
++});
+ 
+-  it("still opens the folder picker immediately for mobile-width Electron layouts", () => {
++describe("resolveThreadStatusPill", () => {
++  const baseThread = {
++    interactionMode: "plan" as const,
++    latestTurn: null,
++    lastVisitedAt: undefined,
++    proposedPlans: [],
++    session: {
++      provider: "codex" as const,
++      status: "running" as const,
++      createdAt: "2026-03-09T10:00:00.000Z",
++      updatedAt: "2026-03-09T10:00:00.000Z",
++      orchestrationStatus: "running" as const,
++    },
++  };
++
++  it("shows pending approval before all other statuses", () => {
+     expect(
+-      shouldOpenProjectFolderPickerImmediately({
+-        isElectron: true,
++      resolveThreadStatusPill({
++        thread: baseThread,
++        hasPendingApprovals: true,
++        hasPendingUserInput: true,
+       }),
+-    ).toBe(true);
++    ).toMatchObject({ label: "Pending Approval", pulse: false });
+   });
+ 
+-  it("keeps manual project entry outside Electron", () => {
+-    expect(shouldOpenProjectFolderPickerImmediately({ isElectron: false })).toBe(false);
++  it("shows awaiting input when plan mode is blocked on user answers", () => {
++    expect(
++      resolveThreadStatusPill({
++        thread: baseThread,
++        hasPendingApprovals: false,
++        hasPendingUserInput: true,
++      }),
++    ).toMatchObject({ label: "Awaiting Input", pulse: false });
++  });
++
++  it("falls back to working when the thread is actively running without blockers", () => {
++    expect(
++      resolveThreadStatusPill({
++        thread: baseThread,
++        hasPendingApprovals: false,
++        hasPendingUserInput: false,
++      }),
++    ).toMatchObject({ label: "Working", pulse: true });
++  });
++
++  it("shows plan ready when a settled plan turn has a proposed plan ready for follow-up", () => {
++    expect(
++      resolveThreadStatusPill({
++        thread: {
++          ...baseThread,
++          latestTurn: makeLatestTurn(),
++          proposedPlans: [
++            {
++              id: "plan-1" as never,
++              turnId: "turn-1" as never,
++              createdAt: "2026-03-09T10:00:00.000Z",
++              updatedAt: "2026-03-09T10:05:00.000Z",
++              planMarkdown: "# Plan",
++            },
++          ],
++          session: {
++            ...baseThread.session,
++            status: "ready",
++            orchestrationStatus: "ready",
++          },
++        },
++        hasPendingApprovals: false,
++        hasPendingUserInput: false,
++      }),
++    ).toMatchObject({ label: "Plan Ready", pulse: false });
++  });
++
++  it("shows completed when there is an unseen completion and no active blocker", () => {
++    expect(
++      resolveThreadStatusPill({
++        thread: {
++          ...baseThread,
++          interactionMode: "default",
++          latestTurn: makeLatestTurn(),
++          lastVisitedAt: "2026-03-09T10:04:00.000Z",
++          session: {
++            ...baseThread.session,
++            status: "ready",
++            orchestrationStatus: "ready",
++          },
++        },
++        hasPendingApprovals: false,
++        hasPendingUserInput: false,
++      }),
++    ).toMatchObject({ label: "Completed", pulse: false });
+   });
+ });
+diff --git a/apps/web/src/components/Sidebar.logic.ts b/apps/web/src/components/Sidebar.logic.ts
+index 9534624..e950d8d 100644
+--- a/apps/web/src/components/Sidebar.logic.ts
++++ b/apps/web/src/components/Sidebar.logic.ts
+@@ -1,5 +1,100 @@
+-export function shouldOpenProjectFolderPickerImmediately(input: {
+-  isElectron: boolean;
+-}): boolean {
+-  return input.isElectron;
++import type { Thread } from "../types";
++import { findLatestProposedPlan, isLatestTurnSettled } from "../session-logic";
++
++export interface ThreadStatusPill {
++  label:
++    | "Working"
++    | "Connecting"
++    | "Completed"
++    | "Pending Approval"
++    | "Awaiting Input"
++    | "Plan Ready";
++  colorClass: string;
++  dotClass: string;
++  pulse: boolean;
++}
++
++type ThreadStatusInput = Pick<
++  Thread,
++  "interactionMode" | "latestTurn" | "lastVisitedAt" | "proposedPlans" | "session"
++>;
++
++export function hasUnseenCompletion(thread: ThreadStatusInput): boolean {
++  if (!thread.latestTurn?.completedAt) return false;
++  const completedAt = Date.parse(thread.latestTurn.completedAt);
++  if (Number.isNaN(completedAt)) return false;
++  if (!thread.lastVisitedAt) return true;
++
++  const lastVisitedAt = Date.parse(thread.lastVisitedAt);
++  if (Number.isNaN(lastVisitedAt)) return true;
++  return completedAt > lastVisitedAt;
++}
++
++export function resolveThreadStatusPill(input: {
++  thread: ThreadStatusInput;
++  hasPendingApprovals: boolean;
++  hasPendingUserInput: boolean;
++}): ThreadStatusPill | null {
++  const { hasPendingApprovals, hasPendingUserInput, thread } = input;
++
++  if (hasPendingApprovals) {
++    return {
++      label: "Pending Approval",
++      colorClass: "text-amber-600 dark:text-amber-300/90",
++      dotClass: "bg-amber-500 dark:bg-amber-300/90",
++      pulse: false,
++    };
++  }
++
++  if (hasPendingUserInput) {
++    return {
++      label: "Awaiting Input",
++      colorClass: "text-indigo-600 dark:text-indigo-300/90",
++      dotClass: "bg-indigo-500 dark:bg-indigo-300/90",
++      pulse: false,
++    };
++  }
++
++  if (thread.session?.status === "running") {
++    return {
++      label: "Working",
++      colorClass: "text-sky-600 dark:text-sky-300/80",
++      dotClass: "bg-sky-500 dark:bg-sky-300/80",
++      pulse: true,
++    };
++  }
++
++  if (thread.session?.status === "connecting") {
++    return {
++      label: "Connecting",
++      colorClass: "text-sky-600 dark:text-sky-300/80",
++      dotClass: "bg-sky-500 dark:bg-sky-300/80",
++      pulse: true,
++    };
++  }
++
++  const hasPlanReadyPrompt =
++    !hasPendingUserInput &&
++    thread.interactionMode === "plan" &&
++    isLatestTurnSettled(thread.latestTurn, thread.session) &&
++    findLatestProposedPlan(thread.proposedPlans, thread.latestTurn?.turnId ?? null) !== null;
++  if (hasPlanReadyPrompt) {
++    return {
++      label: "Plan Ready",
++      colorClass: "text-violet-600 dark:text-violet-300/90",
++      dotClass: "bg-violet-500 dark:bg-violet-300/90",
++      pulse: false,
++    };
++  }
++
++  if (hasUnseenCompletion(thread)) {
++    return {
++      label: "Completed",
++      colorClass: "text-emerald-600 dark:text-emerald-300/90",
++      dotClass: "bg-emerald-500 dark:bg-emerald-300/90",
++      pulse: false,
++    };
++  }
++
++  return null;
+ }
+diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
+index 6421343..fb2ccb2 100644
+--- a/apps/web/src/components/Sidebar.tsx
++++ b/apps/web/src/components/Sidebar.tsx
+@@ -28,8 +28,7 @@ import { APP_STAGE_LABEL } from "../branding";
+ import { newCommandId, newProjectId, newThreadId } from "../lib/utils";
+ import { useStore } from "../store";
+ import { isChatNewLocalShortcut, isChatNewShortcut, shortcutLabelForCommand } from "../keybindings";
+-import { type Thread } from "../types";
+-import { derivePendingApprovals } from "../session-logic";
++import { derivePendingApprovals, derivePendingUserInputs } from "../session-logic";
+ import { gitRemoveWorktreeMutationOptions, gitStatusQueryOptions } from "../lib/gitReactQuery";
+ import { serverConfigQueryOptions } from "../lib/serverReactQuery";
+ import { readNativeApi } from "../nativeApi";
+@@ -49,7 +48,6 @@ import {
+ } from "./desktopUpdate.logic";
+ import { Alert, AlertAction, AlertDescription, AlertTitle } from "./ui/alert";
+ import { Button } from "./ui/button";
+-import { shouldOpenProjectFolderPickerImmediately } from "./Sidebar.logic";
+ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+ import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
+ import {
+@@ -69,6 +67,7 @@ import {
+ } from "./ui/sidebar";
+ import { formatWorktreePathForDisplay, getOrphanedWorktreePathForThread } from "../worktreeCleanup";
+ import { isNonEmpty as isNonEmptyString } from "effect/String";
++import { resolveThreadStatusPill } from "./Sidebar.logic";
+ 
+ const EMPTY_KEYBINDINGS: ResolvedKeybindingsConfig = [];
+ const THREAD_PREVIEW_LIMIT = 6;
+@@ -90,13 +89,6 @@ function formatRelativeTime(iso: string): string {
+   return `${Math.floor(hours / 24)}d ago`;
+ }
+ 
+-interface ThreadStatusPill {
+-  label: "Working" | "Connecting" | "Completed" | "Pending Approval";
+-  colorClass: string;
+-  dotClass: string;
+-  pulse: boolean;
+-}
+-
+ interface TerminalStatusIndicator {
+   label: "Terminal process running";
+   colorClass: string;
+@@ -112,57 +104,6 @@ interface PrStatusIndicator {
+ 
+ type ThreadPr = GitStatusResult["pr"];
+ 
+-function hasUnseenCompletion(thread: Thread): boolean {
+-  if (!thread.latestTurn?.completedAt) return false;
+-  const completedAt = Date.parse(thread.latestTurn.completedAt);
+-  if (Number.isNaN(completedAt)) return false;
+-  if (!thread.lastVisitedAt) return true;
+-
+-  const lastVisitedAt = Date.parse(thread.lastVisitedAt);
+-  if (Number.isNaN(lastVisitedAt)) return true;
+-  return completedAt > lastVisitedAt;
+-}
+-
+-function threadStatusPill(thread: Thread, hasPendingApprovals: boolean): ThreadStatusPill | null {
+-  if (hasPendingApprovals) {
+-    return {
+-      label: "Pending Approval",
+-      colorClass: "text-amber-600 dark:text-amber-300/90",
+-      dotClass: "bg-amber-500 dark:bg-amber-300/90",
+-      pulse: false,
+-    };
+-  }
+-
+-  if (thread.session?.status === "running") {
+-    return {
+-      label: "Working",
+-      colorClass: "text-sky-600 dark:text-sky-300/80",
+-      dotClass: "bg-sky-500 dark:bg-sky-300/80",
+-      pulse: true,
+-    };
+-  }
+-
+-  if (thread.session?.status === "connecting") {
+-    return {
+-      label: "Connecting",
+-      colorClass: "text-sky-600 dark:text-sky-300/80",
+-      dotClass: "bg-sky-500 dark:bg-sky-300/80",
+-      pulse: true,
+-    };
+-  }
+-
+-  if (hasUnseenCompletion(thread)) {
+-    return {
+-      label: "Completed",
+-      colorClass: "text-emerald-600 dark:text-emerald-300/90",
+-      dotClass: "bg-emerald-500 dark:bg-emerald-300/90",
+-      pulse: false,
+-    };
+-  }
+-
+-  return null;
+-}
+-
+ function terminalStatusFromRunningIds(
+   runningTerminalIds: string[],
+ ): TerminalStatusIndicator | null {
+@@ -313,9 +254,7 @@ export default function Sidebar() {
+   const renamingCommittedRef = useRef(false);
+   const renamingInputRef = useRef<HTMLInputElement | null>(null);
+   const [desktopUpdateState, setDesktopUpdateState] = useState<DesktopUpdateState | null>(null);
+-  const shouldBrowseForProjectImmediately = shouldOpenProjectFolderPickerImmediately({
+-    isElectron,
+-  });
++  const shouldBrowseForProjectImmediately = isElectron;
+   const shouldShowProjectPathEntry = addingProject && !shouldBrowseForProjectImmediately;
+   const pendingApprovalByThreadId = useMemo(() => {
+     const map = new Map<ThreadId, boolean>();
+@@ -324,6 +263,13 @@ export default function Sidebar() {
+     }
+     return map;
+   }, [threads]);
++  const pendingUserInputByThreadId = useMemo(() => {
++    const map = new Map<ThreadId, boolean>();
++    for (const thread of threads) {
++      map.set(thread.id, derivePendingUserInputs(thread.activities).length > 0);
++    }
++    return map;
++  }, [threads]);
+   const projectCwdById = useMemo(
+     () => new Map(projects.map((project) => [project.id, project.cwd] as const)),
+     [projects],
+@@ -528,15 +474,29 @@ export default function Sidebar() {
+         });
+         await handleNewThread(projectId).catch(() => undefined);
+       } catch (error) {
++        const description =
++          error instanceof Error ? error.message : "An error occurred while adding the project.";
+         setIsAddingProject(false);
+-        setAddProjectError(
+-          error instanceof Error ? error.message : "An error occurred while adding the project.",
+-        );
++        if (shouldBrowseForProjectImmediately) {
++          toastManager.add({
++            type: "error",
++            title: "Failed to add project",
++            description,
++          });
++        } else {
++          setAddProjectError(description);
++        }
+         return;
+       }
+       finishAddingProject();
+     },
+-    [focusMostRecentThreadForProject, handleNewThread, isAddingProject, projects],
++    [
++      focusMostRecentThreadForProject,
++      handleNewThread,
++      isAddingProject,
++      projects,
++      shouldBrowseForProjectImmediately,
++    ],
+   );
+ 
+   const handleAddProject = () => {
+@@ -1257,10 +1217,11 @@ export default function Sidebar() {
+                       <SidebarMenuSub className="mx-1 my-0 w-full translate-x-0 gap-0 px-1.5 py-0">
+                         {visibleThreads.map((thread) => {
+                           const isActive = routeThreadId === thread.id;
+-                          const threadStatus = threadStatusPill(
++                          const threadStatus = resolveThreadStatusPill({
+                             thread,
+-                            pendingApprovalByThreadId.get(thread.id) === true,
+-                          );
++                            hasPendingApprovals: pendingApprovalByThreadId.get(thread.id) === true,
++                            hasPendingUserInput: pendingUserInputByThreadId.get(thread.id) === true,
++                          });
+                           const prStatus = prStatusIndicator(prByThreadId.get(thread.id) ?? null);
+                           const terminalStatus = terminalStatusFromRunningIds(
+                             selectThreadTerminalState(terminalStateByThreadId, thread.id)
+diff --git a/apps/web/src/components/composerFooterLayout.test.ts b/apps/web/src/components/composerFooterLayout.test.ts
+new file mode 100644
+index 0000000..d5325f5
+--- /dev/null
++++ b/apps/web/src/components/composerFooterLayout.test.ts
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from "vitest";
++
++import {
++  COMPOSER_FOOTER_COMPACT_BREAKPOINT_PX,
++  COMPOSER_FOOTER_WIDE_ACTIONS_COMPACT_BREAKPOINT_PX,
++  shouldUseCompactComposerFooter,
++} from "./composerFooterLayout";
++
++describe("shouldUseCompactComposerFooter", () => {
++  it("stays expanded without a measured width", () => {
++    expect(shouldUseCompactComposerFooter(null)).toBe(false);
++  });
++
++  it("switches to compact mode below the breakpoint", () => {
++    expect(shouldUseCompactComposerFooter(COMPOSER_FOOTER_COMPACT_BREAKPOINT_PX - 1)).toBe(true);
++  });
++
++  it("stays expanded at and above the breakpoint", () => {
++    expect(shouldUseCompactComposerFooter(COMPOSER_FOOTER_COMPACT_BREAKPOINT_PX)).toBe(false);
++    expect(shouldUseCompactComposerFooter(COMPOSER_FOOTER_COMPACT_BREAKPOINT_PX + 48)).toBe(
++      false,
++    );
++  });
++
++  it("uses a higher breakpoint for wide action states", () => {
++    expect(
++      shouldUseCompactComposerFooter(COMPOSER_FOOTER_WIDE_ACTIONS_COMPACT_BREAKPOINT_PX - 1, {
++        hasWideActions: true,
++      }),
++    ).toBe(true);
++    expect(
++      shouldUseCompactComposerFooter(COMPOSER_FOOTER_WIDE_ACTIONS_COMPACT_BREAKPOINT_PX, {
++        hasWideActions: true,
++      }),
++    ).toBe(false);
++  });
++});
+diff --git a/apps/web/src/components/composerFooterLayout.ts b/apps/web/src/components/composerFooterLayout.ts
+new file mode 100644
+index 0000000..3cf994f
+--- /dev/null
++++ b/apps/web/src/components/composerFooterLayout.ts
+@@ -0,0 +1,12 @@
++export const COMPOSER_FOOTER_COMPACT_BREAKPOINT_PX = 620;
++export const COMPOSER_FOOTER_WIDE_ACTIONS_COMPACT_BREAKPOINT_PX = 720;
++
++export function shouldUseCompactComposerFooter(
++  width: number | null,
++  options?: { hasWideActions?: boolean },
++): boolean {
++  const breakpoint = options?.hasWideActions
++    ? COMPOSER_FOOTER_WIDE_ACTIONS_COMPACT_BREAKPOINT_PX
++    : COMPOSER_FOOTER_COMPACT_BREAKPOINT_PX;
++  return width !== null && width < breakpoint;
++}
+diff --git a/apps/web/src/components/ui/sidebar.tsx b/apps/web/src/components/ui/sidebar.tsx
+index ba77bdd..16b9ec4 100644
+--- a/apps/web/src/components/ui/sidebar.tsx
++++ b/apps/web/src/components/ui/sidebar.tsx
+@@ -595,7 +595,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+   return (
+     <main
+       className={cn(
+-        "relative flex w-full flex-1 flex-col bg-background",
++        "relative flex min-w-0 w-full flex-1 flex-col bg-background",
+         "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm/5",
+         className,
+       )}
+diff --git a/apps/web/src/components/ui/toast.logic.test.ts b/apps/web/src/components/ui/toast.logic.test.ts
+index def62c8..c0a5f79 100644
+--- a/apps/web/src/components/ui/toast.logic.test.ts
++++ b/apps/web/src/components/ui/toast.logic.test.ts
+@@ -1,5 +1,5 @@
+ import { assert, describe, it } from "vitest";
+-import { shouldHideCollapsedToastContent } from "./toast.logic";
++import { buildVisibleToastLayout, shouldHideCollapsedToastContent } from "./toast.logic";
+ 
+ describe("shouldHideCollapsedToastContent", () => {
+   it("keeps a single visible toast readable", () => {
+@@ -14,3 +14,42 @@ describe("shouldHideCollapsedToastContent", () => {
+     assert.equal(shouldHideCollapsedToastContent(1, 3), true);
+   });
+ });
++
++describe("buildVisibleToastLayout", () => {
++  it("computes indices and offsets from the visible subset", () => {
++    const visibleToasts = [{ id: "a", height: 48 }, { id: "b", height: 72 }, { id: "c", height: 24 }];
++
++    const layout = buildVisibleToastLayout(visibleToasts);
++
++    assert.equal(layout.frontmostHeight, 48);
++    assert.deepEqual(
++      layout.items.map(({ toast, visibleIndex, offsetY }) => ({
++        id: toast.id,
++        visibleIndex,
++        offsetY,
++      })),
++      [
++        { id: "a", visibleIndex: 0, offsetY: 0 },
++        { id: "b", visibleIndex: 1, offsetY: 48 },
++        { id: "c", visibleIndex: 2, offsetY: 120 },
++      ],
++    );
++  });
++
++  it("treats missing heights as zero", () => {
++    const layout = buildVisibleToastLayout([{ id: "a" }, { id: "b", height: undefined }, { id: "c", height: 30 }]);
++
++    assert.equal(layout.frontmostHeight, 0);
++    assert.deepEqual(
++      layout.items.map(({ toast, offsetY }) => ({
++        id: toast.id,
++        offsetY,
++      })),
++      [
++        { id: "a", offsetY: 0 },
++        { id: "b", offsetY: 0 },
++        { id: "c", offsetY: 0 },
++      ],
++    );
++  });
++});
+diff --git a/apps/web/src/components/ui/toast.logic.ts b/apps/web/src/components/ui/toast.logic.ts
+index 5002030..eaa4e0d 100644
+--- a/apps/web/src/components/ui/toast.logic.ts
++++ b/apps/web/src/components/ui/toast.logic.ts
+@@ -7,3 +7,40 @@ export function shouldHideCollapsedToastContent(
+   if (visibleToastCount <= 1) return false;
+   return visibleToastIndex > 0;
+ }
++
++type ToastWithHeight = {
++  height?: number | null | undefined;
++};
++
++type VisibleToastLayoutItem<TToast extends object> = {
++  toast: TToast;
++  visibleIndex: number;
++  offsetY: number;
++};
++
++export function buildVisibleToastLayout<TToast extends object>(
++  visibleToasts: readonly (TToast & ToastWithHeight)[],
++): {
++  frontmostHeight: number;
++  items: VisibleToastLayoutItem<TToast & ToastWithHeight>[];
++} {
++  let offsetY = 0;
++
++  return {
++    frontmostHeight: normalizeToastHeight(visibleToasts[0]?.height),
++    items: visibleToasts.map((toast, visibleIndex) => {
++      const item = {
++        toast,
++        visibleIndex,
++        offsetY,
++      };
++
++      offsetY += normalizeToastHeight(toast.height);
++      return item;
++    }),
++  };
++}
++
++function normalizeToastHeight(height: number | null | undefined): number {
++  return typeof height === "number" && Number.isFinite(height) && height > 0 ? height : 0;
++}
+diff --git a/apps/web/src/components/ui/toast.tsx b/apps/web/src/components/ui/toast.tsx
+index f7035d8..768a083 100644
+--- a/apps/web/src/components/ui/toast.tsx
++++ b/apps/web/src/components/ui/toast.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { Toast } from "@base-ui/react/toast";
+-import { useEffect } from "react";
++import { useEffect, type CSSProperties } from "react";
+ import { useParams } from "@tanstack/react-router";
+ import { ThreadId } from "@t3tools/contracts";
+ import {
+@@ -14,7 +14,7 @@ import {
+ 
+ import { cn } from "~/lib/utils";
+ import { buttonVariants } from "~/components/ui/button";
+-import { shouldHideCollapsedToastContent } from "./toast.logic";
++import { buildVisibleToastLayout, shouldHideCollapsedToastContent } from "./toast.logic";
+ 
+ type ThreadToastData = {
+   threadId?: ThreadId | null;
+@@ -158,6 +158,7 @@ function Toasts({ position = "top-right" }: { position: ToastPosition }) {
+   const visibleToasts = toasts.filter((toast) =>
+     shouldRenderForActiveThread(toast.data, activeThreadId),
+   );
++  const visibleToastLayout = buildVisibleToastLayout(visibleToasts);
+ 
+   useEffect(() => {
+     const activeToastIds = new Set(toasts.map((toast) => toast.id));
+@@ -183,12 +184,17 @@ function Toasts({ position = "top-right" }: { position: ToastPosition }) {
+         )}
+         data-position={position}
+         data-slot="toast-viewport"
++        style={
++          {
++            "--toast-frontmost-height": `${visibleToastLayout.frontmostHeight}px`,
++          } as CSSProperties
++        }
+       >
+-        {visibleToasts.map((toast, visibleIndex) => {
++        {visibleToastLayout.items.map(({ toast, visibleIndex, offsetY }) => {
+           const Icon = toast.type ? TOAST_ICONS[toast.type as keyof typeof TOAST_ICONS] : null;
+           const hideCollapsedContent = shouldHideCollapsedToastContent(
+             visibleIndex,
+-            visibleToasts.length,
++            visibleToastLayout.items.length,
+           );
+ 
+           return (
+@@ -241,6 +247,12 @@ function Toasts({ position = "top-right" }: { position: ToastPosition }) {
+               )}
+               data-position={position}
+               key={toast.id}
++              style={
++                {
++                  "--toast-index": visibleIndex,
++                  "--toast-offset-y": `${offsetY}px`,
++                } as CSSProperties
++              }
+               swipeDirection={
+                 position.includes("center")
+                   ? [isTop ? "up" : "down"]
+diff --git a/apps/web/src/routes/_chat.settings.tsx b/apps/web/src/routes/_chat.settings.tsx
+index cc4a39a..8dfeb21 100644
+--- a/apps/web/src/routes/_chat.settings.tsx
++++ b/apps/web/src/routes/_chat.settings.tsx
+@@ -3,14 +3,8 @@ import { useQuery } from "@tanstack/react-query";
+ import { useCallback, useState } from "react";
+ import { type ProviderKind } from "@t3tools/contracts";
+ import { getModelOptions, normalizeModelSlug } from "@t3tools/shared/model";
+-import { ZapIcon } from "lucide-react";
+-
+-import {
+-  APP_SERVICE_TIER_OPTIONS,
+-  MAX_CUSTOM_MODEL_LENGTH,
+-  shouldShowFastTierIcon,
+-  useAppSettings,
+-} from "../appSettings";
++
++import { MAX_CUSTOM_MODEL_LENGTH, useAppSettings } from "../appSettings";
+ import { isElectron } from "../env";
+ import { useTheme } from "../hooks/useTheme";
+ import { serverConfigQueryOptions } from "../lib/serverReactQuery";
+@@ -18,7 +12,6 @@ import { ensureNativeApi } from "../nativeApi";
+ import { preferredTerminalEditor } from "../terminal-links";
+ import { Button } from "../components/ui/button";
+ import { Input } from "../components/ui/input";
+-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../components/ui/select";
+ import { Switch } from "../components/ui/switch";
+ import { SidebarInset } from "~/components/ui/sidebar";
+ 
+@@ -103,7 +96,6 @@ function SettingsRouteView() {
+ 
+   const codexBinaryPath = settings.codexBinaryPath;
+   const codexHomePath = settings.codexHomePath;
+-  const codexServiceTier = settings.codexServiceTier;
+   const keybindingsConfigPath = serverConfigQuery.data?.keybindingsConfigPath ?? null;
+ 
+   const openKeybindingsFile = useCallback(() => {
+@@ -310,43 +302,6 @@ function SettingsRouteView() {
+               </div>
+ 
+               <div className="space-y-5">
+-                <label className="block space-y-1">
+-                  <span className="text-xs font-medium text-foreground">Default service tier</span>
+-                  <Select
+-                    items={APP_SERVICE_TIER_OPTIONS.map((option) => ({
+-                      label: option.label,
+-                      value: option.value,
+-                    }))}
+-                    value={codexServiceTier}
+-                    onValueChange={(value) => {
+-                      if (!value) return;
+-                      updateSettings({ codexServiceTier: value });
+-                    }}
+-                  >
+-                    <SelectTrigger>
+-                      <SelectValue />
+-                    </SelectTrigger>
+-                    <SelectPopup alignItemWithTrigger={false}>
+-                      {APP_SERVICE_TIER_OPTIONS.map((option) => (
+-                        <SelectItem key={option.value} value={option.value}>
+-                          <div className="flex min-w-0 items-center gap-2">
+-                            {option.value === "fast" ? (
+-                              <ZapIcon className="size-3.5 text-amber-500" />
+-                            ) : (
+-                              <span className="size-3.5 shrink-0" aria-hidden="true" />
+-                            )}
+-                            <span className="truncate">{option.label}</span>
+-                          </div>
+-                        </SelectItem>
+-                      ))}
+-                    </SelectPopup>
+-                  </Select>
+-                  <span className="text-xs text-muted-foreground">
+-                    {APP_SERVICE_TIER_OPTIONS.find((option) => option.value === codexServiceTier)
+-                      ?.description ?? "Use Codex defaults without forcing a service tier."}
+-                  </span>
+-                </label>
+-
+                 {MODEL_PROVIDER_SETTINGS.map((providerSettings) => {
+                   const provider = providerSettings.provider;
+                   const customModels = getCustomModelsForProvider(settings, provider);
+@@ -445,14 +400,9 @@ function SettingsRouteView() {
+                                   key={`${provider}:${slug}`}
+                                   className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2"
+                                 >
+-                                  <div className="flex min-w-0 flex-1 items-center gap-2">
+-                                    {provider === "codex" && shouldShowFastTierIcon(slug, codexServiceTier) ? (
+-                                      <ZapIcon className="size-3.5 shrink-0 text-amber-500" />
+-                                    ) : null}
+-                                    <code className="min-w-0 flex-1 truncate text-xs text-foreground">
+-                                      {slug}
+-                                    </code>
+-                                  </div>
++                                  <code className="min-w-0 flex-1 truncate text-xs text-foreground">
++                                    {slug}
++                                  </code>
+                                   <Button
+                                     size="xs"
+                                     variant="ghost"

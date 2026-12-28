@@ -1,0 +1,53 @@
+# Lamps: the lights of a coast. `just` lists what there is to do.
+
+# The page of the chart room, and its own recipes: just chartroom serve
+mod chartroom
+
+[private]
+default:
+    @just --list --unsorted
+
+# Types, ownership, lint and all tests. A few seconds: run it all the time.
+check:
+    @blood check
+    @blood lint
+    @blood test
+
+# The tests, or some of them: just test -k "a flash". `just test --list` lists them.
+test *args:
+    @blood test {{ args }}
+
+# The page, as WebAssembly, and the program: dist/web/chart.wasm and dist/keeper.
+build:
+    @mkdir -p dist/web
+    @blood build chart --target wasm32-unknown --emit cdylib -o dist/web/chart.wasm
+    @blood build keeper.main -o dist/keeper
+
+# The program, on a list of lights: just run lists/bay.csv. It says which are lit now, and which are too far.
+run list="lists/bay.csv":
+    @blood run keeper.main < {{ list }}
+
+# One light from the command line, without a list: just light "Fl(2) W 10s 25m 18M"
+light text:
+    @printf 'one, %s, 0\n' '{{ text }}' | blood run keeper.main
+
+# The public names of a module, with their signatures: just names lights
+names module *args:
+    @blood map --sig '{{ module }}.*' {{ args }}
+
+# One definition, with its text and who calls it: just show lights.is_lit
+show name:
+    @blood show {{ name }}
+    @blood show --callers {{ name }}
+
+# How long each test takes, the slowest first.
+slowest many="5":
+    @blood test --slowest {{ many }}
+
+# Any blood command, with the compiler that workspace.blood asks for: just blood show std.text.find
+blood *args:
+    @blood {{ args }}
+
+# The outside packages again, out of a clone of Blood: just vendor ../blood. Never edit the copies.
+vendor clone:
+    rsync -a --exclude '*_tests.blood' {{ clone }}/pkg/{csv,kmeans,noise,color,tar,zip,fuzzy} vendor/

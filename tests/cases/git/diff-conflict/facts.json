@@ -1,0 +1,17 @@
+{
+ "must": [
+  "<<<<<<< HEAD",
+  ">>>>>>> feature/discount",
+  "=======",
+  "if (quantity < 0) throw new RangeError(\"quantity below zero\");",
+  "return Math.round(unit * quantity * (quantity >= 10 ? 0.9 : 1));",
+  "src/price.ts",
+  "+<<<<<<< HEAD",
+  "+=======",
+  "+>>>>>>> feature/discount",
+  "export function format(cents: Cents, currency = \"USD\"): string {",
+  "export function format(cents: Cents, currency = \"EUR\"): string {"
+ ],
+ "nice": [],
+ "note": "1 files, 6 changed lines; must = every changed file and every changed line. combined diff (diff --cc), two columns of signs"
+}

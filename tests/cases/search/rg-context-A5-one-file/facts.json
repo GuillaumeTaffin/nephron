@@ -1,0 +1,16 @@
+{
+ "must": [
+  "interface ParsedSemver {",
+  "readonly major: number;",
+  "readonly minor: number;",
+  "readonly patch: number;",
+  [
+   "3:export const MINIMUM_CODEX_CLI_VERSION = \"0.37.0\";",
+   "3: export const MINIMUM_CODEX_CLI_VERSION = \"0.37.0\";",
+   "3:export const MINIMUM_CODEX_CLI_VERSION = \"0.37.0\";",
+   "3  export const MINIMUM_CODEX_CLI_VERSION = \"0.37.0\";"
+  ]
+ ],
+ "nice": [],
+ "note": "1 hits in 1 files; must = every file and every hit. context asked for: some context lines are in must."
+}
